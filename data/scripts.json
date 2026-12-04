@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T10:40:52.343Z",
+  "generatedAt": "2026-12-04T10:50:44.708Z",
   "sources": [
     {
       "id": "rscripts",
@@ -133,7 +133,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 502427,
+      "views": 502440,
       "likes": 437,
       "dislikes": 117,
       "rating": 3.9,
@@ -244,7 +244,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 154304,
+      "views": 154307,
       "likes": 270,
       "dislikes": 64,
       "rating": 4,
@@ -281,7 +281,7 @@
       "tags": [
         "Script"
       ],
-      "views": 82289,
+      "views": 82290,
       "likes": 247,
       "dislikes": 4,
       "rating": 4.9,
@@ -318,7 +318,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 51061,
+      "views": 51062,
       "likes": 190,
       "dislikes": 2,
       "rating": 4.9,
@@ -431,7 +431,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 89763,
+      "views": 89764,
       "likes": 167,
       "dislikes": 102,
       "rating": 3.1,
@@ -468,7 +468,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 53378,
+      "views": 53379,
       "likes": 160,
       "dislikes": 75,
       "rating": 3.4,
@@ -615,7 +615,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 56794,
+      "views": 56798,
       "likes": 127,
       "dislikes": 18,
       "rating": 4.4,
@@ -628,6 +628,110 @@
         "keyless"
       ],
       "glyph": "car",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
+      "id": "rscripts-6b12994c60c7a0e468c54b35",
+      "slug": "open-source-gun-aim-assist-silent-soru-tpwalk-f8yF",
+      "source": "rscripts",
+      "sourceLabel": "Rscripts",
+      "sourceUrl": "https://rscripts.net/script/open-source-gun-aim-assist-silent-soru-tpwalk-f8yF",
+      "title": "[ OPEN-SOURCE ] GUN AIM ASSIST, SILENT SORU, TPWALK",
+      "game": "Blox Fruits",
+      "gameImage": "https://rscripts.net/assets/games/2753915549-thumb-9764f35a9765cf76.webp",
+      "author": "vita8it",
+      "authorVerified": true,
+      "verified": true,
+      "status": "working",
+      "premium": false,
+      "keyless": true,
+      "universal": false,
+      "tags": [
+        "Keyless"
+      ],
+      "views": 7,
+      "likes": 0,
+      "dislikes": 0,
+      "summary": "This is open-source project for education / skid Made by @vita8it License to Novel LLC Softwork 2026, All right reserved.",
+      "code": "local _ENV = (getgenv or getrenv or getfenv)()\r\n\r\nlocal HIDDEN_SETTINGS: { [ string ]: any? } = {} do\r\n    HIDDEN_SETTINGS.ENABLED_SILENT_SORU = true\r\n    HIDDEN_SETTINGS.SORU_TARGET_DELAY = 0.15\r\n    HIDDEN_SETTINGS.SORU_DETECT_RANGE = 750\r\n\r\n    HIDDEN_SETTINGS.ENABLED_AIM_ASSIST = true\r\n    HIDDEN_SETTINGS.AIM_ASSIST_RADIUS = 350\r\n    \r\n    HIDDEN_SETTINGS.ENABLED_MULTIPLE_SPEED = true\r\n    HIDDEN_SETTINGS.MULTIPLE_SPEED_VALUE = 2\r\nend\r\n\r\nlocal Module, Cached = {}, {}\r\n\r\nlocal ReplicatedStorage = game:GetService('ReplicatedStorage')\r\nlocal RunService = game:GetService(\"RunService\")\r\nlocal Players = game:GetService(\"Players\")\r\n\r\nlocal Player = Players.LocalPlayer\r\nlocal Camera = workspace.CurrentCamera\r\n\r\nfunction Module:IsAlive(Model)\r\n    return Model:FindFirstChildOfClass('Humanoid') and Model.Humanoid.Health > 0\r\nend\r\n\r\nModule.Connections = (function()\r\n    local Connections = _ENV.Connections or {} do\r\n        _ENV.Connections = Connections\r\n\r\n        for i = 1, #Connections do\r\n            Connections[i]:Disconnect()\r\n        end\r\n\r\n        table.clear(Connections)\r\n    end\r\n\r\n    function Connections:Connect(Signal, Callback)\r\n        local Connection = Signal:Connect(Callback)\r\n        table.insert(Connections, Connection) do\r\n            return Connection \r\n        end\r\n    end\r\n\r\n    return Connections\r\nend)()\r\n\r\nModule.RunModule = (function()\r\n    local Connections = Module.Connections\r\n    \r\n    local FlashStepModule = {} do\r\n        FlashStepModule.Mouse = Player:GetMouse()\r\n        FlashStepModule.SoruFunction = nil\r\n    end\r\n    \r\n    if HIDDEN_SETTINGS.ENABLED_AIM_ASSIST then\r\n        local AimAssistSettings = require(ReplicatedStorage.Modules.AimAssistSettings) do\r\n            AimAssistSettings.Profiles.PC.AssistRadiusPixels = HIDDEN_SETTINGS.AIM_ASSIST_RADIUS\r\n        end\r\n    end\r\n    \r\n    FlashStepModule.GetTarget = setmetatable({}, {\r\n        __call = function(self)\r\n            local Cached, Tick = self.Cached, self.Tick\r\n\r\n            if Cached and Module:IsAlive(Cached) then\r\n                if (tick() - Tick) < HIDDEN_SETTINGS.SORU_TARGET_DELAY then\r\n                    return Cached\r\n                end\r\n            end\r\n\r\n            local Mouse, Range = FlashStepModule.Mouse, HIDDEN_SETTINGS.SORU_DETECT_RANGE\r\n            local Position = Vector2.new(Mouse.X, Mouse.Y)\r\n\r\n            local Nearest, Distance = nil, math.huge\r\n\r\n            for _, Target in Players:GetPlayers() do\r\n                if Target == Player then continue end\r\n\r\n                local Character = Target.Character\r\n                if not Character then continue end\r\n\r\n                local PrimaryPart = Character.PrimaryPart\r\n                if not PrimaryPart then continue end\r\n\r\n                if Player:DistanceFromCharacter(PrimaryPart.Position) <= Range then\r\n                    local Screen, InScreen = Camera:WorldToViewportPoint(PrimaryPart.Position)\r\n                    if not Screen or not InScreen then continue end\r\n\r\n                    local Magnitude = (Vector2.new(Screen.X, Screen.Y) - Position).Magnitude\r\n                    if Magnitude < Distance and Magnitude < Range then\r\n                        local Origin = Camera.CFrame.Position\r\n                        local Direction = (PrimaryPart.Position - Origin)\r\n\r\n                        local RaycastParams = RaycastParams.new() do\r\n                            RaycastParams.FilterDescendantsInstances = { Character, Player.Character }\r\n                            RaycastParams.FilterType = Enum.RaycastFilterType.Exclude \r\n                        end\r\n\r\n                        local Result = workspace:Raycast(Origin, Direction, RaycastParams)\r\n\r\n                        if not Result then\r\n                            Nearest, Distance = Character, Magnitude\r\n                        end\r\n                    end\r\n                end\r\n            end\r\n\r\n            if Nearest then\r\n                self.Cached = Nearest\r\n                self.Tick = tick()\r\n            end\r\n\r\n            return Nearest, Distance\r\n        end,\r\n    })\r\n    \r\n    FlashStepModule.NewMouse = setmetatable({}, {\r\n        __index = function(_, Index)\r\n            local Mouse = FlashStepModule.Mouse\r\n\r\n            if Index == \"Hit\" then\r\n                if HIDDEN_SETTINGS.ENABLED_SILENT_SORU then\r\n                    local Target = FlashStepModule.GetTarget()\r\n                    local PrimaryPart = Target and Target.PrimaryPart \r\n                    if PrimaryPart then return PrimaryPart.CFrame end\r\n                end\r\n                \r\n                return Mouse.Hit\r\n            end\r\n\r\n            local Value = Mouse[ Index ]\r\n            \r\n            if typeof(Value) ~= \"function\" then\r\n                return Value\r\n            end\r\n            \r\n            return function(_, ...)\r\n                return Value(Mouse, ...)\r\n            end\r\n        end\r\n    })\r\n    \r\n    function FlashStepModule.Function()\r\n        local Model = Player.Character\r\n        if not Model then return end\r\n\r\n        local Lists = filtergc(\"function\", {\r\n            Constants = { \"SoruCharges\", \"LastUse\", \"mobileSoru\" }\r\n        })\r\n\r\n        for i = 1, #Lists do\r\n            local Function = Lists[ i ]\r\n\r\n            local Source = debug.info(Function, \"s\")\r\n            local Environtment = getfenv(Function)\r\n\r\n            local Script = Environtment and Environtment.script\r\n\r\n            if Script and typeof(Script) == \"Instance\" and Script:IsDescendantOf(Model) then\r\n                return Function\r\n            end\r\n\r\n            if Source and Source == Model:GetFullName() .. \".Soru\" then\r\n                return Function\r\n            end\r\n        end\r\n    end\r\n\r\n    function FlashStepModule.InitFlashStep()\r\n        local Function = FlashStepModule.Function()\r\n        if not Function then return false end\r\n\r\n        for Index, Value in debug.getupvalues(Function) do\r\n            if Value == FlashStepModule.Mouse then\r\n                debug.setupvalue(Function, Index, FlashStepModule.NewMouse)\r\n                FlashStepModule.SoruFunction = Function\r\n                return true\r\n            end\r\n        end\r\n    end\r\n    \r\n    function FlashStepModule:IsFunctionValid()\r\n        local Model = Player.Character\r\n        if not Model then return end\r\n        \r\n        local Function = self.SoruFunction\r\n        if not Function then return end\r\n        \r\n        local Environtment = getfenv(Function)\r\n        if not Environtment then return end\r\n\r\n        local Script = Environtment.script\r\n        if not Script then return end\r\n        \r\n        return typeof(Script) == \"Instance\" and Script.Parent ~= nil and Script:IsDescendantOf(Model)\r\n    end\r\n    \r\n    Connections:Connect(Player.CharacterRemoving, function()\r\n        FlashStepModule.SoruFunction = nil\r\n    end)\r\n    \r\n    Connections:Connect(RunService.Heartbeat, function(Delta)\r\n        local Character = Player.Character\r\n        if not Character then return end\r\n        \r\n        local Humanoid = Character:FindFirstChildOfClass('Humanoid')\r\n        if not Humanoid then return end\r\n        \r\n        local Stun = Character:FindFirstChild('Stun')\r\n        if not Stun then return end\r\n\r\n        Character:SetAttribute('UnbreakableAll', true)\r\n        Character:SetAttribute('MasterpieceAll', true)\r\n        \r\n        if HIDDEN_SETTINGS.ENABLED_MULTIPLE_SPEED and not Stun.Value then\r\n            local SpeedMultiple = HIDDEN_SETTINGS.MULTIPLE_SPEED_VALUE\r\n            local MoveDirection = Humanoid.MoveDirection\r\n\r\n            if MoveDirection.Magnitude > 0 then\r\n                Character:TranslateBy(MoveDirection.Magnitude * SpeedMultiple * Delta * 10)\r\n            end\r\n        end\r\n        \r\n        if not FlashStepModule:IsFunctionValid() then\r\n            FlashStepModule.SoruFunction = nil\r\n            pcall(FlashStepModule.InitFlashStep)\r\n        end\r\n    end)\r\n    \r\n    return FlashStepModule\r\nend)()",
+      "createdAt": "2026-12-04T10:43:24.811Z",
+      "updatedAt": "2026-12-04T10:43:24.811Z",
+      "categoryIds": [
+        "new"
+      ],
+      "glyph": "crosshair",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
+      "id": "rscripts-6b1284cede3989c9257b01ab",
+      "slug": "keyless-nexahub-or-auto-farm-pvp-aimbot-fruit-glide-and-es-xQ3b",
+      "source": "rscripts",
+      "sourceLabel": "Rscripts",
+      "sourceUrl": "https://rscripts.net/script/keyless-nexahub-or-auto-farm-pvp-aimbot-fruit-glide-and-es-xQ3b",
+      "title": "[KEYLESS] NexaHub | Auto Farm, PvP Aimbot, Fruit Glide & ES",
+      "game": "Glue sea | 4.9 ✂️",
+      "gameImage": "https://rscripts.net/assets/games/120105249098353-thumb-05c2d14fa8b5b9d5.webp",
+      "author": "Sen",
+      "authorVerified": false,
+      "verified": false,
+      "status": "working",
+      "premium": false,
+      "keyless": true,
+      "universal": false,
+      "tags": [
+        "Keyless"
+      ],
+      "views": 10,
+      "likes": 1,
+      "dislikes": 0,
+      "summary": "NexaHub for Glue Sea (v1.1 Open Beta) 100% Free &amp; Keyless — Optimized for 60 FPS on Mobile &amp; Low-End PCs Features: - Auto Mob &amp; Boss Farm (Smooth Hover, Auto Face Target, Boss Priority) - PvP &amp; Player Combat (Target Playe…",
+      "code": "-- [[ Rscripts Risk Notice ]]\n-- This script is not verified by rscripts.net. Deal with caution.\n--\n-- Stay safe:\n--   • Never log in on unofficial Roblox sites or lookalike domains.\n--   • Real Roblox links use roblox.com (check the .com ending).\n--   • Treat fake Roblox login / \"claim reward\" pages as phishing.\n-- [[ End Rscripts Risk Notice ]]\n\n--[[rscripts:analytics:start]]\n-- Script analytics (enabled by the creator on rscripts.net).\n-- Runs in its own thread and cannot affect the script below.\ntask.spawn(function()\n\tpcall(function()\n\t\tloadstring(game:HttpGet(\"https://rscripts.net/api/telemetry/v2/client.lua?s=6b1284cede3989c9257b01ab\"))()\n\tend)\nend)\n--[[rscripts:analytics:end]]\n\nloadstring(game:HttpGet(\"https://cdn.luaprotect.dev/u/b26abd/SxSNx1Yl9f6Yq10G\"))()",
+      "createdAt": "2026-12-04T10:41:45.119Z",
+      "updatedAt": "2026-12-04T09:15:58.471Z",
+      "categoryIds": [
+        "new"
+      ],
+      "glyph": "crosshair",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
+      "id": "rscripts-6b128714d28737ea2f2b6909",
+      "slug": "fish-ultimate-logger-alpha-tho-maVa",
+      "source": "rscripts",
+      "sourceLabel": "Rscripts",
+      "sourceUrl": "https://rscripts.net/script/fish-ultimate-logger-alpha-tho-maVa",
+      "title": "fish ultimate logger (alpha tho)",
+      "game": "Roblox",
+      "author": "fishlike",
+      "authorVerified": false,
+      "verified": false,
+      "status": "working",
+      "premium": false,
+      "keyless": true,
+      "universal": false,
+      "tags": [
+        "Keyless"
+      ],
+      "views": 6,
+      "likes": 0,
+      "dislikes": 0,
+      "summary": "this script log remote and log(system) and also other things that I forgot, it's a gui that have customizable size and can be dragged or minimalized. copy all dont copy all the log whether all the unique log or non-duplicate log. u can u…",
+      "code": "-- [[ Rscripts Risk Notice ]]\n-- This script is not verified by rscripts.net. Deal with caution.\n--\n-- Stay safe:\n--   • Never log in on unofficial Roblox sites or lookalike domains.\n--   • Real Roblox links use roblox.com (check the .com ending).\n--   • Treat fake Roblox login / \"claim reward\" pages as phishing.\n-- [[ End Rscripts Risk Notice ]]\n\nloadstring(game:HttpGet(\"https://raw.githubusercontent.com/ilove-fish/fish-ultimate-logger/refs/heads/main/fishlogger\"))()",
+      "createdAt": "2026-12-04T10:41:45.119Z",
+      "updatedAt": "2026-12-04T09:25:40.422Z",
+      "categoryIds": [
+        "new"
+      ],
+      "glyph": "fruit",
       "colors": [
         "#00F0FF",
         "#0066FF"
@@ -652,7 +756,7 @@
       "tags": [
         "Script"
       ],
-      "views": 11,
+      "views": 12,
       "likes": 0,
       "dislikes": 0,
       "summary": "Random Hub - Harpoon For A Fish Auto Farm - Live Info - Auto Farm - Auto Reel Minigame - Speed Mode (Legit / Balanced / Fast) - Minimum Rarity - Depth Mode (Auto Patrol / Stay Deepest / Current Depth) - Prefer Mutated Fish - Allow PvP Fi…",
@@ -722,7 +826,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 18,
+      "views": 19,
       "likes": 0,
       "dislikes": 0,
       "summary": "♟️ CHESS BATTLE - FINWARE CHESS HELPER FinWare is a chess helper for Chess Battle. Powered by embedded LuaShark, with the game's own analysis engine and hint endpoint as extra providers. Arrows draw inside the board's own layers, so they…",
@@ -757,7 +861,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 95,
+      "views": 101,
       "likes": 2,
       "dislikes": 1,
       "rating": 3.3,
@@ -793,7 +897,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 33,
+      "views": 36,
       "likes": 0,
       "dislikes": 0,
       "summary": "Auto Throw Perfect Auto Train X2 Auto Equip Best Pets Auto Claim Index Auto Upgrade Base, Barbell Auto Buy Trail Auto Sell All Auto Sell Rarity",
@@ -828,7 +932,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 26,
+      "views": 27,
       "likes": 1,
       "dislikes": 0,
       "summary": "Media Duel Hub V2 is a clean, draggable on-screen control hub built for duel and time-bomb rounds. It lets you toggle Speed 24 with one tap, use smooth Fly and Wall Hop without teleporting, auto-chase enemies only while skipping teammate…",
@@ -898,7 +1002,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 130,
+      "views": 135,
       "likes": 0,
       "dislikes": 1,
       "summary": "Auto Farm Pets — catches wild pets on the ground and in the sky and banks them in your pen. Pet Filters — lowest rarity, mutated only, only these pets and four target modes. Auto Grow Wings — molts at your nest as soon as you have the fe…",
@@ -968,7 +1072,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 53,
+      "views": 55,
       "likes": 1,
       "dislikes": 0,
       "summary": "Random Hub Is offering bunch of features: Auto Snipe - Auto Farm (Full Loop) - Auto Snipe Best Animal - Instant Catch - Prefer New Species - Scope Aim Assist - Target Priority &amp; Minimum Tier - Auto Walk / Teleport to Scope Line - Sco…",
@@ -1003,7 +1107,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 27,
+      "views": 28,
       "likes": 0,
       "dislikes": 0,
       "summary": "Hello Sorry For The Deletion Earlier But We're Back Now, Stay Tuned For More Scripts.",
@@ -1073,7 +1177,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 30,
+      "views": 33,
       "likes": 0,
       "dislikes": 0,
       "summary": "AixxHub +1 Arise a Shadow full PC &amp; mobile support. Features - Combat &amp; Farming: Auto Basic Train (weapon-aware cooldowns + custom delay buffer), Auto Stage Farm (Push, Repeat &amp; Endless modes, Smart Win Pods, standoff range &…",
@@ -1084,111 +1188,6 @@
         "new"
       ],
       "glyph": "tower",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "rscripts-6b10ede096c1d5e26b17abc8",
-      "slug": "snipe-for-animals-fully-auto-farm-with-cicle-6mZI",
-      "source": "rscripts",
-      "sourceLabel": "Rscripts",
-      "sourceUrl": "https://rscripts.net/script/snipe-for-animals-fully-auto-farm-with-cicle-6mZI",
-      "title": "Snipe For Animals - Fully auto farm with cicle",
-      "game": "Snipe For Animals",
-      "gameImage": "https://rscripts.net/assets/games/134649509355224-thumb-08ea60c4f4556fbe.webp",
-      "author": "Nekou",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": false,
-      "universal": false,
-      "tags": [
-        "Mobile"
-      ],
-      "views": 34,
-      "likes": 0,
-      "dislikes": 1,
-      "summary": "Farm Auto Farm Cycle Configurable Training and Hunting Time Auto Shoot Latest Reachable Area Targeting Rarest and Farthest Animal Priority Auto Claim Free Chest Training Auto Train Auto Upgrade Training Animals Auto Equip Best Animals Au…",
-      "code": "-- [[ Rscripts Risk Notice ]]\n-- This script is not verified by rscripts.net. Deal with caution.\n--\n-- Stay safe:\n--   • Never log in on unofficial Roblox sites or lookalike domains.\n--   • Real Roblox links use roblox.com (check the .com ending).\n--   • Treat fake Roblox login / \"claim reward\" pages as phishing.\n-- [[ End Rscripts Risk Notice ]]\n\nloadstring(game:HttpGet(\"https://api.nekoscripts.com/v1/hubs/neko-hub.lua\"))()",
-      "createdAt": "2026-12-04T04:29:28.996Z",
-      "updatedAt": "2026-12-03T04:19:44.043Z",
-      "categoryIds": [
-        "new"
-      ],
-      "glyph": "dice",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "rscripts-6b122d8c6f14182d49c78cd3",
-      "slug": "rivals-script-aimbot-esp-noclip-triggerbot-and-more-Larh",
-      "source": "rscripts",
-      "sourceLabel": "Rscripts",
-      "sourceUrl": "https://rscripts.net/script/rivals-script-aimbot-esp-noclip-triggerbot-and-more-Larh",
-      "title": "RIVALS Script - Aimbot, ESP, NoClip, TriggerBot & More",
-      "game": "RIVALS [❄️FREEZE RAY❄️]",
-      "gameImage": "https://rscripts.net/assets/games/17625359962-thumb-d9cbcf141d03261b.webp",
-      "author": "Sangita",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": true,
-      "universal": false,
-      "tags": [
-        "Keyless"
-      ],
-      "views": 78,
-      "likes": 2,
-      "dislikes": 0,
-      "summary": "RIVALS (Roblox) Script - Aimbot, ESP, NoClip, TriggerBot [NEW]",
-      "code": "-- [[ Rscripts Risk Notice ]]\n-- This script is not verified by rscripts.net. Deal with caution.\n--\n-- Stay safe:\n--   • Never log in on unofficial Roblox sites or lookalike domains.\n--   • Real Roblox links use roblox.com (check the .com ending).\n--   • Treat fake Roblox login / \"claim reward\" pages as phishing.\n-- [[ End Rscripts Risk Notice ]]\n\nloadstring(game:HttpGet(\"https://pastefy.app/cry2m1m2/raw\"))()",
-      "createdAt": "2026-12-04T04:18:36.657Z",
-      "updatedAt": "2026-12-04T03:03:40.347Z",
-      "categoryIds": [
-        "new"
-      ],
-      "glyph": "crosshair",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "rscripts-6b122e8036fcee5ec93e1563",
-      "slug": "1-heat-a-knife-autofarm-autorebirth-autoworlds-more-3be2",
-      "source": "rscripts",
-      "sourceLabel": "Rscripts",
-      "sourceUrl": "https://rscripts.net/script/1-heat-a-knife-autofarm-autorebirth-autoworlds-more-3be2",
-      "title": "+1 Heat a Knife - AutoFarm, AutoRebirth, AutoWorlds + more!",
-      "game": "[W3🌍] +1 Heat a Knife",
-      "gameImage": "https://rscripts.net/assets/games/91619100760084-thumb-6abd1a0ab7ea6333.webp",
-      "author": "PuckAFK",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": true,
-      "universal": false,
-      "tags": [
-        "Keyless"
-      ],
-      "views": 30,
-      "likes": 0,
-      "dislikes": 0,
-      "summary": "🔪 Heat a Knife — Smart All-in-One Autofarm Advanced all-in-one autofarm for Roblox Heat a Knife featuring intelligent heat training, automatic slicing, strategic rebirths, automatic world progression, smart knife purchasing, pet optimis…",
-      "code": "-- [[ Rscripts Risk Notice ]]\n-- This script is not verified by rscripts.net. Deal with caution.\n--\n-- Stay safe:\n--   • Never log in on unofficial Roblox sites or lookalike domains.\n--   • Real Roblox links use roblox.com (check the .com ending).\n--   • Treat fake Roblox login / \"claim reward\" pages as phishing.\n-- [[ End Rscripts Risk Notice ]]\n\n--[[rscripts:analytics:start]]\n-- Script analytics (enabled by the creator on rscripts.net).\n-- Runs in its own thread and cannot affect the script below.\ntask.spawn(function()\n\tpcall(function()\n\t\tloadstring(game:HttpGet(\"https://rscripts.net/api/telemetry/v2/client.lua?s=6b122e8036fcee5ec93e1563\"))()\n\tend)\nend)\n--[[rscripts:analytics:end]]\n\nloadstring(game:HttpGet(\"https://puckafk.site/loader.lua\"))()",
-      "createdAt": "2026-12-04T04:18:36.657Z",
-      "updatedAt": "2026-12-04T03:07:44.486Z",
-      "categoryIds": [
-        "new"
-      ],
-      "glyph": "dice",
       "colors": [
         "#00F0FF",
         "#0066FF"
@@ -1394,7 +1393,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 227057,
+      "views": 227058,
       "likes": 32,
       "dislikes": 16,
       "rating": 3.3,
@@ -1430,7 +1429,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 222178,
+      "views": 222180,
       "likes": 120,
       "dislikes": 44,
       "rating": 3.7,
@@ -1614,7 +1613,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 30825,
+      "views": 30826,
       "likes": 101,
       "dislikes": 26,
       "rating": 4,
@@ -1651,7 +1650,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 36404,
+      "views": 36405,
       "likes": 96,
       "dislikes": 42,
       "rating": 3.5,
@@ -1759,7 +1758,7 @@
       "tags": [
         "Script"
       ],
-      "views": 44307,
+      "views": 44309,
       "likes": 84,
       "dislikes": 46,
       "rating": 3.2,
