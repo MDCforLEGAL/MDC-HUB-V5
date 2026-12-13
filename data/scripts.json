@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T22:21:24.946Z",
+  "generatedAt": "2026-12-13T22:31:39.635Z",
   "sources": [
     {
       "id": "scriptblox",
@@ -74,7 +74,7 @@
         "Esp",
         "Premium"
       ],
-      "views": 2282,
+      "views": 2285,
       "likes": 10,
       "dislikes": 1,
       "rating": 4.5,
@@ -112,7 +112,7 @@
         "script",
         "roblox"
       ],
-      "views": 5661,
+      "views": 5667,
       "likes": 5,
       "dislikes": 0,
       "rating": 5,
@@ -150,7 +150,7 @@
         "tags",
         "message"
       ],
-      "views": 1610,
+      "views": 1615,
       "likes": 5,
       "dislikes": 0,
       "rating": 5,
@@ -186,7 +186,7 @@
       "tags": [
         "Script"
       ],
-      "views": 15359,
+      "views": 15364,
       "likes": 9,
       "dislikes": 0,
       "rating": 5,
@@ -224,7 +224,7 @@
         "Snipe for animals free",
         "snipe for animal"
       ],
-      "views": 11959,
+      "views": 11965,
       "likes": 12,
       "dislikes": 5,
       "rating": 3.5,
@@ -262,7 +262,7 @@
         "Snipe for animals",
         "Keyless"
       ],
-      "views": 1140,
+      "views": 1141,
       "likes": 6,
       "dislikes": 0,
       "rating": 5,
@@ -270,44 +270,6 @@
       "code": "loadstring(game:HttpGet(\"https://rosafe.vercel.app/l/29235453-e3b1-444e-961a-f5b6682df732\"))()",
       "createdAt": "2026-12-03T02:13:59.563Z",
       "updatedAt": "2026-12-03T02:13:59.563Z",
-      "categoryIds": [
-        "trending"
-      ],
-      "glyph": "dice",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "scriptblox-6b10da21f80eacde298214a8",
-      "slug": "Rhythm-System-V3-Public-Testing-Place-Best-Autoplay-or-Keyless-239329",
-      "source": "scriptblox",
-      "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/Rhythm-System-V3-Public-Testing-Place-Best-Autoplay-or-Keyless-239329",
-      "title": "Best Autoplay | Keyless",
-      "game": "Rhythm System V3 (Public Testing Place)",
-      "gameImage": "https://scriptblox.com/images/sb/rbx-a370a3e3739f0c1f91e1689c0eaec101-532632725920.png",
-      "author": "STNRD",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": true,
-      "universal": false,
-      "tags": [
-        "Rythm",
-        "Autoplay",
-        "Keyless"
-      ],
-      "views": 1330,
-      "likes": 4,
-      "dislikes": 0,
-      "rating": 5,
-      "summary": "FEATURES • Autoplay • All Instruments • Chords & Holds • Perfect Hit % • Miss Chance • Timing Offset • Auto Song Loop • Unplayed Songs First • Shortest Song Pick • Random Song • Chosen Song • Auto Instrument Grab • Auto Accept Band Invit…",
-      "code": "--[[ Made by Stizzyyy · \n     My scripts are ALWAYS free and keyless.\n     If you find my features or code behind a key system, it's a stolen re-upload, not mine. ]]\n--[[ Rhythm System Hub · PC\n     RightShift = show/hide menu · F6 = pause everything\n     Autoplay (human-like accuracy, holds, chords, every instrument), solo song loop for Total Score,\n     auto accept band invites (gigs), free play hits farm, stage + instrument teleports, walk speed,\n     jump, noclip, stat tracker, anti-AFK, 3D off, server tools. ]]\n\nif game.GameId ~= 10583899353 then return end -- Rhythm System only\nif not game:IsLoaded() then game.Loaded:Wait() end\nlocal G = getgenv()\nif G.HRSY and G.HRSY.Unload then pcall(G.HRSY.Unload) end\nlocal H = {conns = {}, insts = {}, alive = true}\nG.HRSY = H\nfunction H.Unload() H.alive = false for _, c in ipairs(H.conns) do pcall(c.Disconnect, c) end for _, i in ipairs(H.insts) do pcall(i.Destroy, i) end end -- replaced once fully loaded\n\nlocal Players = game:GetService(\"Players\")\nlocal UIS = game:GetService(\"UserInputService\")\nlocal TS = game:GetService(\"TweenService\")\nlocal Http = game:GetService(\"HttpService\")\nlocal RS = game:GetService(\"ReplicatedStorage\")\nlocal RunS = game:GetService(\"RunService\")\nlocal Lighting = game:GetService(\"Lighting\")\nwhile not Players.LocalPlayer do task.wait() end\nlocal LP = Players.LocalPlayer\nlocal okHui, HUI = pcall(function() return gethui and gethui() end)\nif not (okHui and HUI) then HUI = game:GetService(\"CoreGui\") end\n\nlocal function conn(sig, f) local c = sig:Connect(function(...) pcall(f, ...) end) H.conns[#H.conns + 1] = c return c end\nlocal function inst(cls, p, parent) local i = Instance.new(cls) for k, v in pairs(p or {}) do i[k] = v end if parent then i.Parent = parent end return i end\nlocal function loop(dt, f) task.spawn(function() while H.alive do pcall(f) task.wait(type(dt) == \"function\" and dt() or dt) end end) end\n\n----------------------------------------------------------------- settings (auto-saved)\nlocal S = {\n\t-- play\n\tAutoplay = false, Perfect = 100, MissChance = 0, Offset = 0,\n\t-- solo song loop\n\tSongLoop = false, Instrument = \"Bass\", SongPick = \"Unplayed first\", Song = \"\",\n\t-- band\n\tAcceptInvites = false,\n\t-- free play\n\tFreePlay = false, FPRate = 25,\n\t-- player\n\tSpeedOn = false, WalkSpeed = 40, JumpOn = false, JumpPower = 80, InfJump = false, Noclip = false, Panel = true,\n\t-- extras\n\tAntiAFK = true, Notify = true, ReloadTP = true, No3D = false,\n}\nlocal CFG = \"RhythmSystemHub.json\"\npcall(function() local t = Http:JSONDecode(readfile(CFG)) for k, v in pairs(t) do if S[k] ~= nil and type(v) == type(S[k]) then S[k] = v end end end)\nH.S = S\nlocal function save() pcall(function() writefile(CFG, Http:JSONEncode(S)) end) end\n----------------------------------------------------------------- UI library (glass) · themes are shared by every Stizzyyy hub\n-- dark glassmorphism window + soft glass cards + liquid glass pills\n-- C keeps the same keys the hubs already use (clay = primary accent); C.accent2 = secondary accent\nlocal C = {}\nlocal PRESETS = {\n\t{name = \"Claude Glass\",   bg = \"141311\", side = \"1E1C1A\", card = \"2A2724\", stroke = \"4A453F\", text = \"F2EEE6\", muted = \"9A948A\", primary = \"D97757\", secondary = \"F2B880\"},\n\t{name = \"ChatGPT / Codex\", bg = \"0D0D0D\", side = \"171717\", card = \"212121\", stroke = \"3A3A3A\", text = \"ECECEC\", muted = \"8E8EA0\", primary = \"10A37F\", secondary = \"74AA9C\"},\n\t{name = \"Solara\",         bg = \"0E0B16\", side = \"161224\", card = \"201A33\", stroke = \"3B3157\", text = \"F1EEFA\", muted = \"A39BBF\", primary = \"9D5CFF\", secondary = \"5B8CFF\"},\n\t{name = \"Discord\",        bg = \"1E1F22\", side = \"2B2D31\", card = \"313338\", stroke = \"45474E\", text = \"F2F3F5\", muted = \"B5BAC1\", primary = \"5865F2\", secondary = \"EB459E\"},\n\t{name = \"Netflix\",        bg = \"0B0B0B\", side = \"141414\", card = \"1F1F1F\", stroke = \"363636\", text = \"FFFFFF\", muted = \"B3B3B3\", primary = \"E50914\", secondary = \"B81D24\"},\n\t{name = \"Grok\",           bg = \"000000\", side = \"0A0A0A\", card = \"151515\", stroke = \"2F2F2F\", text = \"FFFFFF\", muted = \"8B8B8B\", primary = \"E7E9EA\", secondary = \"6E6E6E\"},\n}\nlocal THEME_FILE = \"StizzyyyUI.json\"\nlocal TH = {preset = \"Claude Glass\", glass = 20}\npcall(function() local t = Http:JSONDecode(readfile(THEME_FILE)) for k, v in pairs(t) do TH[k] = v end end)\nTH.glass = math.clamp(tonumber(TH.glass) or 20, 20, 45) -- below 20% the glass loses its depth\nlocal function presetOf(n) for _, p in ipairs(PRESETS) do if p.name == n then return p end end return PRESETS[1] end\nlocal function hex(h) local ok, c = pcall(Color3.fromHex, tostring(h or \"\")) return ok and c or nil end\nlocal function loadTheme()\n\tlocal p = presetOf(TH.preset)\n\tfor _, k in ipairs({\"bg\", \"side\", \"card\", \"stroke\", \"text\", \"muted\"}) do C[k] = hex(p[k]) end\n\tC.clay = hex(TH.primary) or hex(p.primary)\n\tC.accent2 = hex(TH.secondary) or hex(p.secondary)\n\tC.primary, C.secondary = C.clay, C.accent2\nend\nloadTheme()\nlocal WHITE = Color3.new(1, 1, 1)\nlocal function face(w) return Font.new(\"rbxasset://fonts/families/Montserrat.json\", w or Enum.FontWeight.Regular) end\nlocal MED, SEMI, BOLD = Enum.FontWeight.Medium, Enum.FontWeight.SemiBold, Enum.FontWeight.Bold\n\n-- every themed property is registered, so switching theme recolours the whole menu live\nlocal themed, painters = {}, {}\nlocal function th(i, prop, role) themed[#themed + 1] = {i, prop, role} i[prop] = C[role] return i end\nlocal function painter(f) painters[#painters + 1] = f f() return f end\nlocal grads = {}\nlocal function accentGrad(parent, rot)\n\tlocal g = inst(\"UIGradient\", {Rotation = rot or 0, Color = ColorSequence.new(C.clay, C.accent2)}, parent)\n\tgrads[#grads + 1] = g\n\treturn g\nend\nlocal glassParts = {} -- {instance, extra transparency}\nlocal function glassy(i, extra) glassParts[#glassParts + 1] = {i, extra or 0} i.BackgroundTransparency = math.clamp(TH.glass / 100 + (extra or 0), 0, 0.95) return i end\n\nlocal Gui = inst(\"ScreenGui\", {Name = \"HRSYUI\" .. math.random(1e5, 1e6), ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 50}, HUI)\nH.insts[#H.insts + 1] = Gui\nlocal function corner(p, r) inst(\"UICorner\", {CornerRadius = r == \"pill\" and UDim.new(1, 0) or UDim.new(0, r or 8)}, p) end\nlocal function stroke(p, c)\n\tlocal s = inst(\"UIStroke\", {Color = c or C.stroke, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Transparency = 0.25}, p)\n\tif not c then themed[#themed + 1] = {s, \"Color\", \"stroke\"} end\n\treturn s\nend\n-- dark glass edge: one thin, even, light outline\nlocal function rim(p, t)\n\treturn inst(\"UIStroke\", {Color = WHITE, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Transparency = t or 0.8}, p)\nend\n-- liquid glass: clear pill, light gathering at both rounded ends, and a crisp highlight line along the inside top edge\nlocal function liquid(p, strong)\n\tp.BackgroundColor3 = WHITE\n\tglassy(p, strong and 0.74 or 0.82)\n\tlocal s = inst(\"UIStroke\", {Color = WHITE, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Transparency = 0}, p)\n\tinst(\"UIGradient\", {Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(0.2, 0.72), NumberSequenceKeypoint.new(0.5, 0.86),\n\t\tNumberSequenceKeypoint.new(0.8, 0.72), NumberSequenceKeypoint.new(1, 0.3)})}, s)\n\t-- a soft vertical sheen: the top of the glass catches more light than the bottom\n\tlocal sheen = inst(\"UIGradient\", {Rotation = 90, Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 0.45)})}, p)\n\tlocal shine = inst(\"Frame\", {BackgroundColor3 = WHITE, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 1), Size = UDim2.new(1, -18, 0, 1), BackgroundTransparency = 0.45, ZIndex = p.ZIndex}, p)\n\tinst(\"UIGradient\", {Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.3), NumberSequenceKeypoint.new(0.7, 0.3), NumberSequenceKeypoint.new(1, 1)})}, shine)\n\treturn s, shine, sheen\nend\n-- motion helpers\nlocal function tween(i, t, props, style, dir) local tw = TS:Create(i, TweenInfo.new(t, style or Enum.EasingStyle.Quint, dir or Enum.EasingDirection.Out), props) tw:Play() return tw end\nlocal function pressable(b)\n\tlocal sc = inst(\"UIScale\", {}, b)\n\tb.MouseButton1Down:Connect(function() tween(sc, 0.08, {Scale = 0.96}) end)\n\tb.MouseButton1Up:Connect(function() tween(sc, 0.25, {Scale = 1}, Enum.EasingStyle.Back) end)\n\tb.MouseLeave:Connect(function() tween(sc, 0.2, {Scale = 1}) end)\nend\n-- thin line that fades out at both ends (the dividers in the dark glass panel)\nlocal function divider(parent, pos, size, vertical)\n\tlocal d = inst(\"Frame\", {BackgroundColor3 = WHITE, BorderSizePixel = 0, Position = pos, Size = size, BackgroundTransparency = 0.55}, parent)\n\tinst(\"UIGradient\", {Rotation = vertical and 90 or 0, Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.35), NumberSequenceKeypoint.new(1, 1)})}, d)\n\treturn d\nend\nlocal function dragify(handle, frame)\n\tlocal drag, start, pos\n\thandle.InputBegan:Connect(function(i)\n\t\tif i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then drag, start, pos = true, i.Position, frame.Position end\n\tend)\n\tconn(UIS.InputChanged, function(i)\n\t\tif drag and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then\n\t\t\tlocal d = i.Position - start\n\t\t\tframe.Position = UDim2.new(pos.X.Scale, pos.X.Offset + d.X, pos.Y.Scale, pos.Y.Offset + d.Y)\n\t\tend\n\tend)\n\tconn(UIS.InputEnded, function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then drag = false end end)\nend\n\n----------------------------------------------------------------- window (dark glassmorphism)\nlocal Win = inst(\"Frame\", {Size = UDim2.fromOffset(620, 430), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BorderSizePixel = 0, Active = true, BackgroundColor3 = WHITE}, Gui)\nglassy(Win)\ncorner(Win, 12) rim(Win, 0.72)\n-- smoked glass: a lighter grey at the top fading to near black at the bottom\nlocal winGrad = inst(\"UIGradient\", {Rotation = 90}, Win)\npainter(function() winGrad.Color = ColorSequence.new({ColorSequenceKeypoint.new(0, C.bg:Lerp(WHITE, 0.2)), ColorSequenceKeypoint.new(0.45, C.bg:Lerp(WHITE, 0.07)), ColorSequenceKeypoint.new(1, C.bg)}) end)\n-- soft drop shadow so the panel floats (a sibling behind the window that follows it)\nlocal Shadow = inst(\"ImageLabel\", {Image = \"rbxassetid://6015897843\", ImageColor3 = Color3.new(0, 0, 0), ImageTransparency = 0.78, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Slice,\n\tSliceCenter = Rect.new(49, 49, 450, 450), ZIndex = 0}, Gui)\ndo\nlocal function syncShadow()\n\tShadow.Visible = Win.Visible\n\tShadow.Position = UDim2.fromOffset(Win.AbsolutePosition.X - 22, Win.AbsolutePosition.Y - 14)\n\tShadow.Size = UDim2.fromOffset(Win.AbsoluteSize.X + 44, Win.AbsoluteSize.Y + 44)\nend\nfor _, p in ipairs({\"AbsolutePosition\", \"AbsoluteSize\", \"Visible\"}) do conn(Win:GetPropertyChangedSignal(p), syncShadow) end\ntask.defer(syncShadow)\nend\n\nlocal Top = inst(\"Frame\", {Size = UDim2.new(1, 0, 0, 70), BackgroundTransparency = 1}, Win)\nth(inst(\"TextLabel\", {Text = \"Rhythm System Hub\", FontFace = face(BOLD), TextSize = 19, BackgroundTransparency = 1,\n\tPosition = UDim2.fromOffset(20, 30), Size = UDim2.new(0, 360, 0, 26), TextXAlignment = Enum.TextXAlignment.Left}, Top), \"TextColor3\", \"text\")\nth(inst(\"TextLabel\", {Text = UIS.KeyboardEnabled and \"RightShift to hide · F6 pauses\" or \"\", FontFace = face(MED), TextSize = 11, BackgroundTransparency = 1,\n\tAnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0, 30), Size = UDim2.new(0, 240, 0, 26), TextXAlignment = Enum.TextXAlignment.Right}, Top), \"TextColor3\", \"muted\")\n-- window state: body parts (hidden while minimised), sizes, mode, scale target\nlocal WS = {parts = {}, sizes = {normal = Vector2.new(620, 430), big = Vector2.new(780, 540)}, mode = \"normal\", min = false, fit = 1, anim = false}\nWS.parts[1] = divider(Win, UDim2.fromOffset(20, 66), UDim2.new(1, -40, 0, 1))\n-- shrink to fit small windows\nlocal fit = inst(\"UIScale\", {}, Win)\nlocal function refit()\n\tlocal v = workspace.CurrentCamera.ViewportSize\n\tlocal sz = WS.sizes[WS.mode]\n\tWS.fit = math.clamp(math.min((v.Y - 80) / sz.Y, (v.X - 20) / sz.X), 0.45, 1)\n\tif not WS.anim then fit.Scale = WS.fit end\nend\nrefit() conn(workspace.CurrentCamera:GetPropertyChangedSignal(\"ViewportSize\"), refit)\ndragify(Top, Win)\n-- window buttons, like a Mac window: red hides the menu, yellow folds it down to the title bar, green makes it bigger\ndo\n\t-- short legend for the three buttons, on the same row as them\n\tth(inst(\"TextLabel\", {RichText = true, FontFace = face(MED), TextSize = 11, BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0),\n\t\tText = '<font color=\"#FF5F57\">●</font> hide   <font color=\"#FEBC2E\">●</font> fold   <font color=\"#28C840\">●</font> bigger',\n\t\tPosition = UDim2.new(1, -20, 0, 8), Size = UDim2.new(0, 240, 0, 22), TextXAlignment = Enum.TextXAlignment.Right}, Top), \"TextColor3\", \"muted\")\n\tlocal dots, marks = {}, {}\n\tfor i, col in ipairs({Color3.fromRGB(255, 95, 87), Color3.fromRGB(254, 188, 46), Color3.fromRGB(40, 200, 64)}) do\n\t\tlocal d = inst(\"TextButton\", {Text = \"\", AutoButtonColor = false, BackgroundColor3 = col, BorderSizePixel = 0, Position = UDim2.fromOffset(16 + (i - 1) * 18, 14), Size = UDim2.fromOffset(12, 12)}, Top)\n\t\tcorner(d, \"pill\")\n\t\tmarks[i] = inst(\"TextLabel\", {Text = ({\"×\", \"–\", \"+\"})[i], FontFace = face(BOLD), TextSize = 11, TextColor3 = Color3.new(0, 0, 0), TextTransparency = 1,\n\t\t\tBackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Position = UDim2.fromOffset(0, -1)}, d)\n\t\tpressable(d)\n\t\tdots[i] = d\n\tend\n\t-- the symbols show while the mouse is over the buttons\n\tlocal over = 0\n\tlocal function showMarks(on) for _, m in ipairs(marks) do tween(m, 0.15, {TextTransparency = on and 0.45 or 1}) end end\n\tfor _, d in ipairs(dots) do\n\t\td.MouseEnter:Connect(function() over += 1 showMarks(true) end)\n\t\td.MouseLeave:Connect(function() over = math.max(0, over - 1) task.delay(0.05, function() if over == 0 then showMarks(false) end end) end)\n\tend\n\tlocal function setParts(on) for _, o in ipairs(WS.parts) do o.Visible = on end end\n\t-- resize around the top edge, so the title bar stays where it is\n\tlocal function resizeTo(size, keepTop)\n\t\tlocal old = Win.AbsoluteSize / math.max(fit.Scale, 0.01)\n\t\tlocal shift = keepTop and (size.Y - old.Y) / 2 * fit.Scale or 0\n\t\ttween(Win, 0.35, {Size = UDim2.fromOffset(size.X, size.Y), Position = Win.Position + UDim2.fromOffset(0, shift)})\n\tend\n\tdots[1].Activated:Connect(function() Win.Visible = false end)\n\tdots[2].Activated:Connect(function()\n\t\tWS.min = not WS.min\n\t\tlocal full = WS.sizes[WS.mode]\n\t\tif WS.min then\n\t\t\tsetParts(false)\n\t\t\tresizeTo(Vector2.new(full.X, 64), true)\n\t\telse\n\t\t\tresizeTo(full, true)\n\t\t\ttask.delay(0.22, function() if not WS.min then setParts(true) end end)\n\t\tend\n\tend)\n\tdots[3].Activated:Connect(function()\n\t\tWS.mode = WS.mode == \"normal\" and \"big\" or \"normal\"\n\t\trefit()\n\t\tif WS.min then WS.min = false task.delay(0.22, function() if not WS.min then setParts(true) end end) end\n\t\tresizeTo(WS.sizes[WS.mode], false)\n\t\ttween(fit, 0.35, {Scale = WS.fit})\n\tend)\nend\n-- open / close motion: the panel eases in from slightly smaller and lower, and eases out the same way\n-- (hubs just set Win.Visible, so this watches that property)\ndo\nlocal function openAnim()\n\tlocal pos = Win.Position\n\tWS.anim = true\n\tfit.Scale = WS.fit * 0.92\n\tWin.Position = pos + UDim2.fromOffset(0, 14)\n\ttween(fit, 0.32, {Scale = WS.fit}, Enum.EasingStyle.Back)\n\ttween(Win, 0.32, {Position = pos}).Completed:Connect(function() WS.anim = false end)\nend\n-- our own Visible changes are skipped (signals can arrive late, so count them instead of using a flag)\nlocal ignoreVis = 0\nlocal function setVis(v) if Win.Visible ~= v then ignoreVis += 1 Win.Visible = v end end\nconn(Win:GetPropertyChangedSignal(\"Visible\"), function()\n\tif ignoreVis > 0 then ignoreVis -= 1 return end\n\tif WS.anim then return end\n\tif Win.Visible then openAnim() return end\n\tWS.anim = true\n\tsetVis(true)\n\tlocal pos = Win.Position\n\ttween(fit, 0.16, {Scale = WS.fit * 0.92}, Enum.EasingStyle.Quad, Enum.EasingDirection.In)\n\ttween(Win, 0.16, {Position = pos + UDim2.fromOffset(0, 14)}, Enum.EasingStyle.Quad, Enum.EasingDirection.In).Completed:Connect(function()\n\t\tsetVis(false)\n\t\tWin.Position, fit.Scale = pos, WS.fit\n\t\tWS.anim = false\n\tend)\nend)\ntask.defer(openAnim)end\n\n\n-- floating liquid glass button to bring the menu back on phones (no RightShift there)\n-- phones/tablets only: a round glass button with a menu icon; tap = show/hide, drag = move it\nlocal Tog = th(inst(\"TextButton\", {Text = \"≡\", FontFace = face(SEMI), TextSize = 28, AutoButtonColor = false,\n\tPosition = UDim2.new(0, 14, 0.5, -26), Size = UDim2.fromOffset(52, 52), Visible = UIS.TouchEnabled and not UIS.KeyboardEnabled}, Gui), \"TextColor3\", \"text\")\ncorner(Tog, \"pill\") liquid(Tog, true) pressable(Tog)\n-- it glows in the theme colour while the menu is hidden, so it's easy to spot\nlocal togGlow = inst(\"UIStroke\", {Color = C.clay, Thickness = 2, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}, Tog)\nthemed[#themed + 1] = {togGlow, \"Color\", \"clay\"}\nconn(Win:GetPropertyChangedSignal(\"Visible\"), function() tween(togGlow, 0.3, {Transparency = Win.Visible and 1 or 0.3}) end)\ndragify(Tog, Tog)\nlocal togAt\nTog.InputBegan:Connect(function() togAt = Tog.AbsolutePosition end)\nTog.Activated:Connect(function() if togAt and (Tog.AbsolutePosition - togAt).Magnitude > 6 then return end Win.Visible = not Win.Visible end)\nH.Tog = Tog\n\n-- sidebar: \"MENU\" list straight on the glass, active item marked by an accent bar on the window edge\n-- it scrolls (clipped above the account card) once a hub has more tabs than fit\nlocal Side = inst(\"ScrollingFrame\", {Position = UDim2.fromOffset(0, 76), Size = UDim2.new(0, 164, 1, -150), BackgroundTransparency = 1, BorderSizePixel = 0,\n\tScrollBarThickness = 2, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y}, Win)\nth(Side, \"ScrollBarImageColor3\", \"stroke\")\ninst(\"UIListLayout\", {Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder}, Side)\ninst(\"UIPadding\", {PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 6), PaddingBottom = UDim.new(0, 6)}, Side)\nth(inst(\"TextLabel\", {Text = \"MENU\", FontFace = face(MED), TextSize = 11, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 26), LayoutOrder = -1,\n\tTextXAlignment = Enum.TextXAlignment.Left}, Side), \"TextColor3\", \"muted\").TextTransparency = 0.1\nWS.parts[#WS.parts + 1] = Side\nWS.parts[#WS.parts + 1] = divider(Win, UDim2.fromOffset(170, 80), UDim2.new(0, 1, 1, -96), true)\nWS.parts[#WS.parts + 1] = divider(Win, UDim2.new(0, 20, 1, -70), UDim2.fromOffset(130, 1))\n-- account card at the bottom, like the profile row in the glass sidebar\ndo\nlocal Acc = inst(\"Frame\", {Position = UDim2.new(0, 16, 1, -62), Size = UDim2.fromOffset(150, 48), BackgroundTransparency = 1}, Win)\nWS.parts[#WS.parts + 1] = Acc\nlocal av = inst(\"ImageLabel\", {BackgroundColor3 = WHITE, BackgroundTransparency = 0.92, Size = UDim2.fromOffset(38, 38), Position = UDim2.fromOffset(0, 5),\n\tImage = \"rbxthumb://type=AvatarHeadShot&id=\" .. tostring(game:GetService(\"Players\").LocalPlayer.UserId) .. \"&w=48&h=48\"}, Acc)\ncorner(av, \"pill\") rim(av, 0.35)\nth(inst(\"TextLabel\", {Text = game:GetService(\"Players\").LocalPlayer.DisplayName, FontFace = face(SEMI), TextSize = 13, BackgroundTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd,\n\tPosition = UDim2.fromOffset(48, 7), Size = UDim2.new(1, -50, 0, 18), TextXAlignment = Enum.TextXAlignment.Left}, Acc), \"TextColor3\", \"text\")\nth(inst(\"TextLabel\", {Text = \"@\" .. game:GetService(\"Players\").LocalPlayer.Name, FontFace = face(), TextSize = 10, BackgroundTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd,\n\tPosition = UDim2.fromOffset(48, 25), Size = UDim2.new(1, -50, 0, 14), TextXAlignment = Enum.TextXAlignment.Left}, Acc), \"TextColor3\", \"muted\")\nend\nlocal Pages = inst(\"Frame\", {Position = UDim2.fromOffset(184, 80), Size = UDim2.new(1, -198, 1, -94), BackgroundTransparency = 1}, Win)\nWS.parts[#WS.parts + 1] = Pages\n\nlocal UI = {refresh = {}, el = {}, repaint = {}}\nlocal tabs = {}\nlocal function paintTabs()\n\tfor _, o in ipairs(tabs) do\n\t\tlocal on = o.page.Visible\n\t\to.btn.TextColor3 = on and C.text or C.muted\n\t\to.btn.FontFace = face(on and SEMI or MED)\n\t\to.bar.Visible = on\n\t\to.chev.Visible = on\n\tend\nend\nfunction UI.tab(name, order)\n\tlocal btn = inst(\"TextButton\", {Text = name, FontFace = face(MED), TextSize = 13, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 34),\n\t\tAutoButtonColor = false, TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = order or #tabs + 1}, Side)\n\tinst(\"UIPadding\", {PaddingLeft = UDim.new(0, 8)}, btn)\n\t-- the accent bar sits on the window's left edge (inside the scroll area so it isn't clipped)\n\tlocal bar = inst(\"Frame\", {BackgroundColor3 = WHITE, BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, -14, 0.5, 0), Size = UDim2.fromOffset(3, 22), Visible = false}, btn)\n\taccentGrad(bar, 90)\n\tlocal chev = th(inst(\"TextLabel\", {Text = \"›\", FontFace = face(SEMI), TextSize = 18, BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, -1),\n\t\tSize = UDim2.fromOffset(16, 20), Visible = false}, btn), \"TextColor3\", \"text\")\n\tlocal page = inst(\"ScrollingFrame\", {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 2,\n\t\tCanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Visible = false}, Pages)\n\tth(page, \"ScrollBarImageColor3\", \"stroke\")\n\tinst(\"UIListLayout\", {Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder}, page)\n\t-- a little room on every side so the cards' outlines are never clipped by the scroll area\n\tinst(\"UIPadding\", {PaddingLeft = UDim.new(0, 2), PaddingRight = UDim.new(0, 9), PaddingBottom = UDim.new(0, 8), PaddingTop = UDim.new(0, 3)}, page)\n\tlocal t = setmetatable({page = page, btn = btn, bar = bar, chev = chev, n = 0}, {__index = UI.el})\n\tlocal function select()\n\t\tif page.Visible then return end\n\t\tfor _, o in ipairs(tabs) do o.page.Visible = false end\n\t\tpage.Visible = true\n\t\tpaintTabs()\n\t\t-- the new page glides up into place and the accent bar grows in\n\t\tpage.Position = UDim2.fromOffset(0, 12)\n\t\ttween(page, 0.35, {Position = UDim2.new()})\n\t\tbar.Size = UDim2.fromOffset(3, 0)\n\t\ttween(bar, 0.3, {Size = UDim2.fromOffset(3, 22)}, Enum.EasingStyle.Back)\n\t\tchev.Position = UDim2.new(1, -8, 0.5, -1)\n\t\ttween(chev, 0.3, {Position = UDim2.new(1, 0, 0.5, -1)})\n\tend\n\tbtn.MouseButton1Click:Connect(select)\n\tbtn.MouseEnter:Connect(function() if not page.Visible then tween(btn, 0.15, {TextColor3 = C.text}) end end)\n\tbtn.MouseLeave:Connect(function() if not page.Visible then tween(btn, 0.2, {TextColor3 = C.muted}) end end)\n\ttabs[#tabs + 1] = t\n\tif #tabs == 1 then select() else paintTabs() end\n\treturn t\nend\n\n----------------------------------------------------------------- content (soft glassmorphism cards)\n-- rounded translucent card with a soft tonal gradient, tinted by the ambient theme colour on the left\nlocal function card(f)\n\tf.BackgroundColor3 = WHITE\n\tglassy(f, 0.22)\n\tcorner(f, 14)\n\trim(f, 0.9)\n\tlocal g = inst(\"UIGradient\", {Rotation = 0}, f)\n\tpainter(function() g.Color = ColorSequence.new(C.card:Lerp(C.clay, 0.16), C.card) end)\n\t-- the card brightens a touch under the mouse\n\tf.MouseEnter:Connect(function() tween(f, 0.18, {BackgroundTransparency = math.clamp(TH.glass / 100 + 0.14, 0, 0.95)}) end)\n\tf.MouseLeave:Connect(function() tween(f, 0.25, {BackgroundTransparency = math.clamp(TH.glass / 100 + 0.22, 0, 0.95)}) end)\n\treturn f\nend\nlocal function row(t, h)\n\tt.n += 1\n\treturn card(inst(\"Frame\", {Size = UDim2.new(1, 0, 0, h or 40), BorderSizePixel = 0, LayoutOrder = t.n}, t.page))\nend\nlocal function lbl(parent, text)\n\treturn th(inst(\"TextLabel\", {Text = text, FontFace = face(MED), TextSize = 13, BackgroundTransparency = 1,\n\t\tPosition = UDim2.fromOffset(16, 0), Size = UDim2.new(1, -32, 1, 0), TextXAlignment = Enum.TextXAlignment.Left}, parent), \"TextColor3\", \"text\")\nend\nfunction UI.el:section(text)\n\tself.n += 1\n\tlocal l = th(inst(\"TextLabel\", {Text = string.upper(text), FontFace = face(MED), TextSize = 11, BackgroundTransparency = 1,\n\t\tSize = UDim2.new(1, 0, 0, 24), TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = self.n}, self.page), \"TextColor3\", \"muted\")\n\tinst(\"UIPadding\", {PaddingLeft = UDim.new(0, 4), PaddingTop = UDim.new(0, 8)}, l)\nend\n-- grey second line under a control's name; the card grows with the text\nlocal function desc(f, l, text, rightPad)\n\tif not text then return end\n\tl.Position, l.Size = UDim2.fromOffset(16, 7), UDim2.new(1, -rightPad, 0, 18)\n\tth(inst(\"TextLabel\", {Text = text, FontFace = face(), TextSize = 11, BackgroundTransparency = 1, TextWrapped = true,\n\t\tPosition = UDim2.fromOffset(16, 26), Size = UDim2.new(1, -rightPad, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top}, f), \"TextColor3\", \"muted\")\n\tf.AutomaticSize = Enum.AutomaticSize.Y\n\tinst(\"UIPadding\", {PaddingBottom = UDim.new(0, 10)}, f)\nend\n-- liquid glass switch; when on it fills with the accent and glows\nfunction UI.el:toggle(text, key, cb, d)\n\tlocal f = row(self, d and 58) desc(f, lbl(f, text), d, 78)\n\tlocal sw = inst(\"Frame\", {AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -16, 0.5, 0), Size = UDim2.fromOffset(42, 24), BorderSizePixel = 0}, f)\n\tif d then sw.AnchorPoint, sw.Position = Vector2.new(1, 0), UDim2.new(1, -16, 0, 9) end\n\tcorner(sw, \"pill\")\n\tlocal edge, shine, sheen = liquid(sw)\n\tlocal g = accentGrad(sw, 0)\n\tlocal glow = inst(\"UIStroke\", {Color = C.clay, Thickness = 3, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}, sw)\n\tthemed[#themed + 1] = {glow, \"Color\", \"clay\"}\n\tlocal knob = inst(\"Frame\", {AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.fromOffset(18, 18), Position = UDim2.new(0, 3, 0.5, 0), BackgroundColor3 = WHITE, BorderSizePixel = 0, ZIndex = 2}, sw)\n\tcorner(knob, \"pill\")\n\tlocal first = true\n\tlocal function paint()\n\t\tlocal on = S[key]\n\t\tsheen.Enabled, g.Enabled, edge.Enabled, shine.Visible = not on, on, not on, not on\n\t\tlocal t = first and 0 or 0.22\n\t\ttween(sw, t, {BackgroundTransparency = on and 0 or math.clamp(TH.glass / 100 + 0.82, 0, 0.95)})\n\t\ttween(glow, t + 0.1, {Transparency = on and 0.6 or 1})\n\t\t-- the knob stretches a little while it slides, like a drop of liquid\n\t\tif not first then\n\t\t\ttween(knob, 0.1, {Size = UDim2.fromOffset(24, 18)}).Completed:Connect(function() tween(knob, 0.18, {Size = UDim2.fromOffset(18, 18)}) end)\n\t\tend\n\t\ttween(knob, t + 0.06, {Position = on and UDim2.new(0, 21, 0.5, 0) or UDim2.new(0, 3, 0.5, 0)})\n\t\tfirst = false\n\tend\n\tinst(\"TextButton\", {Text = \"\", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1)}, f).MouseButton1Click:Connect(function()\n\t\tS[key] = not S[key] paint() if cb then cb(S[key]) end\n\tend)\n\tpaint()\n\tUI.refresh[#UI.refresh + 1] = function() paint() if cb then cb(S[key]) end end\n\tUI.repaint[#UI.repaint + 1] = paint\nend\n-- slim track with a glowing accent fill (like the progress ring in the soft glass widget)\nfunction UI.el:slider(text, key, min, max, step, cb, d, store)\n\tstore = store or S\n\tlocal dy = d and 26 or 0\n\tlocal f = row(self, 56 + dy)\n\tlocal l = lbl(f, text) l.Size = UDim2.new(1, -32, 0, 32)\n\tdesc(f, l, d, 100)\n\tlocal val = th(inst(\"TextLabel\", {FontFace = face(SEMI), TextSize = 13, BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0),\n\t\tPosition = UDim2.new(1, -16, 0, 0), Size = UDim2.fromOffset(80, 32), TextXAlignment = Enum.TextXAlignment.Right}, f), \"TextColor3\", \"text\")\n\tlocal bar = inst(\"Frame\", {Position = UDim2.new(0, 16, 0, 38 + dy), Size = UDim2.new(1, -32, 0, 4), BackgroundColor3 = WHITE, BackgroundTransparency = 0.86, BorderSizePixel = 0}, f)\n\tcorner(bar, \"pill\")\n\tlocal fill = inst(\"Frame\", {Size = UDim2.fromScale(0, 1), BackgroundColor3 = WHITE, BorderSizePixel = 0}, bar)\n\tcorner(fill, \"pill\") accentGrad(fill, 0)\n\tlocal knob = inst(\"Frame\", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(1, 0.5), Size = UDim2.fromOffset(14, 14), BackgroundColor3 = WHITE, BorderSizePixel = 0}, fill)\n\tcorner(knob, \"pill\")\n\tthemed[#themed + 1] = {inst(\"UIStroke\", {Color = C.clay, Thickness = 3, Transparency = 0.55}, knob), \"Color\", \"clay\"}\n\tlocal hit = inst(\"TextButton\", {Text = \"\", BackgroundTransparency = 1, Position = UDim2.new(0, 8, 0, 28 + dy), Size = UDim2.new(1, -16, 0, 22)}, f)\n\tlocal function paint() fill.Size = UDim2.fromScale(math.clamp((store[key] - min) / (max - min), 0, 1), 1) val.Text = tostring(store[key]) end\n\tlocal dragging = false\n\tlocal function set(x)\n\t\tlocal a = math.clamp((x - bar.AbsolutePosition.X) / bar.AbsoluteSize.X, 0, 1)\n\t\tlocal v = math.floor((min + (max - min) * a) / step + 0.5) * step\n\t\tif step < 1 then v = tonumber(string.format(\"%.2f\", v)) end\n\t\tstore[key] = v paint() if cb then cb(v) end\n\tend\n\thit.MouseButton1Down:Connect(function(x) dragging = true set(x) end)\n\tconn(UIS.InputChanged, function(i) if dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then set(i.Position.X) end end)\n\tconn(UIS.InputEnded, function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then dragging = false end end)\n\tpaint()\n\tUI.refresh[#UI.refresh + 1] = paint\n\treturn paint\nend\n-- liquid glass pill that cycles through the options\nfunction UI.el:choice(text, key, opts, cb, d, store)\n\tstore = store or S\n\tlocal f = row(self, d and 58) desc(f, lbl(f, text), d, 156)\n\tlocal b = th(inst(\"TextButton\", {FontFace = face(MED), TextSize = 12, AnchorPoint = Vector2.new(1, 0.5),\n\t\tPosition = UDim2.new(1, -14, 0.5, 0), Size = UDim2.fromOffset(132, 26), AutoButtonColor = false}, f), \"TextColor3\", \"text\")\n\tif d then b.AnchorPoint, b.Position = Vector2.new(1, 0), UDim2.new(1, -14, 0, 8) end\n\tcorner(b, \"pill\") liquid(b) pressable(b)\n\tlocal function paint() b.Text = tostring(store[key]) .. \"  ›\" end\n\tb.MouseButton1Click:Connect(function()\n\t\tlocal i = table.find(opts, store[key]) or 0\n\t\tstore[key] = opts[i % #opts + 1] paint() if cb then cb(store[key]) end\n\tend)\n\tpaint()\n\tUI.refresh[#UI.refresh + 1] = paint\n\treturn paint\nend\n-- full-width liquid glass pill button\nfunction UI.el:button(text, fn, d)\n\tself.n += 1\n\tlocal b = th(inst(\"TextButton\", {Text = d and (text .. \"\\n<font size=\\\"11\\\" transparency=\\\"0.4\\\">\" .. d .. \"</font>\") or text, RichText = true, FontFace = face(SEMI),\n\t\tTextSize = 13, Size = UDim2.new(1, 0, 0, d and 50 or 38), AutoButtonColor = false, LayoutOrder = self.n}, self.page), \"TextColor3\", \"text\")\n\tcorner(b, \"pill\")\n\tliquid(b, true) pressable(b)\n\tb.MouseEnter:Connect(function() tween(b, 0.18, {BackgroundTransparency = math.clamp(TH.glass / 100 + 0.62, 0, 0.95)}) end)\n\tb.MouseLeave:Connect(function() tween(b, 0.25, {BackgroundTransparency = math.clamp(TH.glass / 100 + 0.74, 0, 0.95)}) end)\n\tb.MouseButton1Click:Connect(function() task.spawn(fn) end)\n\treturn b\nend\nfunction UI.el:input(text, placeholder, cb)\n\tlocal f = row(self) lbl(f, text)\n\tlocal box = th(th(inst(\"TextBox\", {PlaceholderText = placeholder, Text = \"\", FontFace = face(MED), TextSize = 12,\n\t\tAnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.5, 0), Size = UDim2.fromOffset(170, 26), ClearTextOnFocus = false}, f), \"TextColor3\", \"text\"), \"PlaceholderColor3\", \"muted\")\n\tcorner(box, \"pill\") liquid(box)\n\tbox.FocusLost:Connect(function(enter) if cb then cb(box.Text, enter) end end)\n\treturn box\nend\nfunction UI.el:label(text)\n\tself.n += 1\n\tlocal f = card(inst(\"Frame\", {Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BorderSizePixel = 0, LayoutOrder = self.n}, self.page))\n\tinst(\"UIPadding\", {PaddingTop = UDim.new(0, 11), PaddingBottom = UDim.new(0, 11), PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 16)}, f)\n\tlocal l = th(inst(\"TextLabel\", {Text = text, RichText = true, FontFace = face(), TextSize = 13, BackgroundTransparency = 1,\n\t\tSize = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, LineHeight = 1.2}, f), \"TextColor3\", \"text\")\n\treturn function(s) l.Text = s end\nend\nfunction UI.el:list(h)\n\tlocal f = row(self, h)\n\tlocal sc = th(inst(\"ScrollingFrame\", {Size = UDim2.new(1, -10, 1, -10), Position = UDim2.fromOffset(5, 5), BackgroundTransparency = 1, BorderSizePixel = 0,\n\t\tScrollBarThickness = 2, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y}, f), \"ScrollBarImageColor3\", \"stroke\")\n\tinst(\"UIListLayout\", {Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder}, sc)\n\treturn sc\nend\nlocal function listItem(sc, text, btnText, fn, order)\n\tlocal f = inst(\"Frame\", {Size = UDim2.new(1, -6, 0, 32), BorderSizePixel = 0, LayoutOrder = order or 0, BackgroundColor3 = WHITE, BackgroundTransparency = 0.94}, sc)\n\tcorner(f, 12)\n\tth(inst(\"TextLabel\", {Text = text, FontFace = face(), TextSize = 12, BackgroundTransparency = 1, Position = UDim2.fromOffset(12, 0),\n\t\tSize = UDim2.new(1, -100, 1, 0), TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd}, f), \"TextColor3\", \"text\")\n\tif btnText then\n\t\tlocal b = th(inst(\"TextButton\", {Text = btnText, FontFace = face(SEMI), TextSize = 12, BackgroundColor3 = WHITE, AnchorPoint = Vector2.new(1, 0.5),\n\t\t\tPosition = UDim2.new(1, -5, 0.5, 0), Size = UDim2.fromOffset(80, 24), AutoButtonColor = true}, f), \"TextColor3\", \"bg\")\n\t\tcorner(b, \"pill\") accentGrad(b, 0)\n\t\tb.MouseButton1Click:Connect(function() task.spawn(fn) end)\n\tend\n\treturn f\nend\n\n----------------------------------------------------------------- notifications (soft glass cards)\nlocal Toasts = inst(\"Frame\", {AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 70), Size = UDim2.fromOffset(420, 500), BackgroundTransparency = 1}, Gui)\ninst(\"UIListLayout\", {Padding = UDim.new(0, 10), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder}, Toasts)\nlocal toastN = 0\n-- one card for every notification: top centre, newest on top, colours + glass from the chosen preset\nlocal function toastCard(title, text, col)\n\ttoastN += 1\n\tlocal holder = inst(\"Frame\", {Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = -toastN}, Toasts)\n\tlocal f = inst(\"Frame\", {Size = UDim2.new(1, 0, 0, 0), Position = UDim2.fromOffset(0, -20), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = WHITE, BackgroundTransparency = 1, BorderSizePixel = 0}, holder)\n\tcorner(f, 18) local st = rim(f, 0.82)\n\tinst(\"UIGradient\", {Rotation = 90, Color = ColorSequence.new(C.bg:Lerp(WHITE, 0.14), C.bg)}, f)\n\tinst(\"UIPadding\", {PaddingTop = UDim.new(0, 13), PaddingBottom = UDim.new(0, 14), PaddingLeft = UDim.new(0, 44), PaddingRight = UDim.new(0, 18)}, f)\n\t-- the padding moves children too, so the dot sits at a negative x to land in the left margin, level with the title\n\tlocal dot = inst(\"Frame\", {Size = UDim2.fromOffset(10, 10), Position = UDim2.fromOffset(-26, 5), BackgroundColor3 = col or C.clay, BorderSizePixel = 0}, f)\n\tcorner(dot, \"pill\")\n\tinst(\"UIStroke\", {Color = col or C.clay, Thickness = 3, Transparency = 0.6}, dot)\n\tlocal lbl = inst(\"TextLabel\", {Text = \"<b>\" .. title .. \"</b>\\n\" .. text, RichText = true, FontFace = face(), TextSize = 17, LineHeight = 1.1, TextColor3 = C.text, BackgroundTransparency = 1,\n\t\tSize = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left}, f)\n\ttween(f, 0.4, {Position = UDim2.new(), BackgroundTransparency = math.clamp(TH.glass / 100, 0, 0.6)}, Enum.EasingStyle.Back)\n\tlocal closed = false\n\tlocal function close()\n\t\tif closed then return end closed = true\n\t\ttween(f, 0.3, {Position = UDim2.fromOffset(0, -20), BackgroundTransparency = 1}, Enum.EasingStyle.Quad, Enum.EasingDirection.In)\n\t\tfor _, x in ipairs(f:GetDescendants()) do\n\t\t\tif x:IsA(\"TextLabel\") then tween(x, 0.25, {TextTransparency = 1}) elseif x:IsA(\"UIStroke\") then tween(x, 0.25, {Transparency = 1}) elseif x:IsA(\"Frame\") then tween(x, 0.25, {BackgroundTransparency = 1}) end\n\t\tend\n\t\ttask.delay(0.35, function() if holder.Parent then holder:Destroy() end end)\n\tend\n\treturn lbl, close, st\nend\nlocal function notify(title, text, col)\n\tif not S.Notify then return end\n\tlocal _, close = toastCard(title, text, col)\n\ttask.delay(5, close)\nend\n\n----------------------------------------------------------------- trackers / panels the hub adds itself\n-- anything a hub puts in the GUI (stat panels, timers, warnings) gets the same glass, outline, corners and font\ndo\nlocal libOwn = {[Win] = true, [Shadow] = true, [Tog] = true, [Toasts] = true}\nlocal MONT = \"rbxasset://fonts/families/Montserrat.json\"\nlocal function glassify(o)\n\tif libOwn[o] or not o:IsA(\"GuiObject\") or o:GetAttribute(\"NoGlass\") or o:GetAttribute(\"Glassed\") then return end\n\to:SetAttribute(\"Glassed\", true)\n\tlocal function refont(d)\n\t\tif d:IsA(\"TextLabel\") or d:IsA(\"TextButton\") or d:IsA(\"TextBox\") then pcall(function() d.FontFace = Font.new(MONT, d.FontFace.Weight, d.FontFace.Style) end) end\n\tend\n\trefont(o)\n\tfor _, d in ipairs(o:GetDescendants()) do refont(d) end\n\to.DescendantAdded:Connect(function(d) task.defer(refont, d) end)\n\tif o.BackgroundTransparency >= 0.95 then return end\n\to.BackgroundColor3 = WHITE\n\tglassy(o, 0.04)\n\tif o:IsA(\"Frame\") then\n\t\t-- smoked glass, lighter at the top\n\t\tlocal g = inst(\"UIGradient\", {Rotation = 90}, o)\n\t\tpainter(function() g.Color = ColorSequence.new(C.bg:Lerp(WHITE, 0.16), C.bg) end)\n\telse\n\t\t-- text panels: a gradient would also tint the text, so these get the flat glass tone\n\t\tpainter(function() o.BackgroundColor3 = C.bg:Lerp(WHITE, 0.1) end)\n\tend\n\tlocal c = o:FindFirstChildOfClass(\"UICorner\")\n\tif c then c.CornerRadius = UDim.new(0, 14) else corner(o, 14) end\n\tfor _, s in ipairs(o:GetChildren()) do if s:IsA(\"UIStroke\") then s:Destroy() end end\n\trim(o, 0.8)\nend\nconn(Gui.ChildAdded, function(c) task.defer(glassify, c) end)\ntask.defer(function() for _, c in ipairs(Gui:GetChildren()) do glassify(c) end end)\nend\n\n----------------------------------------------------------------- theme tab (always the last tab)\nlocal function applyTheme()\n\tloadTheme()\n\tfor _, t in ipairs(themed) do pcall(function() t[1][t[2]] = C[t[3]] end) end\n\tfor _, g in ipairs(grads) do g.Color = ColorSequence.new(C.clay, C.accent2) end\n\tfor _, gp in ipairs(glassParts) do gp[1].BackgroundTransparency = math.clamp(TH.glass / 100 + gp[2], 0, 0.95) end\n\tfor _, f in ipairs(painters) do pcall(f) end\n\tpaintTabs()\n\tfor _, f in ipairs(UI.repaint) do pcall(f) end\n\tpcall(function() writefile(THEME_FILE, Http:JSONEncode(TH)) end)\nend\nH.applyTheme = applyTheme\ntask.defer(function()\n\tlocal T = UI.tab(\"Theme\", 999)\n\tT:section(\"Preset\")\n\tlocal names = {} for _, p in ipairs(PRESETS) do names[#names + 1] = p.name end\n\tlocal repaintPickers = {}\n\tT:choice(\"Theme\", \"preset\", names, function()\n\t\tTH.primary, TH.secondary = nil, nil -- a new preset brings its own accents\n\t\tapplyTheme()\n\t\tfor _, f in ipairs(repaintPickers) do f() end\n\tend, \"Shared by all my hubs: pick it once and every hub uses it.\", TH)\n\tT:slider(\"Glass (transparency %)\", \"glass\", 20, 45, 1, function() applyTheme() end, nil, TH)\n\t-- colour pickers: hue / saturation / brightness sliders plus a hex box\n\tlocal function picker(label, key)\n\t\tT:section(label)\n\t\tlocal hsv = {}\n\t\tlocal function cur() return key == \"primary\" and C.clay or C.accent2 end\n\t\tlocal function readHSV() local h, s, v = cur():ToHSV() hsv.h, hsv.s, hsv.v = math.floor(h * 360 + 0.5), math.floor(s * 100 + 0.5), math.floor(v * 100 + 0.5) end\n\t\treadHSV()\n\t\tlocal f = row(T, 40)\n\t\tlbl(f, \"Colour\")\n\t\tlocal sw = inst(\"Frame\", {AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.5, 0), Size = UDim2.fromOffset(48, 24), BorderSizePixel = 0, BackgroundColor3 = cur()}, f)\n\t\tcorner(sw, \"pill\") rim(sw, 0.55)\n\t\tlocal box = th(inst(\"TextBox\", {Text = \"\", FontFace = face(MED), TextSize = 12, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -70, 0.5, 0),\n\t\t\tSize = UDim2.fromOffset(88, 24), ClearTextOnFocus = false}, f), \"TextColor3\", \"text\")\n\t\tcorner(box, \"pill\") liquid(box)\n\t\tlocal paints = {}\n\t\tlocal function push(c)\n\t\t\tTH[key] = c:ToHex()\n\t\t\tapplyTheme()\n\t\t\tsw.BackgroundColor3 = c\n\t\t\tbox.Text = \"#\" .. c:ToHex():upper()\n\t\tend\n\t\tlocal function fromHSV() push(Color3.fromHSV(hsv.h / 360, hsv.s / 100, hsv.v / 100)) end\n\t\tpaints[#paints + 1] = T:slider(\"Hue\", \"h\", 0, 360, 1, fromHSV, nil, hsv)\n\t\tpaints[#paints + 1] = T:slider(\"Saturation\", \"s\", 0, 100, 1, fromHSV, nil, hsv)\n\t\tpaints[#paints + 1] = T:slider(\"Brightness\", \"v\", 0, 100, 1, fromHSV, nil, hsv)\n\t\tbox.FocusLost:Connect(function() local c = hex((box.Text:gsub(\"#\", \"\"))) if c then push(c) readHSV() for _, p in ipairs(paints) do p() end end end)\n\t\tlocal function repaint() readHSV() for _, p in ipairs(paints) do p() end sw.BackgroundColor3 = cur() box.Text = \"#\" .. cur():ToHex():upper() end\n\t\trepaint()\n\t\trepaintPickers[#repaintPickers + 1] = repaint\n\tend\n\tpicker(\"Primary colour\", \"primary\")\n\tpicker(\"Secondary colour\", \"secondary\")\n\tT:button(\"Reset to preset colours\", function() TH.primary, TH.secondary = nil, nil applyTheme() for _, f in ipairs(repaintPickers) do f() end end)\n\tpaintTabs()\nend)\n-- end of UI library\nlocal function HubBody() -- own 200-local budget, apart from the menu library\n----------------------------------------------------------------- game data\nlocal GREEN, GOLD, RED = Color3.fromRGB(90, 230, 130), Color3.fromRGB(255, 205, 70), Color3.fromRGB(255, 80, 70)\nlocal RE = RS:WaitForChild(\"RemoteEvents\")\nlocal MODS = RS:WaitForChild(\"Modules\")\nlocal VIM = game:GetService(\"VirtualInputManager\")\nlocal function myRoot() local c = LP.Character return c and c:FindFirstChild(\"HumanoidRootPart\") end\nlocal function myHum() local c = LP.Character return c and c:FindFirstChildOfClass(\"Humanoid\") end\nlocal function short(n)\n\tn = tonumber(n) or 0\n\tlocal SUF, i = {\"\", \"K\", \"M\", \"B\", \"T\"}, 1\n\twhile math.abs(n) >= 1000 and i < #SUF do n /= 1000 i += 1 end\n\treturn i == 1 and tostring(math.floor(n)) or string.format(\"%.2f%s\", n, SUF[i])\nend\nlocal function json(attr) local ok, t = pcall(Http.JSONDecode, Http, LP:GetAttribute(attr) or \"[]\") return ok and type(t) == \"table\" and t or {} end\n-- the game's own code runs with normal script rights; calling it straight from here breaks its require() calls,\n-- so game functions run in a throwaway thread at script level\nlocal function side(f, ...)\n\tlocal args, res, done = table.pack(...), nil, false\n\ttask.spawn(function() pcall(setthreadidentity, 2) res = table.pack(pcall(f, table.unpack(args, 1, args.n))) done = true end)\n\tlocal t = os.clock() while not done and os.clock() - t < 2 do task.wait() end\n\tif res and res[1] then return table.unpack(res, 2, res.n) end\nend\nlocal SA = require(MODS:WaitForChild(\"SongConfigAdapter\"))\nlocal MM = require(MODS:WaitForChild(\"ModeManager\"))\nlocal TITLES = require(MODS:WaitForChild(\"PlayerTitleConfig\"))\nlocal SONGS = side(SA.GetAllSongs) or {}\n-- the game's chart manifest: true = no charts yet; {missing = {...}, ready = {...}} = only some instruments have one\nlocal CA = {}\npcall(function() CA = Http:JSONDecode(RS:WaitForChild(\"ChartAvailability\", 10).Value) end)\nlocal function chartReady(id, instr)\n\tlocal c = CA[id]\n\tif c == true then return false end\n\tif type(c) == \"table\" then for _, m in ipairs(c.missing or {}) do if m == instr then return false end end end\n\treturn true\nend\nlocal function canPlay(s, instr) local a = s.instrumentAvailability return (type(a) ~= \"table\" or a[instr] ~= false) and chartReady(s.songId, instr) end\nlocal function realSong(s) local n = (s.songId or \"\"):lower() return (s.duration or 0) >= 30 and not n:find(\"test\") and not n:find(\"tes \") end\nlocal SONGNAMES = {}\nfor _, s in ipairs(SONGS) do if realSong(s) then SONGNAMES[#SONGNAMES + 1] = s.songId end end\ntable.sort(SONGNAMES)\nif S.Song == \"\" then S.Song = SONGNAMES[1] or \"\" end\nlocal INSTRUMENTS = {\"Bass\", \"GuitarRhythm\", \"GuitarLead\", \"Drum\", \"Keyboard\", \"Piano\"}\n\n----------------------------------------------------------------- the rhythm engine (its own lane press / release + live note list)\nlocal press, release\nlocal function findEngine()\n\tif press or not getgc then return end\n\tfor _, f in ipairs(getgc()) do\n\t\tif type(f) == \"function\" and islclosure(f) then\n\t\t\tlocal s = debug.info(f, \"s\")\n\t\t\tif s and s:find(\"RhythmEngineClient\") then\n\t\t\t\tlocal n = debug.info(f, \"n\")\n\t\t\t\tif n == \"pressLane\" then press = f elseif n == \"releaseLane\" then release = f end\n\t\t\tend\n\t\tend\n\tend\nend\nfindEngine()\nlocal NOTES_UP, CLOCK_UP = 6, 9 -- pressLane's upvalues: the chart's notes and the song clock\nlocal function engine()\n\tif not press then return end\n\tlocal notes, clock = debug.getupvalue(press, NOTES_UP), debug.getupvalue(press, CLOCK_UP)\n\tif type(notes) == \"table\" and #notes > 0 and type(notes[1]) == \"table\" and notes[1].Time and type(clock) == \"function\" then return notes, clock end\nend\n-- presses go through the game's own lane input (exactly what your keyboard does), never its admin autoplay, so nothing is flagged\nlocal function hit(lane, tap) task.spawn(function() pcall(setthreadidentity, 2) pcall(press, lane) if tap then pcall(release, lane) end end) end\nlocal function letGo(lane) task.spawn(function() pcall(setthreadidentity, 2) pcall(release, lane) end) end\n\n----------------------------------------------------------------- autoplay (MÁXIMA PRECISIÓN)\nlocal plan = setmetatable({}, {__mode = \"k\"})\nlocal holding, played = {}, 0\n\nlocal function planFor(n)\n\t-- Versión de máxima precisión\n\tif S.MissChance > 0 and math.random() * 100 < S.MissChance then\n\t\treturn false\n\tend\n\n\tif S.Perfect >= 97 then\n\t\treturn 0\n\tend\n\n\tlocal maxOffset = (100 - S.Perfect) * 0.00035\n\treturn (math.random() * 2 - 1) * maxOffset\nend\n\nconn(RunS.Heartbeat, function()\n\tif H.paused or not (S.Autoplay or S.SongLoop) then return end\n\n\tlocal notes, clock = engine()\n\tif not notes then\n\t\ttable.clear(holding)\n\t\treturn\n\tend\n\n\tlocal now = clock() - (S.Offset / 1000)\n\n\t-- Soltar holds que ya terminaron\n\tfor lane, n in pairs(holding) do\n\t\tif now >= n.Time + (n.Duration or 0) then\n\t\t\tholding[lane] = nil\n\t\t\tletGo(lane)\n\t\tend\n\tend\n\n\t-- Procesar notas (más agresivo en spam)\n\tfor i, n in ipairs(notes) do\n\t\tif n.Time > now + 0.12 then break end\n\n\t\tif not (n._judged or n._holding or n._hidden) and not holding[n.Lane] then\n\t\t\tlocal off = planFor(n)\n\n\t\t\tif off ~= false then\n\t\t\t\tlocal hitTime = n.Time + off\n\n\t\t\t\t-- Ventana más generosa y centrada\n\t\t\t\tif now >= hitTime - 0.025 and now <= hitTime + 0.09 then\n\t\t\t\t\tlocal isHold = (n.Duration or 0) > 0.05\n\n\t\t\t\t\thit(n.Lane, not isHold)\n\n\t\t\t\t\tif isHold then\n\t\t\t\t\t\tholding[n.Lane] = n\n\t\t\t\t\tend\n\n\t\t\t\t\tplayed += 1\n\t\t\t\t\tn._judged = true\n\t\t\t\tend\n\t\t\telse\n\t\t\t\tn._judged = true\n\t\t\tend\n\t\tend\n\tend\nend)\n\n----------------------------------------------------------------- stages: equip an instrument on a free stage\nlocal inSong, lastEnd, busyStage = false, 0, {}\nconn(RE:WaitForChild(\"SongSessionStatusUpdate\").OnClientEvent, function(on) if inSong and not on then lastEnd = os.clock() end inSong = on == true end)\nlocal function stages()\n\tlocal t = {}\n\tfor _, f in ipairs(workspace.Map:GetChildren()) do local n = f.Name:match(\"^STAGE (%d+)$\") if n then t[#t + 1] = {f = f, n = tonumber(n), id = \"STAGE\" .. n} end end\n\ttable.sort(t, function(a, b) return a.n > b.n end) -- the quiet stages (5, 4…) first\n\treturn t\nend\nlocal function promptFor(stage, instr)\n\tlocal i = stage.f:FindFirstChild(\"Instruments\") and stage.f.Instruments:FindFirstChild(instr)\n\treturn i and i:FindFirstChildWhichIsA(\"ProximityPrompt\", true)\nend\nlocal function equipped() return LP:GetAttribute(\"EquippedInstrumentType\"), LP:GetAttribute(\"VoteKickStageId\") end\nlocal function equipOn(stage, instr)\n\tlocal pp = promptFor(stage, instr)\n\tif not (pp and pp.Enabled and myRoot()) then return false end\n\tif equipped() then RE.PutBackInstrument:FireServer() task.wait(1) end\n\tLP.Character:PivotTo(pp.Parent:GetPivot() * CFrame.new(0, 0, -4))\n\ttask.wait(0.6)\n\tif fireproximityprompt then fireproximityprompt(pp) else pp:InputHoldBegin() task.wait(pp.HoldDuration + 0.1) pp:InputHoldEnd() end\n\tlocal t = os.clock() while os.clock() - t < 3 and equipped() ~= instr do task.wait(0.1) end\n\treturn equipped() == instr\nend\nlocal function equipAnywhere(instr)\n\tfor _, st in ipairs(stages()) do\n\t\tif (busyStage[st.id] or 0) < os.clock() and equipOn(st, instr) then return st end\n\tend\nend\n\n----------------------------------------------------------------- weaker executors: the same autoplay from the song's chart + its audio clock, pressing your real keys\nlocal VS = {}\nH.VS = VS\nif not getgc then\n\tlocal CL, SC, SS, RC\n\tside(function()\n\t\tCL, SC = require(MODS:WaitForChild(\"ChartLoader\")), require(MODS:WaitForChild(\"SongConfig\"))\n\t\tSS, RC = require(MODS:WaitForChild(\"SettingsState\")), require(MODS:WaitForChild(\"RhythmEngineConfig\"))\n\tend)\n\t-- your instrument's sound on your stage is named \"<song>_<instrument>\"; the chart comes from the game's own chart loader\n\tlocal function findSong()\n\t\tlocal instr, stageId = equipped()\n\t\tif not (instr and stageId and CL) then VS.cur = nil return end\n\t\tlocal st = workspace.Map:FindFirstChild((tostring(stageId):gsub(\"^STAGE\", \"STAGE \")))\n\t\tlocal ins = st and st:FindFirstChild(\"Instruments\") and st.Instruments:FindFirstChild(instr)\n\t\tlocal sa = ins and ins:FindFirstChild(\"SoundAnchor\", true)\n\t\tsa = sa and sa.Value\n\t\tif not sa then VS.cur = nil return end\n\t\tfor _, c in ipairs(sa:GetChildren()) do\n\t\t\tif c:IsA(\"Sound\") and c.Playing and c.Name:sub(-#instr - 1) == \"_\" .. instr then\n\t\t\t\tif VS.cur and VS.cur.snd == c then return end\n\t\t\t\tlocal song = c.Name:sub(1, #c.Name - #instr - 1)\n\t\t\t\t-- drums: the game remaps the chart with your Double Pedal / Flip choice (shown on its drum toggle buttons)\n\t\t\t\tlocal dp, flip = false, false\n\t\t\t\tlocal tg = LP.PlayerGui:FindFirstChild(\"DrumPreferenceToggleUI\")\n\t\t\t\tfor _, b in ipairs(tg and tg:GetDescendants() or {}) do\n\t\t\t\t\tif b:IsA(\"TextButton\") then\n\t\t\t\t\t\tif b.Text:find(\"^Double Pedal\") then dp = b.Text:find(\"ON\") ~= nil elseif b.Text:find(\"^Flip\") then flip = b.Text:find(\"ON\") ~= nil end\n\t\t\t\t\tend\n\t\t\t\tend\n\t\t\t\tlocal notes, off, keys, aud = side(function()\n\t\t\t\t\tlocal cfg = SC.Songs[song]\n\t\t\t\t\tlocal chart, k = CL.GetChart(song, instr), nil\n\t\t\t\t\tif instr == \"Drum\" then\n\t\t\t\t\t\tlocal c2 = table.clone(RC)\n\t\t\t\t\t\tc2.DoublePedalKeyNormal, c2.DoublePedalKeyFlipped = SS.GetDoublePedalKeyNormal(), SS.GetDoublePedalKeyFlipped()\n\t\t\t\t\t\tlocal r = require(MODS:WaitForChild(\"DrumLayoutBuilder\")).Build(chart, dp, flip, c2, SS.GetKeybindFiveKey())\n\t\t\t\t\t\tchart, k = r.Notes, r.KeyBindings\n\t\t\t\t\telse k = SS.GetKeybindFirstN(RC.LaneCount[instr]) end\n\t\t\t\t\treturn chart, cfg and ((cfg.Offset or 0) + (cfg.InstrumentOffsets and cfg.InstrumentOffsets[instr] or 0)) or 0, k, SS.GetAudioOffsetMs()\n\t\t\t\tend)\n\t\t\t\tif type(notes) ~= \"table\" or #notes == 0 or type(keys) ~= \"table\" then return end\n\t\t\t\tfor i, k in pairs(keys) do if type(k) == \"string\" then keys[i] = Enum.KeyCode[k] end end\n\t\t\t\tVS.cur = {snd = c, anchor = sa, notes = notes, i = 1, off = off + (tonumber(aud) or 0) / 1000, keys = keys, tp = -1, at = 0, done = {}}\n\t\t\t\treturn\n\t\t\tend\n\t\tend\n\t\tVS.cur = nil\n\tend\n\tloop(0.5, findSong)\n\tlocal down, tok = {}, {}\n\tlocal function key(c, lane, on)\n\t\tlocal k = c.keys[lane]\n\t\tif not k then return end\n\t\ttok[lane] = (tok[lane] or 0) + 1\n\t\tif down[lane] and on then VIM:SendKeyEvent(false, k, false, game) end\n\t\tdown[lane] = on or nil\n\t\tVIM:SendKeyEvent(on, k, false, game)\n\tend\n\tlocal holdTill = {}\n\tconn(RunS.Heartbeat, function()\n\t\tlocal c = VS.cur\n\t\tif H.paused or not (S.Autoplay or S.SongLoop) or not (c and c.snd.Parent and c.snd.Playing) or UIS:GetFocusedTextBox() then\n\t\t\tfor lane in pairs(down) do if c then key(c, lane, false) end end\n\t\t\treturn\n\t\tend\n\t\tlocal tp = c.snd.TimePosition\n\t\tif tp ~= c.tp then c.tp, c.at = tp, os.clock() end\n\t\tlocal now = (c.anchor:GetAttribute(\"SegmentOffset\") or 0) + tp + math.min(os.clock() - c.at, 0.08) + c.off - S.Offset / 1000\n\n\t\t-- Soltar holds\n\t\tfor lane, t in pairs(holdTill) do\n\t\t\tif now >= t then\n\t\t\t\tholdTill[lane] = nil\n\t\t\t\tkey(c, lane, false)\n\t\t\tend\n\t\tend\n\n\t\twhile c.i <= #c.notes and c.notes[c.i].Time < now - 0.18 do\n\t\t\tc.i += 1\n\t\tend\n\n\t\tfor j = c.i, #c.notes do\n\t\t\tlocal n = c.notes[j]\n\t\t\tif n.Time > now + 0.11 then break end\n\n\t\t\tif not c.done[j] then\n\t\t\t\tlocal off = planFor(n)\n\n\t\t\t\tif off == false then\n\t\t\t\t\tc.done[j] = true\n\t\t\t\telseif now >= n.Time + off - 0.02 then\n\t\t\t\t\tc.done[j] = true\n\t\t\t\t\tkey(c, n.Lane, true)\n\t\t\t\t\tplayed += 1\n\n\t\t\t\t\tif (n.Duration or 0) > 0.05 then\n\t\t\t\t\t\tholdTill[n.Lane] = n.Time + n.Duration\n\t\t\t\t\telse\n\t\t\t\t\t\tlocal t = tok[n.Lane]\n\t\t\t\t\t\ttask.delay(0.028, function()\n\t\t\t\t\t\t\tif tok[n.Lane] == t and VS.cur == c then\n\t\t\t\t\t\t\t\tkey(c, n.Lane, false)\n\t\t\t\t\t\t\tend\n\t\t\t\t\t\tend)\n\t\t\t\t\tend\n\t\t\t\tend\n\t\t\tend\n\t\tend\n\tend)\nend\nlocal function songLive() return engine() ~= nil or (VS.cur ~= nil and VS.cur.snd.Playing) end\n\n----------------------------------------------------------------- solo song loop (adds to Total Score + stars; gigs need a 3+ player band)\nlocal function pickSong(instr)\n\tlocal list = {}\n\tfor _, s in ipairs(SONGS) do if realSong(s) and canPlay(s, instr) then list[#list + 1] = s end end\n\ttable.sort(list, function(a, b) return (a.duration or 0) < (b.duration or 0) end)\n\tif #list == 0 then return end\n\tif S.SongPick == \"Chosen song\" then for _, s in ipairs(list) do if s.songId == S.Song then return s end end end\n\tif S.SongPick == \"Random\" then return list[math.random(#list)] end\n\tif S.SongPick == \"Unplayed first\" then\n\t\tlocal best = json(\"SongBestStars\")\n\t\tfor _, s in ipairs(list) do if not best[s.songId] then return s end end\n\tend\n\treturn list[math.random(math.min(5, #list))] -- shortest: one of the five shortest\nend\nlocal songsDone = 0\nlocal stuckSince\nloop(1, function() -- a song that started without notes (chart missing) gets stopped, like pressing the game's Stop button\n\tif not (S.SongLoop and inSong) then stuckSince = nil return end\n\tif songLive() then stuckSince = nil return end\n\tstuckSince = stuckSince or os.clock()\n\tif os.clock() - stuckSince > 12 then stuckSince = nil local r = RE:FindFirstChild(\"StopMySong\") if r then r:FireServer() end end\nend)\nloop(2, function()\n\tif H.paused or not S.SongLoop or inSong or songLive() or os.clock() - lastEnd < 6 then return end\n\tside(MM.SetMode, MM.Rhythm)\n\tlocal instr, stageId = equipped()\n\tif not instr then -- plays whatever you're holding; only grabs the chosen instrument when your hands are empty\n\t\tlocal st = equipAnywhere(S.Instrument)\n\t\tif not st then notify(\"Song loop\", \"No free stage has a \" .. S.Instrument .. \" right now. Retrying…\", RED) task.wait(8) return end\n\t\tinstr, stageId = equipped()\n\tend\n\tlocal s = pickSong(instr)\n\tif not s then notify(\"Song loop\", \"No song has a \" .. tostring(instr) .. \" chart yet.\", RED) task.wait(8) return end\n\tRE.SelectSong:FireServer(side(SA.GetRawKey, s.songId) or s.songId, false)\n\tlocal t = os.clock() while os.clock() - t < 25 and not inSong do task.wait(0.2) end\n\tif inSong then songsDone += 1 notify(\"Song loop\", \"Playing \" .. s.songId .. \" on \" .. tostring(stageId) .. \".\", GREEN)\n\telse busyStage[stageId or \"\"] = os.clock() + 90 RE.PutBackInstrument:FireServer() end -- someone else's song is on: try another stage\nend)\n\n----------------------------------------------------------------- band invites (a real gig = 3+ musicians, start to finish)\nlocal gigsJoined = 0\nconn(RE:WaitForChild(\"InvitePartyUpdate\").OnClientEvent, function(_, instr, status, target, host, song)\n\tif not S.AcceptInvites or H.paused or target ~= LP.Name then return end\n\tif status == \"invited\" then\n\t\tRE.RespondToInvite:FireServer(instr, true)\n\t\tnotify(\"Band\", \"Joined \" .. tostring(host) .. \"'s band for \" .. tostring(song) .. \" (\" .. tostring(instr) .. \").\", GREEN)\n\telseif status == \"joined\" then\n\t\ttask.wait(0.5)\n\t\tRE.SetReadyForInstrument:FireServer(instr)\n\t\tgigsJoined += 1\n\tend\nend)\n\n----------------------------------------------------------------- free play hits (only free play adds hits; one per key press)\nlocal FPKEYS = {Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Q, Enum.KeyCode.W, Enum.KeyCode.E, Enum.KeyCode.R}\nlocal fpIdx, fpSent = 0, 0\ntask.spawn(function()\n\twhile H.alive do\n\t\tif not H.paused and S.FreePlay and not S.SongLoop and not inSong and not songLive() and not UIS:GetFocusedTextBox() then\n\t\t\tif not equipped() then\n\t\t\t\tif not equipAnywhere(S.Instrument) then task.wait(5) end\n\t\t\telse\n\t\t\t\tif not MM.IsFreePlay() then side(MM.SetMode, MM.FreePlay) end\n\t\t\t\tfpIdx = fpIdx % #FPKEYS + 1\n\t\t\t\tlocal k = FPKEYS[fpIdx]\n\t\t\t\tVIM:SendKeyEvent(true, k, false, game)\n\t\t\t\ttask.wait(0.5 / S.FPRate)\n\t\t\t\tVIM:SendKeyEvent(false, k, false, game)\n\t\t\t\tfpSent += 1\n\t\t\t\ttask.wait(0.5 / S.FPRate)\n\t\t\tend\n\t\telse task.wait(0.3) end\n\tend\nend)\n\n----------------------------------------------------------------- player\nconn(RunS.Heartbeat, function()\n\tlocal h = myHum()\n\tif not h then return end\n\tif S.SpeedOn then h.WalkSpeed = S.WalkSpeed end\n\tif S.JumpOn then h.UseJumpPower = true h.JumpPower = S.JumpPower end\nend)\nconn(RunS.Stepped, function()\n\tif not S.Noclip then return end\n\tlocal c = LP.Character\n\tif c then for _, p in ipairs(c:GetDescendants()) do if p:IsA(\"BasePart\") and p.CanCollide then p.CanCollide = false end end end\nend)\nconn(UIS.JumpRequest, function() local h = myHum() if S.InfJump and h then h:ChangeState(Enum.HumanoidStateType.Jumping) end end)\n\n----------------------------------------------------------------- extras (the same set every Stizzyyy hub has)\ndo\n\tconn(LP.Idled, function()\n\t\tif not S.AntiAFK then return end\n\t\tlocal VU = game:GetService(\"VirtualUser\")\n\t\tVU:CaptureController() VU:ClickButton2(Vector2.new())\n\tend)\n\tif queue_on_teleport then\n\t\t-- queued right away (the teleport event doesn't always fire before you leave); the queued loader re-checks the setting\n\t\tpcall(queue_on_teleport, [[if not game:IsLoaded() then game.Loaded:Wait() end task.wait(3)\nlocal ok, cfg = pcall(function() return game:GetService(\"HttpService\"):JSONDecode(readfile(\"RhythmSystemHub.json\")) end)\nif (not ok or cfg.ReloadTP ~= false) and isfile(\"RhythmSystemHub.lua\") then local f, e = loadstring(readfile(\"RhythmSystemHub.lua\")) if f then f() else warn(e) end end]])\n\tend\n\tlocal r3d\n\tloop(1, function() if S.No3D ~= r3d then r3d = S.No3D pcall(RunS.Set3dRenderingEnabled, RunS, not r3d) end end)\nend\nlocal function hop(mode)\n\tlocal TP = game:GetService(\"TeleportService\")\n\tif mode == \"rejoin\" then notify(\"Server\", \"Rejoining…\") pcall(TP.TeleportToPlaceInstance, TP, game.PlaceId, game.JobId, LP) return end\n\t-- \"very limited spots\": 2-5 left, or 1 up to half the server when servers hold 6 or fewer\n\tlocal max = Players.MaxPlayers\n\tlocal lo = max <= 6 and 1 or 2\n\tlocal hi = math.min(5, math.max(lo, math.floor(max / 2)))\n\tlocal picks, cursor, reached = {}, nil, false\n\tfor _ = 1, 3 do\n\t\tlocal ok, body = pcall(game.HttpGet, game, \"https://games.roblox.com/v1/games/\" .. game.PlaceId .. \"/servers/Public?sortOrder=\" .. (mode == \"small\" and \"Asc\" or \"Desc\") .. \"&excludeFullGames=true&limit=100\" .. (cursor and (\"&cursor=\" .. cursor) or \"\"))\n\t\tlocal ok2, t = pcall(Http.JSONDecode, Http, ok and body or \"\")\n\t\tif not (ok2 and type(t) == \"table\") then break end\n\t\treached = true\n\t\tfor _, sv in ipairs(t.data or {}) do\n\t\t\tlocal free = (sv.maxPlayers or 0) - (sv.playing or 0)\n\t\t\tif sv.id ~= game.JobId and free > 0 and (mode ~= \"full\" or (free >= lo and free <= hi)) then picks[#picks + 1] = sv end\n\t\tend\n\t\tcursor = t.nextPageCursor\n\t\tif #picks > 0 or not cursor then break end\n\tend\n\tif not reached then notify(\"Server\", \"Couldn't look up servers on this executor.\") if mode ~= \"full\" then pcall(TP.Teleport, TP, game.PlaceId, LP) end return end\n\tif #picks == 0 then notify(\"Server\", mode == \"full\" and \"No server with very limited spots right now. Try again in a bit.\" or \"No other server found right now.\") return end\n\tif mode == \"small\" then table.sort(picks, function(x, y) return (x.playing or 0) < (y.playing or 0) end) end\n\tlocal pick = mode == \"small\" and picks[1] or picks[math.random(#picks)]\n\tnotify(\"Server\", mode == \"full\" and \"Joining a server with very limited spots…\" or mode == \"small\" and \"Joining a small server…\" or \"Joining another server…\")\n\tif not pcall(TP.TeleportToPlaceInstance, TP, game.PlaceId, pick.id, LP) then notify(\"Server\", \"Couldn't join that server, try again.\") end\nend\n\n----------------------------------------------------------------- menu\nlocal T = UI.tab(\"Main\")\nT:section(\"Status\")\nlocal status = T:label(\"…\")\nT:section(\"About\")\nT:label(\"Made by Stizzyyy · always free & keyless.\\nFound this behind a key system? It's a stolen copy.\")\nT:label(\"Not included: the game's \\\"unlock everything / set stars / admin\\\" remotes (ban traps) and its admin autoplay (it marks your results as auto played).\")\nT:button(\"Unload\", function() H.Unload() end, \"Stops everything and removes the menu\")\n\nT = UI.tab(\"Play\")\nT:section(\"Autoplay\")\nT:toggle(\"Autoplay​​\", \"Autoplay\", save, \"Plays every note, chord and hold for you on any instrument, through the game's normal input (results aren't marked as auto played).\")\nT:slider(\"Perfect hits (%)\", \"Perfect\", 50, 100, 1, save, \"The rest land as Great. 100 = every note perfect (looks less human).\")\nT:slider(\"Miss chance (%)\", \"MissChance\", 0, 10, 0.5, save, \"Lets a few notes go, like a real player.\")\nT:slider(\"Timing offset (ms)\", \"Offset\", -60, 60, 2, save, \"Only if hits land early (lower) or late (raise). Note fall speed doesn't matter.\")\nlocal playInfo = T:label(\"…\")\nT:section(\"Solo song loop\")\nT:toggle(\"Auto song loop​​\", \"SongLoop\", save, \"Takes your instrument on a free stage, picks a song, autoplays it, then the next. Adds to Total Score and stars. Gigs only count with a 3+ player band.\")\nT:choice(\"Instrument\", \"Instrument\", INSTRUMENTS, save, \"Grabbed when you're not holding one. If you already hold an instrument, the loop plays that.\")\nT:choice(\"Song pick\", \"SongPick\", {\"Unplayed first\", \"Shortest\", \"Random\", \"Chosen song\"}, save, \"Unplayed first = grabs stars on songs you haven't played, shortest first.\")\nT:choice(\"Chosen song\", \"Song\", SONGNAMES, save)\n\nT = UI.tab(\"Band\")\nT:section(\"Gigs\")\nT:toggle(\"Auto accept band invites​​\", \"AcceptInvites\", save, \"Says yes to every band invite and readies up. Turn on Autoplay too. A gig counts when 3+ musicians play the whole song.\")\nlocal bandInfo = T:label(\"…\")\n\nT = UI.tab(\"Free Play\")\nT:section(\"Hits farm\")\nT:toggle(\"Free play hits farm​​\", \"FreePlay\", save, \"Grabs your instrument (from the Play tab) if you have none, switches to free play and plays non-stop. Every press = 1 hit on the Freeplay Hits board. Paused while the song loop runs.\")\nT:slider(\"Hits per second\", \"FPRate\", 5, 40, 1, save)\nlocal fpInfo = T:label(\"…\")\n\nT = UI.tab(\"Teleport\")\nT:section(\"Stages\")\nfor _, st in ipairs(stages()) do\n\tT:button(\"Stage \" .. st.n, function()\n\t\tlocal p = st.f:FindFirstChild(\"StageZone\") or st.f:FindFirstChildWhichIsA(\"BasePart\", true)\n\t\tif p and myRoot() then LP.Character:PivotTo(p.CFrame + Vector3.new(0, 4, 0)) end\n\tend)\nend\nT:section(\"Instruments\")\nfor _, instr in ipairs(INSTRUMENTS) do\n\tT:button(\"Take \" .. instr, function() task.spawn(function() if not equipAnywhere(instr) then notify(\"Instruments\", \"Every \" .. instr .. \" is taken right now.\", RED) end end) end, \"Goes to the first free one and picks it up.\")\nend\nT:button(\"Put instrument back\", function() RE.PutBackInstrument:FireServer() end)\nT:section(\"Places\")\nT:button(\"Studio hub\", function() local m = workspace:FindFirstChild(\"STUDIO HUB (PRESS E)\") if m and myRoot() then LP.Character:PivotTo(m:GetPivot() * CFrame.new(0, 0, -5)) end end)\n\nT = UI.tab(\"Player\")\nT:section(\"Movement\")\nT:toggle(\"Walk speed​​\", \"SpeedOn\", save)\nT:slider(\"Speed\", \"WalkSpeed\", 16, 200, 2, save)\nT:toggle(\"Jump power​​\", \"JumpOn\", save)\nT:slider(\"Power\", \"JumpPower\", 50, 300, 5, save)\nT:toggle(\"Infinite jump​​\", \"InfJump\", save)\nT:toggle(\"Noclip​​\", \"Noclip\", save)\nT:section(\"Panel\")\nT:toggle(\"Stat tracker​​\", \"Panel\", save, \"Small draggable panel: score and free play hits per hour, gigs, FPS and ping.\")\n\nT = UI.tab(\"Extras\")\nT:section(\"General\")\nT:toggle(\"Anti-AFK​​\", \"AntiAFK\", save, \"Stops Roblox from kicking you for being idle.\")\nT:toggle(\"Reload the hub after teleports​​\", \"ReloadTP\", save, queue_on_teleport and nil or \"Doesn't work on this executor: put the hub in your executor's autoexec folder.\")\nT:toggle(\"Notifications​​\", \"Notify\", save)\nT:section(\"Performance\")\nT:toggle(\"Turn off 3D rendering​​\", \"No3D\", save, \"Black screen and much less GPU, for AFK grinding.\")\nT:section(\"Server\")\nT:button(\"Rejoin\", function() hop(\"rejoin\") end)\nT:button(\"Server hop\", function() hop(\"any\") end)\nT:button(\"Join a small server\", function() hop(\"small\") end)\nT:button(\"Join a full server\", function() hop(\"full\") end, \"A server with very limited spots left\")\n\n----------------------------------------------------------------- stat tracker panel + status\nlocal panel = inst(\"Frame\", {Size = UDim2.fromOffset(260, 96), Position = UDim2.new(0, 16, 0.5, -48), BackgroundColor3 = C.bg, BackgroundTransparency = 0.15, BorderSizePixel = 0, Active = true}, Gui)\ninst(\"UICorner\", {CornerRadius = UDim.new(0, 12)}, panel)\ninst(\"UIStroke\", {Color = C.stroke, Transparency = 0.3}, panel)\nlocal pl = inst(\"TextLabel\", {Size = UDim2.new(1, -24, 1, -16), Position = UDim2.fromOffset(12, 8), BackgroundTransparency = 1, TextColor3 = C.text, RichText = true,\n\tTextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, FontFace = Font.new(\"rbxasset://fonts/families/Montserrat.json\"), TextSize = 13, LineHeight = 1.15}, panel)\ndo -- drag\n\tlocal drag, start, from\n\tconn(panel.InputBegan, function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then drag, start, from = true, i.Position, panel.Position end end)\n\tconn(UIS.InputChanged, function(i) if drag and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then local d = i.Position - start panel.Position = UDim2.new(from.X.Scale, from.X.Offset + d.X, from.Y.Scale, from.Y.Offset + d.Y) end end)\n\tconn(UIS.InputEnded, function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then drag = false end end)\nend\nconn(UIS.InputBegan, function(i, gp)\n\tif gp then return end\n\tif i.KeyCode == Enum.KeyCode.RightShift then Win.Visible = not Win.Visible\n\telseif i.KeyCode == Enum.KeyCode.F6 then H.paused = not H.paused notify(\"Rhythm System Hub\", H.paused and \"Paused · F6 to resume\" or \"Resumed\", C.clay) end\nend)\nlocal frames = 0\nconn(RunS.RenderStepped, function() frames += 1 end)\nlocal base, t0 = nil, os.clock()\nloop(1, function()\n\tlocal fps = frames frames = 0\n\tlocal now = {s = tonumber(LP:GetAttribute(\"TotalScore\")) or 0, h = tonumber(LP:GetAttribute(\"FreePlayHitsTotal\")) or 0}\n\t-- average since the hub loaded: score only lands when a song ends, so a short window reads 0 most of the time\n\tbase = base or now\n\tlocal s, h = now.s - base.s, now.h - base.h\n\tlocal k = 3600 / math.max(60, os.clock() - t0)\n\tlocal ls = LP:FindFirstChild(\"leaderstats\")\n\tlocal gigs = ls and ls:FindFirstChild(\"Gigs Played\") and ls[\"Gigs Played\"].Value or 0\n\tlocal nxt = TITLES.GetNext(gigs)\n\tlocal hex = \"#\" .. C.clay:ToHex()\n\tpanel.Visible = S.Panel\n\tpanel.BackgroundColor3, pl.TextColor3 = C.bg, C.text\n\tpl.Text = string.format(\"<b><font color=\\\"%s\\\">Rhythm System Hub</font></b>\\nScore %s/h · Hits %s/h\\nGigs %d%s\\n%d FPS · %d ms\", hex, short(s * k), short(h * k), gigs,\n\t\tnxt and (\" · \" .. nxt.Title .. \" at \" .. nxt.MinGigs) or \"\", fps, math.floor(LP:GetNetworkPing() * 1000))\n\tlocal instr, stageId = equipped()\n\tstatus(string.format(\"<b>%s</b> · %d gigs · ⭐ %s / %s\\nTotal score %s · Free play hits %s\\nHolding: %s%s%s\", TITLES.GetTitle(gigs), gigs, tostring(LP:GetAttribute(\"TotalStars\") or 0), tostring(LP:GetAttribute(\"TotalStarsMax\") or \"?\"),\n\t\tshort(now.s), short(now.h), instr and (instr .. \" on \" .. tostring(stageId)) or \"nothing\", inSong and \" · in a song\" or \"\", H.paused and \"\\n<b>Paused</b> (F6)\" or \"\"))\n\tplayInfo(string.format((press and \"Engine found ✓\" or \"Chart + audio mode (newbie and 2-key modes need a stronger executor)\") .. \" · %d notes played · %d songs this session\", played, songsDone))\n\tbandInfo(string.format(\"Bands joined this session: %d%s\", gigsJoined, nxt and string.format(\" · next title <b>%s</b> at %d gigs\", nxt.Title, nxt.MinGigs) or \"\"))\n\tfpInfo(string.format(\"Hits sent this session: %s\", short(fpSent)))\nend)\n\nfunction H.Unload()\n\tH.alive = false\n\tpcall(RunS.Set3dRenderingEnabled, RunS, true)\n\tfor lane in pairs(holding) do letGo(lane) end\n\tfor _, c in ipairs(H.conns) do pcall(c.Disconnect, c) end\n\tfor _, i in ipairs(H.insts) do pcall(i.Destroy, i) end\n\tif G.HRSY == H then G.HRSY = nil end\nend\nnotify(\"Rhythm System Hub\", UIS.KeyboardEnabled and \"Ready · RightShift menu · F6 pause\" or \"Ready · tap the menu button\", C.clay)\nprint(\"[Rhythm System Hub] by Stizzyyy · always free & keyless · rscripts.net/@Stizzyyy\")\n\nend\nHubBody()",
-      "createdAt": "2026-12-03T02:55:29.156Z",
-      "updatedAt": "2026-12-03T02:55:29.156Z",
       "categoryIds": [
         "trending"
       ],
@@ -338,7 +300,7 @@
         "Untitled Monkey Game",
         "Script"
       ],
-      "views": 2158,
+      "views": 2162,
       "likes": 6,
       "dislikes": 0,
       "rating": 5,
@@ -376,7 +338,7 @@
         "KEYLESS",
         "MOBILE SUPPORT"
       ],
-      "views": 5185,
+      "views": 5189,
       "likes": 9,
       "dislikes": 0,
       "rating": 5,
@@ -414,7 +376,7 @@
         "tests",
         "security test"
       ],
-      "views": 1931,
+      "views": 1932,
       "likes": 7,
       "dislikes": 0,
       "rating": 5,
@@ -422,44 +384,6 @@
       "code": "loadstring(game:HttpGet(\"https://raw.githubusercontent.com/BurgerMann/Random-Scripts/refs/heads/main/Vulnerability%20Test\"))()",
       "createdAt": "2026-12-03T20:59:59.466Z",
       "updatedAt": "2026-12-03T20:59:59.466Z",
-      "categoryIds": [
-        "trending"
-      ],
-      "glyph": "dice",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "scriptblox-6b12814be91bf6883f6b40bc",
-      "slug": "Universal-Script-ALEX-HUB-v10-or-FPS-Booster-Anti-Lag-FPSPING-Monitor-239477",
-      "source": "scriptblox",
-      "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/Universal-Script-ALEX-HUB-v10-or-FPS-Booster-Anti-Lag-FPSPING-Monitor-239477",
-      "title": "ALEX HUB v1.0 | FPS Booster + Anti-Lag + FPS/PING Monitor",
-      "game": "Universal Script 📌",
-      "gameImage": "https://scriptblox.com/images/sb/0-1796374859491.png",
-      "author": "alexmontana10hell",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": true,
-      "universal": true,
-      "tags": [
-        "FPS Booster",
-        "Anti Lag",
-        "FPS Monitor"
-      ],
-      "views": 455,
-      "likes": 4,
-      "dislikes": 1,
-      "rating": 4,
-      "summary": "🔥 Welcome to ALEX HUB v1.0! A lightweight Roblox performance utility with a clean black-and-red UI. **Features:** - FPS Booster - Anti-Lag - Real-time FPS Monitor - Real-time PING Monitor - Easy ON/OFF controls - Clean Rayfield UI **Dev…",
-      "code": "--==================================================\n--              ALEX HUB v1.2\n--       FPS BOOSTER + ANTI LAG + MONITOR\n--==================================================\n\nlocal Players = game:GetService(\"Players\")\nlocal RunService = game:GetService(\"RunService\")\nlocal Lighting = game:GetService(\"Lighting\")\nlocal Workspace = game:GetService(\"Workspace\")\nlocal Stats = game:GetService(\"Stats\")\n\nlocal Player = Players.LocalPlayer\nlocal PlayerGui = Player:WaitForChild(\"PlayerGui\")\n\n--==================================================\n-- RAYFIELD\n--==================================================\n\nlocal Rayfield = loadstring(game:HttpGet(\n    \"https://sirius.menu/rayfield\"\n))()\n\nlocal Window = Rayfield:CreateWindow({\n    Name = \"ALEX HUB\",\n    LoadingTitle = \"ALEX HUB\",\n    LoadingSubtitle = \"FPS BOOSTER | ANTI LAG\",\n    ConfigurationSaving = {\n        Enabled = false\n    },\n    Theme = \"Default\"\n})\n\nlocal Tab = Window:CreateTab(\"ALEX HUB\", 4483362458)\n\n--==================================================\n-- FPS OPTIMIZER\n--==================================================\n\nlocal BoostEnabled = false\nlocal Saved = {}\nlocal Connections = {}\n\nlocal function SaveProperty(obj, property)\n    Saved[obj] = Saved[obj] or {}\n\n    if Saved[obj][property] == nil then\n        local success, value = pcall(function()\n            return obj[property]\n        end)\n\n        if success then\n            Saved[obj][property] = value\n        end\n    end\nend\n\nlocal function OptimizeObject(obj)\n\n    if obj:IsA(\"ParticleEmitter\")\n    or obj:IsA(\"Trail\")\n    or obj:IsA(\"Smoke\")\n    or obj:IsA(\"Fire\")\n    or obj:IsA(\"Sparkles\") then\n\n        SaveProperty(obj, \"Enabled\")\n        obj.Enabled = false\n\n    elseif obj:IsA(\"BasePart\") then\n\n        SaveProperty(obj, \"CastShadow\")\n        obj.CastShadow = false\n\n    elseif obj:IsA(\"PostEffect\") then\n\n        SaveProperty(obj, \"Enabled\")\n        obj.Enabled = false\n    end\nend\n\nlocal function RestoreGraphics()\n\n    for obj, properties in pairs(Saved) do\n\n        if obj.Parent then\n\n            for property, value in pairs(properties) do\n\n                pcall(function()\n                    obj[property] = value\n                end)\n\n            end\n        end\n    end\n\n    table.clear(Saved)\nend\n\nlocal function StopOptimizer()\n\n    BoostEnabled = false\n\n    for _, connection in ipairs(Connections) do\n        connection:Disconnect()\n    end\n\n    table.clear(Connections)\n\n    RestoreGraphics()\nend\n\nlocal function StartOptimizer()\n\n    if BoostEnabled then return end\n\n    BoostEnabled = true\n\n    SaveProperty(Lighting, \"GlobalShadows\")\n    SaveProperty(Lighting, \"FogEnd\")\n\n    Lighting.GlobalShadows = false\n    Lighting.FogEnd = 1000000\n\n    for _, obj in ipairs(Workspace:GetDescendants()) do\n        OptimizeObject(obj)\n    end\n\n    for _, obj in ipairs(Lighting:GetDescendants()) do\n        OptimizeObject(obj)\n    end\n\n    table.insert(Connections,\n        Workspace.DescendantAdded:Connect(function(obj)\n            if BoostEnabled then\n                OptimizeObject(obj)\n            end\n        end)\n    )\n\n    table.insert(Connections,\n        Lighting.DescendantAdded:Connect(function(obj)\n            if BoostEnabled then\n                OptimizeObject(obj)\n            end\n        end)\n    )\nend\n\n--==================================================\n-- FPS BOOST TOGGLE\n--==================================================\n\nTab:CreateToggle({\n    Name = \"FPS BOOST + ANTI LAG\",\n    CurrentValue = false,\n    Flag = \"FPSBoost\",\n\n    Callback = function(Value)\n\n        if Value then\n            StartOptimizer()\n\n            Rayfield:Notify({\n                Title = \"ALEX HUB\",\n                Content = \"FPS BOOST ENABLED!\",\n                Duration = 3\n            })\n        else\n            StopOptimizer()\n\n            Rayfield:Notify({\n                Title = \"ALEX HUB\",\n                Content = \"Graphics Restored!\",\n                Duration = 3\n            })\n        end\n    end\n})\n\n--==================================================\n-- TRANSPARENT FPS + PING MONITOR\n--==================================================\n\nlocal Monitor = Instance.new(\"ScreenGui\")\nMonitor.Name = \"AlexHubMonitor\"\nMonitor.ResetOnSpawn = false\nMonitor.Parent = PlayerGui\n\nlocal Label = Instance.new(\"TextLabel\")\nLabel.Name = \"PerformanceText\"\nLabel.Size = UDim2.fromOffset(250, 100)\nLabel.Position = UDim2.new(0, 20, 0.4, 0)\n\n-- NO BACKGROUND / NO BORDER\nLabel.BackgroundTransparency = 1\nLabel.BorderSizePixel = 0\n\nLabel.TextColor3 = Color3.fromRGB(255, 255, 255)\nLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)\nLabel.TextStrokeTransparency = 0.15\n\nLabel.TextSize = 25\nLabel.Font = Enum.Font.GothamBold\n\nLabel.TextXAlignment = Enum.TextXAlignment.Left\nLabel.TextYAlignment = Enum.TextYAlignment.Center\n\nLabel.Text = \"ALEX HUB\\nFPS: --\\nPING: --\"\nLabel.Parent = Monitor\n\n--==================================================\n-- LIVE FPS CALCULATION\n--==================================================\n\nlocal Frames = 0\nlocal Elapsed = 0\nlocal MonitorEnabled = true\n\nlocal MonitorConnection\n\nMonitorConnection = RunService.RenderStepped:Connect(function(dt)\n\n    if not MonitorEnabled then return end\n\n    Frames += 1\n    Elapsed += dt\n\n    if Elapsed >= 1 then\n\n        local FPS = math.floor(Frames / Elapsed)\n\n        local Ping = \"--\"\n\n        pcall(function()\n            Ping = math.floor(\n                Stats.Network.ServerStatsItem[\"Data Ping\"]:GetValue()\n            ) .. \" ms\"\n        end)\n\n        Label.Text =\n            \"ALEX HUB\\n\" ..\n            \"FPS: \" .. FPS .. \"\\n\" ..\n            \"PING: \" .. Ping\n\n        Frames = 0\n        Elapsed = 0\n    end\nend)\n\n--==================================================\n-- MONITOR TOGGLE\n--==================================================\n\nTab:CreateToggle({\n    Name = \"SHOW FPS / PING\",\n    CurrentValue = true,\n    Flag = \"PerformanceMonitor\",\n\n    Callback = function(Value)\n\n        MonitorEnabled = Value\n        Monitor.Enabled = Value\n\n    end\n})\n\n--==================================================\n-- INFORMATION\n--==================================================\n\nTab:CreateParagraph({\n    Title = \"ALEX HUB v1.2\",\n    Content = \"FPS BOOSTER | ANTI LAG | LIVE FPS | LIVE PING\"\n})\n\nRayfield:Notify({\n    Title = \"ALEX HUB\",\n    Content = \"Successfully Loaded!\",\n    Duration = 4\n})\n\n--==================================================\n--                 END\n--==================================================",
-      "createdAt": "2026-12-04T09:00:59.818Z",
-      "updatedAt": "2026-12-04T09:00:59.818Z",
       "categoryIds": [
         "trending"
       ],
@@ -490,7 +414,7 @@
         "bf script",
         "blox fruit"
       ],
-      "views": 34131,
+      "views": 34149,
       "likes": 13,
       "dislikes": 0,
       "rating": 5,
@@ -528,7 +452,7 @@
         "KEYLESS",
         "MOBILE SUPPORT"
       ],
-      "views": 1664,
+      "views": 1667,
       "likes": 5,
       "dislikes": 1,
       "rating": 4.2,
@@ -604,7 +528,7 @@
         "Grow Wing",
         "Grow Wings Roblox"
       ],
-      "views": 3992,
+      "views": 3998,
       "likes": 5,
       "dislikes": 0,
       "rating": 5,
@@ -642,7 +566,7 @@
         "Snipe For Animals script",
         "script Snipe For Animals"
       ],
-      "views": 6295,
+      "views": 6299,
       "likes": 5,
       "dislikes": 1,
       "rating": 4.2,
@@ -650,6 +574,80 @@
       "code": "loadstring(game:HttpGet(\"https://moondiety.com/loader\"))()",
       "createdAt": "2026-12-06T02:49:30.018Z",
       "updatedAt": "2026-12-06T02:49:30.018Z",
+      "categoryIds": [
+        "trending"
+      ],
+      "glyph": "dice",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
+      "id": "scriptblox-6b15d162d5db548524201be2",
+      "slug": "Snipe-For-Animals-Lumin-Hub-or-Key-System-or-Auto-Farm-or-Auto-Place-or-OP-239911",
+      "source": "scriptblox",
+      "sourceLabel": "ScriptBlox",
+      "sourceUrl": "https://scriptblox.com/script/Snipe-For-Animals-Lumin-Hub-or-Key-System-or-Auto-Farm-or-Auto-Place-or-OP-239911",
+      "title": "Lumin Hub | Key System | Auto Farm | Auto Place | OP",
+      "game": "Snipe For Animals",
+      "gameImage": "https://scriptblox.com/images/sb/rbx-5aef48540ad485c8193476bed98d1570-e8acc6cb9b24.png",
+      "author": "No6No6No7y",
+      "authorVerified": true,
+      "verified": true,
+      "status": "working",
+      "premium": false,
+      "keyless": false,
+      "universal": false,
+      "tags": [
+        "Script"
+      ],
+      "views": 556,
+      "likes": 4,
+      "dislikes": 0,
+      "rating": 5,
+      "summary": "Lumin Hub for Snipe For Animals. Key (free): https://luminon.top/getkey Discord: https://discord.gg/luminhub SNIPE + Instant Snipe Auto Farm + Target Priority: Highest Income / Rarest / Missing Index / Nearest + Rarity Filter, Minimum In…",
+      "code": "loadstring(game:HttpGet(\"http://luminon.top/loader.lua\"))()",
+      "createdAt": "2026-12-06T21:19:30.437Z",
+      "updatedAt": "2026-12-06T21:19:30.437Z",
+      "categoryIds": [
+        "trending"
+      ],
+      "glyph": "dice",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
+      "id": "scriptblox-6b16d5525e8f3c76ef1cd442",
+      "slug": "Grow-Wings-Snowy-Hub-or-Auto-Catch-Auto-Grab-Auto-Train-and-More-240006",
+      "source": "scriptblox",
+      "sourceLabel": "ScriptBlox",
+      "sourceUrl": "https://scriptblox.com/script/Grow-Wings-Snowy-Hub-or-Auto-Catch-Auto-Grab-Auto-Train-and-More-240006",
+      "title": "Snowy Hub | Auto Catch, Auto Grab, Auto Train & More",
+      "game": "Grow Wings!",
+      "gameImage": "https://scriptblox.com/images/sb/rbx-b2547a1e26e68fa89d131ac3106b9066-65719c3818f9.png",
+      "author": "snowy",
+      "authorVerified": true,
+      "verified": true,
+      "status": "working",
+      "premium": false,
+      "keyless": false,
+      "universal": false,
+      "tags": [
+        "Grow wings scripts",
+        "grow wings",
+        "grow wings script"
+      ],
+      "views": 396,
+      "likes": 4,
+      "dislikes": 0,
+      "rating": 5,
+      "summary": "Snowy Hub: Grow Wings! Pet Farming & Stealing - Auto Catch & Bank Pets at Your Nest With Value, Rarity or Nearest Target Priority - Filter Pets by Minimum Rarity, Species & Mutations - Auto Grab Dropped Pets & Steal Carried Pets With a M…",
+      "code": "loadstring(game:HttpGet(\"https://flowauth.net/v1/ui/a87f00d9adf63658655fcd02ab86a4ef.lua\"))()",
+      "createdAt": "2026-12-07T15:48:34.570Z",
+      "updatedAt": "2026-12-07T15:48:34.570Z",
       "categoryIds": [
         "trending"
       ],
@@ -678,7 +676,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 4382,
+      "views": 4391,
       "likes": 5,
       "dislikes": 2,
       "rating": 3.6,
@@ -714,7 +712,7 @@
       "tags": [
         "Script"
       ],
-      "views": 6747,
+      "views": 6758,
       "likes": 5,
       "dislikes": 0,
       "rating": 5,
@@ -753,7 +751,7 @@
         "fisch script",
         "fish"
       ],
-      "views": 5792,
+      "views": 5801,
       "likes": 5,
       "dislikes": 1,
       "rating": 4.2,
@@ -792,7 +790,7 @@
         "Road to Area  script",
         "auto farm Road to Area"
       ],
-      "views": 2568,
+      "views": 2575,
       "likes": 7,
       "dislikes": 1,
       "rating": 4.4,
@@ -865,7 +863,7 @@
         "rivals",
         "Keyless"
       ],
-      "views": 208,
+      "views": 218,
       "likes": 0,
       "dislikes": 0,
       "summary": "NelyHub - @nlzz Game : 🔫 RIVALS - combat : silent aim (fov, hit chance, target part) aimbot (smoothness + curves) fire rate / full auto no spread / reduce recoil infinite double jumps melee & dash cooldown - skins : unlock all skins & w…",
@@ -900,7 +898,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 81,
+      "views": 84,
       "likes": 0,
       "dislikes": 0,
       "summary": "Best script for house tycoon auto upgrade And Inf money!",
@@ -937,7 +935,7 @@
         "keyless",
         "aimbot"
       ],
-      "views": 92,
+      "views": 96,
       "likes": 0,
       "dislikes": 0,
       "summary": "Magic Bullet Silent Aim Infinite Ammo Aimbot ESP / Chams Triggerbot Fire Rate No Recoil Vehicle Fly + Speed Booster Fast Dig Auto Craft Speed / Jump Boost China Hat / Aura / Self Chams Feature HUD",
@@ -974,7 +972,7 @@
         "lock",
         "cam"
       ],
-      "views": 37,
+      "views": 39,
       "likes": 1,
       "dislikes": 0,
       "summary": "Simple and universal script that freezes your camera in mid-air like a tripod, letting you film your character from the outside while moving, fighting, or playing freely. Perfect for recording videos!",
@@ -1010,7 +1008,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 64,
+      "views": 65,
       "likes": 0,
       "dislikes": 0,
       "summary": "ESP",
@@ -1046,7 +1044,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 36,
+      "views": 37,
       "likes": 0,
       "dislikes": 0,
       "summary": "This script allows you to fly like a drone with animation for R15.",
@@ -1081,7 +1079,7 @@
       "tags": [
         "Script"
       ],
-      "views": 29,
+      "views": 30,
       "likes": 0,
       "dislikes": 0,
       "summary": "GirlMaker adds a hitmarker and optional hit sound to FBI Raid Defense, along with separate controls for recoil, spread, and Auto Semi timing. The overlay can show which raid units are nearby and how much health your barricades and turret…",
@@ -1118,7 +1116,7 @@
         "esp",
         "mobile"
       ],
-      "views": 32791,
+      "views": 32802,
       "likes": 23,
       "dislikes": 0,
       "rating": 5,
@@ -1156,7 +1154,7 @@
         "Power",
         "Fun"
       ],
-      "views": 38,
+      "views": 41,
       "likes": 1,
       "dislikes": 0,
       "summary": "Это скрипт создаёт кнопку прыжка,обычную,можно менять силу,создаёт gui. Script create jump button,just roblox jump button, and jump power.",
@@ -1193,7 +1191,7 @@
         "Script",
         "Silent aim"
       ],
-      "views": 55,
+      "views": 56,
       "likes": 0,
       "dislikes": 0,
       "summary": "Много функций по частм комбата. Можете ждать автофарм и авто постройку по шаблонам. Silent aim , wallhack, esp , Rapid fire",
@@ -1228,7 +1226,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 34,
+      "views": 36,
       "likes": 0,
       "dislikes": 0,
       "summary": "- Auto Join & Start + Delay (Players, Mode, Map, Night, Difficulty) - Auto Summon + Delay (Christmas, Military, Normal - 1x / 10x) - Auto Open Present - Auto Vote (Map, Night, Difficulty) - Auto Skip Waves + Delay - Stop Auto Skip At Sel…",
@@ -1339,7 +1337,7 @@
         "Auto Train",
         "NPC Farm"
       ],
-      "views": 35,
+      "views": 37,
       "likes": 0,
       "dislikes": 0,
       "summary": "School Hub for Super Power Training Simulator combines Auto Main Quest, five-stat training and NPC farming. Follow the current stat and NPC requirements, choose your training order and return to Sathopian to accept or finish a ready ques…",
@@ -1376,7 +1374,7 @@
         "Autofarm",
         "Keyless"
       ],
-      "views": 25,
+      "views": 26,
       "likes": 0,
       "dislikes": 0,
       "summary": "best autofarm on raise a floppa game made by purple ui by forsakenis4! Join discord!",
@@ -1413,7 +1411,7 @@
         "keyless",
         "aimbot"
       ],
-      "views": 136,
+      "views": 143,
       "likes": 0,
       "dislikes": 0,
       "summary": "Keyless universal hub with over 1,400 commands, a ; command bar that suggests as you type, and two menus to choose from. Aimbot, Silent Aim, Trigger Bot, ESP and Chams, Fly (6 modes), Noclip, Speed, a Troll Panel, a built-in executor, a…",
@@ -1487,7 +1485,7 @@
         "free",
         "op"
       ],
-      "views": 152,
+      "views": 155,
       "likes": 0,
       "dislikes": 0,
       "summary": "A free, feature-rich Weak Legacy 2 script packed with powerful automation features, including Auto Farm, Quest Automation, Boss Farm, Raid Automation, Gear & Ability Management, Breathing & Art Automation, Clan Spins, Final Selection, ES…",
@@ -1522,7 +1520,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 138,
+      "views": 145,
       "likes": 0,
       "dislikes": 0,
       "summary": "Levian Hub Fearless Contract auto aim silent aim esp more+ This free version maybe have bugs and error Support other games not listed",
@@ -1557,7 +1555,7 @@
       "tags": [
         "throwafoodforanimal"
       ],
-      "views": 43,
+      "views": 44,
       "likes": 0,
       "dislikes": 0,
       "summary": "Eternal Hub| Throw Food For Animals auto-farm hub for Throw Food For Animals, built on EternalHub UI. Toggle on what you want, set your timers, and let it run. Farm Auto throw — throws food on repeat and stays cooldown-aware so it never…",
@@ -1592,7 +1590,7 @@
       "tags": [
         "Script"
       ],
-      "views": 69,
+      "views": 72,
       "likes": 1,
       "dislikes": 0,
       "summary": "Auto Summon, Auto Story, Boss Rush, World Boss, Auto Hatch, Anti AFK and Free Daily Summon. Axon Hub is a free Anime Pixel Legends script with a key system. It runs on PC and mobile executors (Delta, Xeno and others) and keeps your setti…",
@@ -1667,7 +1665,7 @@
         "Ragdoll",
         "Cool"
       ],
-      "views": 383,
+      "views": 384,
       "likes": 0,
       "dislikes": 0,
       "summary": "Ability Craft – Automatic Rewind A simple automation script designed to make using Rewind easier in-game. How to Use 1. Execute the script. 2. A warning will appear on your screen. 3. Make sure REWIND is equipped in your 3rd inventory sl…",
@@ -1704,7 +1702,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 117,
+      "views": 120,
       "likes": 0,
       "dislikes": 0,
       "summary": "Aimbot, TriggerBot, Esp All you need in one place! 🔥",
@@ -1740,7 +1738,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 82,
+      "views": 85,
       "likes": 0,
       "dislikes": 0,
       "summary": "Auto Piano plays songs on Roblox piano games for you. Pick a song, press Play, and the script presses the piano keys automatically. Features • Song library with Recommended, Saved, Pop & Games, Classical, Community, Archive, GitHub and I…",
@@ -1775,7 +1773,7 @@
       "tags": [
         "Script"
       ],
-      "views": 49,
+      "views": 50,
       "likes": 0,
       "dislikes": 0,
       "summary": "features: -player esp -boxes -names -role -health -distance -team check -silent aim for gun and knife -visibility check -target priority based on distance from the crosshair -visible body part targeting",
@@ -1812,7 +1810,7 @@
         "snipeforanimals",
         "goat"
       ],
-      "views": 38,
+      "views": 40,
       "likes": 1,
       "dislikes": 0,
       "summary": "🎯 Snipe For Animals | Auto Shoot, Auto Equip + Sell, Auto Upgrade Fully automatic hunting, upgrades and rewards. Turn it on and let it run. ━━ HUNTING ━━ • Auto Shoot: scopes in by itself and shoots animals in reach with a random 3-5 se…",
@@ -1849,10 +1847,10 @@
         "Volleybomb",
         "Volley Bomb Script"
       ],
-      "views": 3007,
+      "views": 3010,
       "likes": 4,
-      "dislikes": 0,
-      "rating": 5,
+      "dislikes": 1,
+      "rating": 4,
       "summary": "------------ MYSTRIX HUB ------------ Join our Discord server for more scripts like this! ✦ Features Included ➤ Offense • Smart Aim with Turn Delay and Alignment sliders • Hitbox Expander with Reach slider and color picker • Auto Hit • A…",
       "code": "loadstring(game:HttpGet(\"https://raw.githubusercontent.com/ummarxfarooq/mystrix-hub/refs/heads/main/loader\"))()",
       "createdAt": "2026-12-01T15:13:39.332Z",
@@ -1887,7 +1885,7 @@
         "rochess",
         "ro chess script"
       ],
-      "views": 60,
+      "views": 63,
       "likes": 3,
       "dislikes": 0,
       "rating": 5,
@@ -1924,7 +1922,7 @@
         "Fling Things and People script",
         "FTAP Script"
       ],
-      "views": 37,
+      "views": 38,
       "likes": 0,
       "dislikes": 0,
       "summary": "Features: — Character mods (Speed, flight, noclip, animations) — Grab mods, grabline textures, silent aim and toy auras — Good defense and custom Anti-Kick — Target loop and whitelist — Player poses and custom poses — Coconut forms and b…",
@@ -1959,7 +1957,7 @@
       "tags": [
         "Script"
       ],
-      "views": 60,
+      "views": 61,
       "likes": 0,
       "dislikes": 0,
       "summary": "zeerox hub, Walkspeed, Jump power, No fall ddamage, get ballon, gravity, fly, infinite jump and many more",
@@ -1994,7 +1992,7 @@
       "tags": [
         "Universal"
       ],
-      "views": 2074,
+      "views": 2075,
       "likes": 1,
       "dislikes": 1,
       "summary": "fly noclip walk speed esp aim bot tp full bright gravity",
@@ -2031,7 +2029,7 @@
         "Auto Island",
         "Auto Train"
       ],
-      "views": 21,
+      "views": 22,
       "likes": 0,
       "dislikes": 0,
       "summary": "**Auto Farm** **Bird Catching** - Auto Catch Birds - Auto Return and Store - Auto Skip Bird Reveal - Target Priority (Nearest, Rarest, Highest Income, Largest, Missing Index) - Return to Your Pen **Target Filters** - Sky Bands - Rarities…",
@@ -2068,7 +2066,7 @@
         "Siren head",
         "Universal"
       ],
-      "views": 91,
+      "views": 93,
       "likes": 0,
       "dislikes": 0,
       "summary": "Works it doesn't work k#ll people",
@@ -2175,7 +2173,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 27,
+      "views": 29,
       "likes": 0,
       "dislikes": 0,
       "summary": "nothing else it include auto play",
@@ -2212,7 +2210,7 @@
         "to",
         "area"
       ],
-      "views": 91,
+      "views": 92,
       "likes": 1,
       "dislikes": 0,
       "summary": "📦 Auto Loot 📦 Loot These 📦 Loot Range From RV 📦 Only Loot While Stopped 📦 Return To RV After Looting 📦 Teleport To Nearest Loot 📦 Auto Grab Nearby Loot 📦 Stow After Pickup 📦 Auto Pack Junk 📦 Grab Reach 📦 Junk Range From RV 📦…",
@@ -2249,7 +2247,7 @@
         "Keyless",
         "Auto Train"
       ],
-      "views": 225,
+      "views": 230,
       "likes": 1,
       "dislikes": 0,
       "summary": "PROJECT ABYSS THROW AN EGG TO SPACE - Auto Throw - Auto Collect İndex Rewards - Auto Train - Auto Sell - Auto Upgrade AND WAY MOREE :3",
@@ -2286,7 +2284,7 @@
         "Roblox Build an AI",
         "Build an AI Script"
       ],
-      "views": 243,
+      "views": 246,
       "likes": 2,
       "dislikes": 0,
       "summary": "📌 Discord Server For Bugs/Suggestions And Updates : https://discord.gg/uC5e2NWFQX 🧠 AUTO FARM Auto Train : ▸ Auto Start Training Runs ▸ Auto Resume Paused Runs ▸ Only Train When Demand Is Full (No Lost Income) ▸ Start Training Now ▸ Pa…",
@@ -2321,7 +2319,7 @@
       "tags": [
         "Script"
       ],
-      "views": 96,
+      "views": 97,
       "likes": 1,
       "dislikes": 0,
       "summary": "Lumin Hub for Block PVP - the best combat script, works on every major executor. + Kill Aura (reach, multi target, weapon cooldown) + Aimlock (FOV, smoothing, target part) + Bow Lead + Auto Crystal + Auto Totem + Auto Gap (eat below HP)…",
@@ -2394,7 +2392,7 @@
         "Auto Farm",
         "Level Farm"
       ],
-      "views": 1269,
+      "views": 1274,
       "likes": 3,
       "dislikes": 0,
       "rating": 5,
@@ -2469,7 +2467,7 @@
         "Build an ai",
         "Ai"
       ],
-      "views": 288,
+      "views": 290,
       "likes": 1,
       "dislikes": 0,
       "summary": "**AI tab** - Auto Train Next Gen - Auto Fix Glitches - Fix Glitches Now (button) - Auto Upgrade Rig - Auto Build PCs - Auto Move to a Bigger Place - No Clip While Working - Teleport Instead of Walking - Plug In My PCs (button) **Rewards…",
@@ -2506,7 +2504,7 @@
         "Murderers VS Sheriffs",
         "Duels Murderers VS Sheriffs"
       ],
-      "views": 561,
+      "views": 563,
       "likes": 3,
       "dislikes": 0,
       "rating": 5,
@@ -2544,7 +2542,7 @@
         "aimbot",
         "fling"
       ],
-      "views": 317,
+      "views": 318,
       "likes": 1,
       "dislikes": 0,
       "summary": "faven.lua A single script which provides a range of features including movement control, targetting, under ground ‘strafe’ movement, combat auras, automatic eating items to heal and weapons along with car flying/launching capabilities. P…",
@@ -2579,7 +2577,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 319,
+      "views": 320,
       "likes": 1,
       "dislikes": 0,
       "summary": "Auto Mace \"No Mercy\" Eme eme:3",
@@ -2760,7 +2758,7 @@
         "blox ng script",
         "blox ng"
       ],
-      "views": 142,
+      "views": 144,
       "likes": 2,
       "dislikes": 0,
       "summary": "ReefHub | BloxNG Auto Farm (spawns your car, launches it into the air, collects the crash payout, repeats) Car picker + Refresh Cars Launch Speed slider Launch Height slider Payout Wait slider Crash Timeout slider Money Popups Speed And…",
@@ -2797,7 +2795,7 @@
         "pool",
         "auto"
       ],
-      "views": 112,
+      "views": 113,
       "likes": 1,
       "dislikes": 0,
       "summary": "🔥 key system worthy 🔥 ⭐ FEATURES: - 🫴 Auto Collect - 🧼 Auto Clean - 💵 Auto Sell - 🛒 Auto Buy + alott more!",
@@ -2940,7 +2938,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 781,
+      "views": 784,
       "likes": 0,
       "dislikes": 0,
       "summary": "**Dashboard** - Added Live Mode & Mile Telemetry - Added Live Cash / Scrap / Stamps Counter - Added Skip Intro Cutscene - Added Auto Skip Intro - Added Anti-AFK **Movement** - Added Movement Mode Selector (`Tween`, `Instant TP`, `Fly`, `…",
@@ -2977,7 +2975,7 @@
         "Ml",
         "Boss farm"
       ],
-      "views": 400,
+      "views": 403,
       "likes": 2,
       "dislikes": 1,
       "rating": 3.3,
@@ -3014,7 +3012,7 @@
         "Anime Pixel Legends",
         "Auto Play"
       ],
-      "views": 675,
+      "views": 678,
       "likes": 4,
       "dislikes": 0,
       "rating": 5,
@@ -3085,7 +3083,7 @@
       "tags": [
         "Script"
       ],
-      "views": 463,
+      "views": 465,
       "likes": 0,
       "dislikes": 0,
       "summary": "**CHOP A TREE AND GROW AN EGG** **HOME** + Live Stats & Farming Activity + Farm Session Counters + Active Boost Timers & Mount Bonus + Incubator Overview & Garden Roll Timer + Estimated Target Cycle Time **AUTO FARM** + Auto Chop & Colle…",
@@ -3196,7 +3194,7 @@
         "dex",
         "patch"
       ],
-      "views": 365,
+      "views": 366,
       "likes": 1,
       "dislikes": 0,
       "summary": "not sure if this was just me but I was having issues with dex loading on athena may affect other executors anyways this script just patches it live and makes it work i guess",
@@ -3233,7 +3231,7 @@
         "Ability Craft Delta Script",
         "Ability Craft Script"
       ],
-      "views": 609,
+      "views": 610,
       "likes": 1,
       "dislikes": 1,
       "summary": "Snowy Hub: Ability Craft Combat & Farming - Auto Farm Hits & Kills Against NPC Fighters, Combat Dummies or Players - Auto Follow Targets With Adjustable Range & Stand Distance - Auto Use Loadout Abilities When Ready & Auto Enter the Aren…",
@@ -3270,7 +3268,7 @@
         "Anime Pixel Legend",
         "Anime Pixel Legend script"
       ],
-      "views": 2702,
+      "views": 2709,
       "likes": 4,
       "dislikes": 0,
       "rating": 5,
@@ -3308,7 +3306,7 @@
         "image uploader script keyless",
         "auto draw script keyless"
       ],
-      "views": 1659,
+      "views": 1662,
       "likes": 4,
       "dislikes": 0,
       "rating": 5,
@@ -3346,7 +3344,7 @@
         "Roblox Anime Pixel Legends",
         "Anime Pixel Legends Script"
       ],
-      "views": 688,
+      "views": 691,
       "likes": 3,
       "dislikes": 0,
       "rating": 5,
@@ -3421,7 +3419,7 @@
         "aotr",
         "Attack on Titan Revolution scripts"
       ],
-      "views": 1366,
+      "views": 1367,
       "likes": 4,
       "dislikes": 0,
       "rating": 5,
@@ -3496,7 +3494,7 @@
         "OP",
         "Killstreak"
       ],
-      "views": 249,
+      "views": 250,
       "likes": 0,
       "dislikes": 0,
       "summary": "Our new script for Killstreak is insane but be wary the game has telemetry we sadly couldnt bypass so play a little more legit to not get banned Aimbot Silent Aim Auto Shoot No Recoil / No Spread Fast Reload / Fast Equip ESP (Box, Skelet…",
@@ -3533,7 +3531,7 @@
         "delta",
         "punch"
       ],
-      "views": 918,
+      "views": 920,
       "likes": 4,
       "dislikes": 0,
       "rating": 5,
@@ -3643,7 +3641,7 @@
         "Untitled Monkey Script",
         "Untitled Monkey Game script"
       ],
-      "views": 326,
+      "views": 327,
       "likes": 2,
       "dislikes": 0,
       "summary": "Snowy Hub: Untitled Monkey Game Movement & Escape - Adjustable Speed & Leap Multipliers - Infinite Stamina & Reduced Leap Cooldown - Auto Struggle When Grabbed With Adjustable Mash Rate - Auto Use Your Perk When the Monster Is Nearby Tas…",
@@ -3678,7 +3676,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 877,
+      "views": 878,
       "likes": 3,
       "dislikes": 1,
       "rating": 3.8,
@@ -3751,7 +3749,7 @@
         "op",
         "undetected"
       ],
-      "views": 954,
+      "views": 955,
       "likes": 3,
       "dislikes": 0,
       "rating": 5,
@@ -3824,7 +3822,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 3257,
+      "views": 3266,
       "likes": 1,
       "dislikes": 0,
       "summary": "[ + ] - Added Live Telemetry Dashboard [ + ] - Added Travel to Base [ + ] - Added Travel to Trees [ + ] - Added Equip Best Pets (Manual & Auto) [ + ] - Added Claim All Available Rewards [ + ] - Added Stop All Automations [ + ] - Added Au…",
@@ -3861,7 +3859,7 @@
         "hyper",
         "hypershot"
       ],
-      "views": 220,
+      "views": 221,
       "likes": 0,
       "dislikes": 0,
       "summary": "SARHUB | HYPERSHOT A Hypershot hub for PC and mobile. Aimbot, silent aim and triggerbot, ESP for players, bots, zombies and loot, auto claim for rewards, and auto respawn and requeue for matches. Press RightShift to show or hide the menu…",
@@ -3896,7 +3894,7 @@
       "tags": [
         "Script"
       ],
-      "views": 465,
+      "views": 466,
       "likes": 0,
       "dislikes": 0,
       "summary": "- Auto Farm - Auto Train - Auto Feed - Auto Take Egg - Auto Place Eggs - Auto Hatch - Auto Sell - Auto Claim - Grab lying fruits - Equip Best Pets - Also sell mutated - Also sell giants - Upgrade training - Upgrade incubators - Upgrade p…",
@@ -3968,7 +3966,7 @@
         "autofarm",
         "autosell"
       ],
-      "views": 225,
+      "views": 226,
       "likes": 2,
       "dislikes": 0,
       "summary": "Ronix Hub - Dig For Eggs Script Farm - Auto Farm In Dig, Train Or Rotate Mode - Train When Stuck - Auto Tutorial For New Accounts - Run Trip Now To Sell, Plant And Hatch Targets - Collect Eggs, Artifacts And Potions - Minimum Rarity Filt…",
@@ -4040,7 +4038,7 @@
         "OP",
         "WORKING"
       ],
-      "views": 386,
+      "views": 387,
       "likes": 1,
       "dislikes": 0,
       "summary": "Best Anime Dimension Script Auto Farm Enemy Kill Aura & etc [+] Refresh Discord Stats [+] Attack Movement [+] Target Distance [+] Orbit Radius [+] Orbit Speed [+] Tween Speed [+] Auto Farm Enemies [+] Kill Aura [+] Target Priority [+] At…",
@@ -4077,7 +4075,7 @@
         "op",
         "cash"
       ],
-      "views": 135,
+      "views": 136,
       "likes": 0,
       "dislikes": 0,
       "summary": "Graphyte for Welcome to Bloxburg works your job, keeps your needs topped up, goes to school for you, plays the winter event and copies or rebuilds houses. FARM Auto job: works 14 jobs, including Blox Burgers cashier and line cook, Hairdr…",
@@ -4227,7 +4225,7 @@
         "Aimbot",
         "Universal"
       ],
-      "views": 4269268,
+      "views": 4269409,
       "likes": 20,
       "dislikes": 7,
       "rating": 3.7,
@@ -4266,7 +4264,7 @@
         "bloxfruit",
         "blox fruit"
       ],
-      "views": 3211126,
+      "views": 3211148,
       "likes": 203,
       "dislikes": 31,
       "rating": 4.3,
@@ -4303,7 +4301,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 3154235,
+      "views": 3154239,
       "likes": 11,
       "dislikes": 1,
       "rating": 4.6,
@@ -4342,7 +4340,7 @@
         "op grow a garden",
         "auto farm"
       ],
-      "views": 3029277,
+      "views": 3029280,
       "likes": 50,
       "dislikes": 10,
       "rating": 4.2,
@@ -4382,7 +4380,7 @@
         "Molyn hub",
         "Molyn development"
       ],
-      "views": 2734747,
+      "views": 2734760,
       "likes": 57,
       "dislikes": 31,
       "rating": 3.2,
@@ -4421,7 +4419,7 @@
         "Nights in the forest",
         "Nights in the forest script"
       ],
-      "views": 2521950,
+      "views": 2521974,
       "likes": 186,
       "dislikes": 32,
       "rating": 4.3,
@@ -4539,7 +4537,7 @@
         "Free Keyless",
         "Universal"
       ],
-      "views": 2145883,
+      "views": 2145885,
       "likes": 19,
       "dislikes": 3,
       "rating": 4.3,
@@ -4619,7 +4617,7 @@
         "script",
         "Keyless"
       ],
-      "views": 2101105,
+      "views": 2101109,
       "likes": 7,
       "dislikes": 5,
       "rating": 2.9,
@@ -4659,7 +4657,7 @@
         "devconsole",
         "utility"
       ],
-      "views": 2051098,
+      "views": 2051099,
       "likes": 34,
       "dislikes": 1,
       "rating": 4.9,
@@ -4738,7 +4736,7 @@
         "AutoFarmLevel",
         "Farm Devil Fruit Mastery"
       ],
-      "views": 1992223,
+      "views": 1992231,
       "likes": 144,
       "dislikes": 22,
       "rating": 4.3,
@@ -4888,7 +4886,7 @@
         "Sander",
         "xy"
       ],
-      "views": 1904984,
+      "views": 1904990,
       "likes": 214,
       "dislikes": 37,
       "rating": 4.3,
@@ -4928,7 +4926,7 @@
         "Ink Games ESP Auto Win",
         "Roblox GUI Keyless"
       ],
-      "views": 1887445,
+      "views": 1887446,
       "likes": 15,
       "dislikes": 4,
       "rating": 3.9,
@@ -4965,7 +4963,7 @@
       "tags": [
         "Script"
       ],
-      "views": 1878900,
+      "views": 1878901,
       "likes": 151,
       "dislikes": 19,
       "rating": 4.4,
@@ -5004,7 +5002,7 @@
         "Roblox Steal a Brainrot",
         "Steal a Brainrot Script"
       ],
-      "views": 1878299,
+      "views": 1878301,
       "likes": 51,
       "dislikes": 15,
       "rating": 3.9,
@@ -5116,7 +5114,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1791775,
+      "views": 1791776,
       "likes": 25,
       "dislikes": 0,
       "rating": 5,
@@ -5192,7 +5190,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1786679,
+      "views": 1786680,
       "likes": 2,
       "dislikes": 1,
       "rating": 3.3,
@@ -5229,7 +5227,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1751563,
+      "views": 1751565,
       "likes": 23,
       "dislikes": 11,
       "rating": 3.4,
@@ -5305,7 +5303,7 @@
         "Roblox Grow A Garden",
         "Grow A Garden Script"
       ],
-      "views": 1732709,
+      "views": 1732710,
       "likes": 96,
       "dislikes": 15,
       "rating": 4.3,
@@ -5344,7 +5342,7 @@
         "free",
         "easy"
       ],
-      "views": 1722873,
+      "views": 1723011,
       "likes": 1,
       "dislikes": 0,
       "summary": "⚡ EasyScript - All-in-One Roblox Script EasyScript is an all-in-one Roblox script with 22+ modules covering combat, visuals, movement, trolling, avatars, players and utilities. Everything you need in one clean client. ✨ Features 🎯 Aimbo…",
@@ -5420,7 +5418,7 @@
         "join in dc for more",
         "subscribe on yt"
       ],
-      "views": 1717601,
+      "views": 1717602,
       "likes": 12,
       "dislikes": 2,
       "rating": 4.3,
@@ -5498,7 +5496,7 @@
         "survival",
         "Nights in the Forest"
       ],
-      "views": 1692647,
+      "views": 1692652,
       "likes": 337,
       "dislikes": 45,
       "rating": 4.4,
@@ -5537,7 +5535,7 @@
         "Keyless",
         "keyless"
       ],
-      "views": 1684189,
+      "views": 1684190,
       "likes": 11,
       "dislikes": 0,
       "rating": 5,
@@ -5616,7 +5614,7 @@
         "tsb",
         "bf"
       ],
-      "views": 1678128,
+      "views": 1678129,
       "likes": 54,
       "dislikes": 9,
       "rating": 4.3,
@@ -5655,7 +5653,7 @@
         "reanimation",
         "vc bypass"
       ],
-      "views": 1670163,
+      "views": 1670300,
       "likes": 45,
       "dislikes": 5,
       "rating": 4.5,
@@ -5733,7 +5731,7 @@
         "Blox Fruits",
         "Op script"
       ],
-      "views": 1618574,
+      "views": 1618578,
       "likes": 19,
       "dislikes": 7,
       "rating": 3.7,
@@ -5773,7 +5771,7 @@
         "Infinite Seeds",
         "Op script"
       ],
-      "views": 1593553,
+      "views": 1593554,
       "likes": 8,
       "dislikes": 0,
       "rating": 5,
@@ -5847,7 +5845,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1567990,
+      "views": 1567991,
       "likes": 8,
       "dislikes": 4,
       "rating": 3.3,
@@ -5965,7 +5963,7 @@
         "nescoroco",
         "sapnish hub"
       ],
-      "views": 1484524,
+      "views": 1484526,
       "likes": 7,
       "dislikes": 0,
       "rating": 5,
@@ -6042,7 +6040,7 @@
         "chatbot",
         "chatgpt"
       ],
-      "views": 1443351,
+      "views": 1443352,
       "likes": 16,
       "dislikes": 7,
       "rating": 3.5,
@@ -6083,7 +6081,7 @@
         "peely",
         "bf"
       ],
-      "views": 1428868,
+      "views": 1428869,
       "likes": 5,
       "dislikes": 4,
       "rating": 2.8,
@@ -6123,7 +6121,7 @@
         "slap battles script",
         "godmode"
       ],
-      "views": 1417296,
+      "views": 1417297,
       "likes": 75,
       "dislikes": 13,
       "rating": 4.3,
@@ -6162,7 +6160,7 @@
         "egg",
         "collect"
       ],
-      "views": 1379631,
+      "views": 1379634,
       "likes": 51,
       "dislikes": 3,
       "rating": 4.7,
@@ -6200,7 +6198,7 @@
       "tags": [
         "Script"
       ],
-      "views": 1372072,
+      "views": 1372074,
       "likes": 126,
       "dislikes": 32,
       "rating": 4,
@@ -6278,7 +6276,7 @@
         "BF",
         "hub"
       ],
-      "views": 1366863,
+      "views": 1366867,
       "likes": 2,
       "dislikes": 1,
       "rating": 3.3,
@@ -6316,7 +6314,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1348661,
+      "views": 1348662,
       "likes": 179,
       "dislikes": 16,
       "rating": 4.6,
@@ -6394,7 +6392,7 @@
         "blox",
         "hub"
       ],
-      "views": 1341208,
+      "views": 1341212,
       "likes": 1,
       "dislikes": 0,
       "summary": "Sub Hub v3 📜 10+ Features 🎀 Instant Updates 🌠 Auto-farm powered by Celestial AI © 🔥 FREE",
@@ -6433,7 +6431,7 @@
         "Godmode",
         "Free"
       ],
-      "views": 1338711,
+      "views": 1338712,
       "likes": 16,
       "dislikes": 17,
       "rating": 2.4,
@@ -6512,7 +6510,7 @@
         "join in dc for more",
         "subscribe pls"
       ],
-      "views": 1329427,
+      "views": 1329428,
       "likes": 29,
       "dislikes": 1,
       "rating": 4.8,
@@ -6588,7 +6586,7 @@
         "Hub",
         "BF"
       ],
-      "views": 1287443,
+      "views": 1287445,
       "likes": 20,
       "dislikes": 1,
       "rating": 4.8,
@@ -6625,7 +6623,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1282996,
+      "views": 1282997,
       "likes": 13,
       "dislikes": 6,
       "rating": 3.4,
@@ -6735,7 +6733,7 @@
         "aimbot",
         "silent aim"
       ],
-      "views": 1241584,
+      "views": 1241586,
       "likes": 24,
       "dislikes": 4,
       "rating": 4.3,
@@ -6957,7 +6955,7 @@
         "bf",
         "blox fruits"
       ],
-      "views": 1126096,
+      "views": 1126098,
       "likes": 15,
       "dislikes": 8,
       "rating": 3.3,
@@ -6995,7 +6993,7 @@
         "Free",
         "Keyless"
       ],
-      "views": 1119088,
+      "views": 1119219,
       "likes": 14,
       "dislikes": 1,
       "rating": 4.7,
@@ -7033,7 +7031,7 @@
         "best",
         "Op"
       ],
-      "views": 1107362,
+      "views": 1107376,
       "likes": 113,
       "dislikes": 20,
       "rating": 4.2,
@@ -7071,7 +7069,7 @@
         "ftf",
         "Keyless"
       ],
-      "views": 1063546,
+      "views": 1063548,
       "likes": 23,
       "dislikes": 8,
       "rating": 3.7,
@@ -7109,7 +7107,7 @@
         "Recoil",
         "Keyless"
       ],
-      "views": 1055305,
+      "views": 1055306,
       "likes": 16,
       "dislikes": 8,
       "rating": 3.3,
@@ -7184,7 +7182,7 @@
       "tags": [
         "Universal"
       ],
-      "views": 1054977,
+      "views": 1054980,
       "likes": 1,
       "dislikes": 2,
       "rating": 1.7,
@@ -7258,7 +7256,7 @@
         "Patch",
         "Guardian"
       ],
-      "views": 878462,
+      "views": 878463,
       "likes": 15,
       "dislikes": 1,
       "rating": 4.7,
@@ -7334,7 +7332,7 @@
         "afem",
         "emote"
       ],
-      "views": 866818,
+      "views": 866819,
       "likes": 52,
       "dislikes": 6,
       "rating": 4.5,
@@ -7410,7 +7408,7 @@
         "Doors",
         "Evade"
       ],
-      "views": 825346,
+      "views": 825347,
       "likes": 13,
       "dislikes": 1,
       "rating": 4.6,
@@ -7448,7 +7446,7 @@
         "ESP",
         "Wall Hack"
       ],
-      "views": 784324,
+      "views": 784326,
       "likes": 34,
       "dislikes": 14,
       "rating": 3.5,
@@ -7524,7 +7522,7 @@
         "FE Scripts",
         "Genesis"
       ],
-      "views": 774351,
+      "views": 774354,
       "likes": 1,
       "dislikes": 0,
       "summary": "MY SCRIPTS REQUIRE HATS TO RUN, THERE ARE **FREE** HATS, FIND ALL HATS IN THE GAME BELOW: https://www.roblox.com/games/14133411956/Foundation JOIN MY DISCORD TO STAY UPDATED ON NEW SCRIPTS, PARTAKE IN SCRIPT VOTES, GIVEAWAYS, ETC: https:…",
@@ -7561,7 +7559,7 @@
         "FE",
         "Genesis FE"
       ],
-      "views": 767801,
+      "views": 767802,
       "likes": 2,
       "dislikes": 0,
       "summary": "MY SCRIPTS REQUIRE HATS TO RUN, THERE ARE **FREE** HATS, FIND ALL HATS IN THE GAME BELOW: https://www.roblox.com/games/14133411956/Foundation JOIN MY DISCORD TO STAY UPDATED ON NEW SCRIPTS, PARTAKE IN SCRIPT VOTES, GIVEAWAYS, ETC: https:…",
@@ -7785,7 +7783,7 @@
         "FE Scripts",
         "Genesis"
       ],
-      "views": 694433,
+      "views": 694435,
       "likes": 16,
       "dislikes": 9,
       "rating": 3.2,
@@ -7823,7 +7821,7 @@
         "FE Scripts",
         "Genesis FE"
       ],
-      "views": 687198,
+      "views": 687200,
       "likes": 6,
       "dislikes": 0,
       "rating": 5,
@@ -8050,7 +8048,7 @@
         "Admin",
         "Fly"
       ],
-      "views": 608611,
+      "views": 608617,
       "likes": 23,
       "dislikes": 11,
       "rating": 3.4,
@@ -8088,7 +8086,7 @@
         "verified",
         "decompiler"
       ],
-      "views": 601932,
+      "views": 601933,
       "likes": 6,
       "dislikes": 1,
       "rating": 4.3,
@@ -8233,7 +8231,7 @@
       "tags": [
         "Universal"
       ],
-      "views": 562016,
+      "views": 562017,
       "likes": 4,
       "dislikes": 2,
       "rating": 3.3,
@@ -8383,7 +8381,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 545752,
+      "views": 545754,
       "likes": 5,
       "dislikes": 0,
       "rating": 5,
@@ -8421,7 +8419,7 @@
         "Goner",
         "Genesis"
       ],
-      "views": 535615,
+      "views": 535616,
       "likes": 2,
       "dislikes": 3,
       "rating": 2,
@@ -8573,7 +8571,7 @@
         "UGC",
         "FE Emote"
       ],
-      "views": 503927,
+      "views": 503943,
       "likes": 157,
       "dislikes": 11,
       "rating": 4.7,
@@ -8611,7 +8609,7 @@
         "cloud",
         "fly v"
       ],
-      "views": 502513,
+      "views": 502514,
       "likes": 3,
       "dislikes": 2,
       "rating": 3,
@@ -8649,7 +8647,7 @@
         "script",
         "roblox"
       ],
-      "views": 491487,
+      "views": 491497,
       "likes": 10,
       "dislikes": 1,
       "rating": 4.5,
@@ -8837,7 +8835,7 @@
         "chat",
         "extension"
       ],
-      "views": 458866,
+      "views": 458867,
       "likes": 11,
       "dislikes": 2,
       "rating": 4.2,
@@ -8875,7 +8873,7 @@
         "FE Script",
         "Hat Script"
       ],
-      "views": 454928,
+      "views": 454929,
       "likes": 11,
       "dislikes": 3,
       "rating": 3.9,
@@ -8912,7 +8910,7 @@
         "gag",
         "grow a garden"
       ],
-      "views": 1307867,
+      "views": 1307868,
       "likes": 18,
       "dislikes": 6,
       "rating": 3.8,
@@ -9133,7 +9131,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 512628,
+      "views": 512634,
       "likes": 445,
       "dislikes": 117,
       "rating": 4,
@@ -9206,7 +9204,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 237032,
+      "views": 237036,
       "likes": 287,
       "dislikes": 43,
       "rating": 4.3,
@@ -9468,7 +9466,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 54872,
+      "views": 54874,
       "likes": 162,
       "dislikes": 75,
       "rating": 3.4,
@@ -9652,7 +9650,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 12,
+      "views": 16,
       "likes": 0,
       "dislikes": 0,
       "summary": "[+] Auto Ski | Auto Steer, Invert Steer, Max Speed (Tuck) [+] Tricks | Auto Tricks, Pattern, Trick Assist, Always Grab [+] Flight &amp; Speed | Fly, Speed Boost, Infinite Jump [+] Mods | Float / No-Gravity, Anti-Crash, Freeze In Place, T…",
@@ -9687,7 +9685,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 42,
+      "views": 46,
       "likes": 2,
       "dislikes": 0,
       "summary": "Features: Main Sniping Auto Snipe Target Part: Head / Torso Missions Auto Best Gun Auto Mark Auto Skip Cutscene Mission Priority: Highest Revenue / Random Progression Auto Farm Auto 1v1 Target Part: Head / Torso Gun Mods No Recoil No Spr…",
@@ -9721,7 +9719,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 21,
+      "views": 25,
       "likes": 0,
       "dislikes": 0,
       "summary": "this script works in arsenal, weaponry, rosiege, jailbird, weird gun game, voxel wars, the eastern war, operation one, and lots of other fps games.",
@@ -9756,7 +9754,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 28,
+      "views": 32,
       "likes": 0,
       "dislikes": 0,
       "summary": "Aim bot, Esp, Skins, Speed, Movement, Distance, God Mode,",
@@ -9791,7 +9789,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 25,
+      "views": 29,
       "likes": 1,
       "dislikes": 0,
       "summary": "Main: + Fast Click + Auto Claim Level Rewards + Auto Unlock Next World + Auto Farm + Auto Equip Best Selected Build Quest: + Auto Quest Selected + Auto Smart Quest + Auto Equip Best Selected Build Trial: + Auto Join Trial + Auto Farm Tri…",
@@ -9826,7 +9824,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 19,
+      "views": 25,
       "likes": 1,
       "dislikes": 0,
       "summary": "Kuurax Hub is a high-performance multi-game automation and combat suite. Includes full feature support across 65+ popular games. Supported Games : +1 Money Per Click +1 Upgrade Per Kill +1 Venom Evolution 8 Ball Duels 99 Nights in the Fo…",
@@ -9861,7 +9859,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 20,
+      "views": 23,
       "likes": 1,
       "dislikes": 0,
       "summary": "Kuurax Hub is a high-performance multi-game automation and combat suite. Includes full feature support across 65+ popular games. Supported Games : +1 Money Per Click +1 Upgrade Per Kill +1 Venom Evolution 8 Ball Duels 99 Nights in the Fo…",
@@ -9896,7 +9894,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 20,
+      "views": 23,
       "likes": 0,
       "dislikes": 0,
       "summary": "Auto Farm Pets — catches wild pets on the ground and in the sky and banks them in your pen. Pet Filters — lowest rarity, mutated only, only these pets and four target modes. Auto Grow Wings — molts at your nest as soon as you have the fe…",
@@ -9930,7 +9928,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 31,
+      "views": 33,
       "likes": 2,
       "dislikes": 0,
       "summary": "Simple HUB that has almost everything needed in normal game --&gt; Esp hacks ╰─&gt; Can be Customizaed --&gt; visual hacks ╰─&gt; Can be Customized --&gt; client sided cheats ╰─&gt; Such as Client sided Invis or Visuals --&gt; Safe to us…",
@@ -9965,7 +9963,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 40,
+      "views": 41,
       "likes": 1,
       "dislikes": 0,
       "summary": "🌟 FASTEST ENERGY FARM! ⭐ FEATURES: - ⚡ Auto Energy (REALLY GOOD) - 💪 Auto Workout - 🐶 Auto Roll Pets - 💵 Auto Sell Pets - ✈️ Teleports + more!",
@@ -10000,7 +9998,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 121,
+      "views": 124,
       "likes": 1,
       "dislikes": 0,
       "summary": "[+] Silent Aim | Auto Shoot, Use FOV, Aim Part, Hit Chance, Wall Check, Alive Check, ForceField Check, Target Bots / Tutorial, FOV [+] Aimbot | Use FOV, Aim Part, Wall Check, Alive Check, ForceField Check [+] Triggerbot | Use FOV, Aim Pa…",
@@ -10034,7 +10032,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 33,
+      "views": 34,
       "likes": 0,
       "dislikes": 0,
       "summary": "Auto complete all words Keyless",
@@ -10069,7 +10067,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 38,
+      "views": 39,
       "likes": 2,
       "dislikes": 0,
       "summary": "watch showcase at yt @67_gods go ingame in cell block, stand close to the mopping job and fill in the key, then it will automaticly do the rest",
@@ -10104,7 +10102,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 33,
+      "views": 36,
       "likes": 0,
       "dislikes": 0,
       "summary": "This is beta it will be updated later today expect it by tomorrow max. it has many scripts like skin changer ( i will fix this to be better ) it works but i have to fix some things it has auto farm auto farm coins and all that auto hide…",
@@ -10317,7 +10315,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 243208,
+      "views": 243210,
       "likes": 96,
       "dislikes": 28,
       "rating": 3.9,
@@ -10426,7 +10424,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 222874,
+      "views": 222875,
       "likes": 120,
       "dislikes": 45,
       "rating": 3.6,
@@ -10574,7 +10572,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 113029,
+      "views": 113031,
       "likes": 112,
       "dislikes": 27,
       "rating": 4,
@@ -10610,7 +10608,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 31836,
+      "views": 31837,
       "likes": 101,
       "dislikes": 26,
       "rating": 4,
