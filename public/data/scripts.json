@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T13:11:56.656Z",
+  "generatedAt": "2026-12-22T13:21:36.712Z",
   "sources": [
     {
       "id": "scriptblox",
@@ -49,7 +49,7 @@
       "id": "verified",
       "label": "Doğrulanmış",
       "description": "Kaynak tarafından doğrulanmış scriptler",
-      "count": 68
+      "count": 67
     }
   ],
   "scripts": [
@@ -74,7 +74,7 @@
         "half punch script free",
         "half punch script mobile"
       ],
-      "views": 7594,
+      "views": 7604,
       "likes": 7,
       "dislikes": 0,
       "rating": 5,
@@ -112,7 +112,7 @@
         "Rscripts",
         "Roscript"
       ],
-      "views": 355,
+      "views": 387,
       "likes": 4,
       "dislikes": 0,
       "rating": 5,
@@ -149,7 +149,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 1000,
+      "views": 1008,
       "likes": 4,
       "dislikes": 0,
       "rating": 5,
@@ -161,6 +161,43 @@
         "trending"
       ],
       "glyph": "car",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
+      "id": "scriptblox-6b18849f6288256128cc57c2",
+      "slug": "Universal-Script-Simple-Anti-Afk-Open-Source-240179",
+      "source": "scriptblox",
+      "sourceLabel": "ScriptBlox",
+      "sourceUrl": "https://scriptblox.com/script/Universal-Script-Simple-Anti-Afk-Open-Source-240179",
+      "title": "Simple Anti Afk (Open Source)",
+      "game": "Universal Script 📌",
+      "gameImage": "https://scriptblox.com/images/sb/0-1796768927022.png",
+      "author": "Ximmy1234",
+      "authorVerified": false,
+      "verified": false,
+      "status": "working",
+      "premium": false,
+      "keyless": true,
+      "universal": true,
+      "tags": [
+        "Keyless",
+        "Universal"
+      ],
+      "views": 174,
+      "likes": 3,
+      "dislikes": 0,
+      "rating": 5,
+      "summary": "Simple Anti Afk",
+      "code": "local function kill()\nlocal x=getgenv().AntiAfk\nif type(x)==\"table\" then\nx.Enabled=false\npcall(function()\nif x.idleConn then x.idleConn:Disconnect()end\nif x.heart then x.heart:Disconnect()end\nif x.hud then x.hud:Disconnect()end\nif x.dragMove then x.dragMove:Disconnect()end\nif x.dragEnd then x.dragEnd:Disconnect()end\nend)\npcall(function()if x.gui then x.gui:Destroy()end end)\nend\nlocal cg=(gethui and gethui())or game:GetService(\"CoreGui\")\nlocal old=cg:FindFirstChild(\"Anti Afk\")or cg:FindFirstChild(\"AntiAfkHud\")\nif old then old:Destroy()end\nend\nkill()\ngetgenv().__AntiAfkOff=nil\nlocal a=getgenv().AntiAfk\nif type(a)~=\"table\" then a={};getgenv().AntiAfk=a end\na.Enabled=true\na.t=os.clock()\na.started=os.clock()\nlocal vu,pl,rs,uis,vim=game:GetService(\"VirtualUser\"),game:GetService(\"Players\"),game:GetService(\"RunService\"),game:GetService(\"UserInputService\"),game:GetService(\"VirtualInputManager\")\nlocal cg=(gethui and gethui())or game:GetService(\"CoreGui\")\na.gui=Instance.new(\"ScreenGui\")\na.gui.Name=\"Anti Afk\"\na.gui.ResetOnSpawn=false\na.gui.Parent=cg\nlocal box=Instance.new(\"TextLabel\")\nbox.Size=UDim2.fromOffset(148,44)\nbox.Position=UDim2.new(0,12,0.5,-22)\nbox.BackgroundColor3=Color3.fromRGB(10,10,12)\nbox.BackgroundTransparency=0\nbox.BorderSizePixel=0\nbox.Font=Enum.Font.Code\nbox.TextSize=12\nbox.TextColor3=Color3.fromRGB(200,220,200)\nbox.Active=true\nbox.Parent=a.gui\nInstance.new(\"UICorner\",box).CornerRadius=UDim.new(0,5)\nlocal drag,drag0,pos0=false,Vector2.zero,UDim2.new()\nbox.InputBegan:Connect(function(i)\nif i.UserInputType==Enum.UserInputType.MouseButton1 then\ndrag=true\ndrag0=i.Position\npos0=box.Position\nend\nend)\na.dragMove=uis.InputChanged:Connect(function(i)\nif drag and i.UserInputType==Enum.UserInputType.MouseMovement then\nlocal d=i.Position-drag0\nbox.Position=UDim2.new(pos0.X.Scale,pos0.X.Offset+d.X,pos0.Y.Scale,pos0.Y.Offset+d.Y)\nend\nend)\na.dragEnd=uis.InputEnded:Connect(function(i)\nif i.UserInputType==Enum.UserInputType.MouseButton1 then drag=false end\nend)\na.hud=rs.RenderStepped:Connect(function()\nlocal s=math.floor(os.clock()-a.started)\nlocal h,m,sec=math.floor(s/3600),math.floor(s%3600/60),s%60\nlocal tim\nif h>0 then tim=string.format(\"%d:%02d:%02d\",h,m,sec)else tim=string.format(\"%d:%02d\",m,sec)end\nbox.Text=\"Anti Afk\\nRunning for \"..tim\nend)\nlocal function poke()\nif not a.Enabled then return end\na.t=os.clock()\npcall(function()\nvu:CaptureController()\nvu:Button2Down(Vector2.new(0,0),workspace.CurrentCamera.CFrame)\ntask.wait(0.08)\nvu:Button2Up(Vector2.new(0,0),workspace.CurrentCamera.CFrame)\nend);end\na.idleConn=pl.LocalPlayer.Idled:Connect(poke)\na.heart=rs.Heartbeat:Connect(function()\nif not a.Enabled then return end\nif os.clock()-a.t<60 then return end\na.t=os.clock()\nlocal p=uis:GetMouseLocation()\npcall(function()\nvim:SendMouseMoveEvent(p.X+1,p.Y,game)\nvim:SendMouseMoveEvent(p.X,p.Y,game)\nend);end)\ngetgenv().__AntiAfkOff=function()\nkill()\ngetgenv().__AntiAfkOff=nil;end",
+      "createdAt": "2026-12-08T22:28:47.066Z",
+      "updatedAt": "2026-12-08T22:28:47.066Z",
+      "categoryIds": [
+        "trending"
+      ],
+      "glyph": "dice",
       "colors": [
         "#00F0FF",
         "#0066FF"
@@ -185,7 +222,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 13447,
+      "views": 13455,
       "likes": 6,
       "dislikes": 2,
       "rating": 3.8,
@@ -223,7 +260,7 @@
         "Mechanic legends",
         "Keyless"
       ],
-      "views": 2665,
+      "views": 2668,
       "likes": 7,
       "dislikes": 0,
       "rating": 5,
@@ -231,79 +268,6 @@
       "code": "loadstring(game:HttpGet(\"https://rosafe.vercel.app/l/11f5209e-fdd8-4bbb-bfdd-8b18a4f915f0\"))()",
       "createdAt": "2026-12-09T00:09:20.979Z",
       "updatedAt": "2026-12-09T00:09:20.979Z",
-      "categoryIds": [
-        "trending"
-      ],
-      "glyph": "dice",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "scriptblox-6b18b6ccb842462631c383f1",
-      "slug": "Universal-Script-Neverlose-ui-Open-Source-240192",
-      "source": "scriptblox",
-      "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/Universal-Script-Neverlose-ui-Open-Source-240192",
-      "title": "Neverlose ui [Open Source]",
-      "game": "Universal Script 📌",
-      "gameImage": "https://scriptblox.com/images/sb/0-1796781772452.jpg",
-      "author": "NeverloseUI",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": true,
-      "universal": true,
-      "tags": [
-        "Keyless",
-        "Universal"
-      ],
-      "views": 767,
-      "likes": 3,
-      "dislikes": 0,
-      "rating": 5,
-      "summary": "NeverloseUI - UI Library for Roblox Scripts (Universal) WHAT IS THIS? NeverloseUI is a UI library for Roblox script developers. It does not exploit any game by itself. It gives you ready-made windows, tabs and controls so you can build y…",
-      "code": "-- Example Hub\nlocal NeverloseUI = loadstring(game:HttpGet(\"https://script.roscripts.io/Ci0HsqM\"))()\n\nlocal Window = NeverloseUI:Window({\n\tName = \"Example Hub\",\n\tContent = \"v1.0\",\n\tSize = NeverloseUI.Scales.Mobile,\n\tConfigFolder = \"ExampleHub\",\n\tKeybind = \"RightControl\",\n\tNotifyOnCallbackError = true,\n\tTranslate = { Language = \"off\" },\n})\n\n-- Dashboard (Home tab): server card, executor scan, changelog, Discord card\nWindow:CreateHomeTab({\n\tName = \"Dashboard\",\n\tIcon = \"lucide:layout-dashboard\",\n\tDiscordInvite = \"https://example.com/discord\",\n\tCompatibilityScan = true,\n})\n\nlocal Main = Window:AddTab({ Name = \"Main\", Icon = \"lucide:house\" })\nlocal Player = Main:AddSection({ Name = \"Player\", Position = \"left\", Icon = \"lucide:user\" })\nlocal Visuals = Main:AddSection({ Name = \"Visuals\", Position = \"right\", Icon = \"lucide:eye\" })\n\nPlayer:AddToggle({\n\tName = \"Speed Boost\", Default = false, Flag = \"SpeedBoost\",\n\tCallback = function(Value)\n\t\tWindow:Notify({ Title = \"Speed Boost\", Content = Value and \"Enabled\" or \"Disabled\", Type = Value and \"Success\" or \"Info\" })\n\tend,\n})\n\nPlayer:AddSlider({\n\tName = \"Walk Speed\", Min = 16, Max = 100, Default = 16, Type = \" sps\", Flag = \"WalkSpeed\",\n\tCallback = function(Value) print(\"Walk Speed:\", Value) end,\n})\n\nPlayer:AddRangeSlider({\n\tName = \"FOV Range\", Min = 30, Max = 120, Default = { Min = 70, Max = 100 }, MinGap = 5, Flag = \"FovRange\",\n\tCallback = function(Low, High) print(\"FOV:\", Low, High) end,\n})\n\nPlayer:AddDropdown({\n\tName = \"Target Part\", Values = { \"Head\", \"Torso\", \"Random\" }, Default = \"Head\", Flag = \"TargetPart\",\n\tCallback = function(Value) print(\"Target Part:\", Value) end,\n})\n\nPlayer:AddSegmented({\n\tName = \"Mode\", Values = { \"Legit\", \"Rage\", \"Off\" }, Default = \"Legit\", Flag = \"Mode\",\n\tCallback = function(Value) print(\"Mode:\", Value) end,\n})\n\nPlayer:AddKeybind({\n\tName = \"Quick Toggle\", Default = \"E\", Mode = \"Toggle\", Flag = \"QuickToggle\",\n\tCallback = function(State, Key, Mode) print(State, Key, Mode) end,\n})\n\nVisuals:AddColorPicker({\n\tName = \"ESP Color\", Default = Color3.fromRGB(3, 169, 244), Flag = \"EspColor\",\n\tCallback = function(Color) print(\"ESP Color:\", Color) end,\n})\n\nVisuals:AddTextInput({\n\tName = \"Label\", Placeholder = \"Type here\", Flag = \"LabelText\",\n\tCallback = function(Text) print(\"Label:\", Text) end,\n})\n\nlocal Status = Visuals:AddStatus({ Name = \"Connection\", Text = \"Ready\", Type = \"Success\" })\n\nVisuals:AddButton({\n\tName = \"Show Notification\", Icon = \"lucide:bell\",\n\tCallback = function()\n\t\tStatus:SetStatus(\"Working\", \"Warning\")\n\t\tWindow:Notify({ Title = \"Example Hub\", Content = \"Hello from NeverloseUI\", Type = \"Success\", Duration = 4 })\n\t\tStatus:SetStatus(\"Ready\", \"Success\")\n\tend,\n})\n\nlocal Settings = Window:AddTab({ Name = \"Extras\", Icon = \"lucide:settings\" })\nlocal Appearance = Settings:AddSection({ Name = \"Appearance\", Position = \"left\" })\n\nAppearance:AddDropdown({\n\tName = \"Theme\", Values = { \"Midnight\", \"Ocean\", \"Emerald\", \"Crimson\", \"Violet\", \"Amoled\", \"Terminal\" }, Default = \"Midnight\",\n\tCallback = function(Value) NeverloseUI:SetTheme(Value, true) end,\n})\n\n-- Translation: the Settings tab already has a Translate section.\n-- Change the language from code, or translate a single string.\nWindow:OnLanguageChanged(function(Code, Name)\n\tprint(\"Language:\", Code, Name)\nend)\nWindow:Translate(\"Hello world\", \"es\", function(Text, Ok)\n\tprint(Text, Ok)\nend)",
-      "createdAt": "2026-12-09T02:02:52.535Z",
-      "updatedAt": "2026-12-09T02:02:52.535Z",
-      "categoryIds": [
-        "trending"
-      ],
-      "glyph": "dice",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "scriptblox-6b1907753e52d51d9b3fedb0",
-      "slug": "Fatal-Floors-auto-ore-collect-240217",
-      "source": "scriptblox",
-      "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/Fatal-Floors-auto-ore-collect-240217",
-      "title": "auto ore collect",
-      "game": "Fatal Floors 👁️",
-      "gameImage": "https://scriptblox.com/images/sb/rbx-ae1a82b462572dea6804defd81fdc710-99259e49f712.png",
-      "author": "inukugim",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": true,
-      "universal": false,
-      "tags": [
-        "Keyless"
-      ],
-      "views": 119,
-      "likes": 3,
-      "dislikes": 0,
-      "rating": 5,
-      "summary": "include ham carrot and Reviver. and deaths caused by gold ore have been mitigated",
-      "code": "local Players = game:GetService(\"Players\")\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\n\nlocal player = Players.LocalPlayer\nlocal playerGui = player:WaitForChild(\"PlayerGui\")\nlocal targetPos = Vector3.new(0.47154812, 7.0855003, 0.716613412)\n\nlocal isRunning = false\nlocal maxPromptCount = 0\n\nlocal EXCLUDED_ZONE_NAMES = { \"ElevatorZone\", \"ElevatorCollision\" }\n\nlocal existingGui = playerGui:FindFirstChild(\"autocollectgui\")\nif existingGui then\n\texistingGui:Destroy()\nend\n\nlocal screenGui = Instance.new(\"ScreenGui\")\nscreenGui.Name = \"OreAutoGui\"\nscreenGui.ResetOnSpawn = false\nscreenGui.Parent = playerGui\n\nlocal frame = Instance.new(\"Frame\")\nframe.Size = UDim2.fromOffset(270, 175)\nframe.Position = UDim2.fromOffset(20, 120)\nframe.BackgroundColor3 = Color3.fromRGB(30, 32, 38)\nframe.BorderSizePixel = 0\nframe.Active = true\nframe.Draggable = true\nframe.Parent = screenGui\n\nlocal corner = Instance.new(\"UICorner\")\ncorner.CornerRadius = UDim.new(0, 8)\ncorner.Parent = frame\n\nlocal titleLabel = Instance.new(\"TextLabel\")\ntitleLabel.Size = UDim2.new(1, -16, 0, 24)\ntitleLabel.Position = UDim2.fromOffset(8, 6)\ntitleLabel.BackgroundTransparency = 1\ntitleLabel.Text = \"ProximityPrompt Fire Count\"\ntitleLabel.TextColor3 = Color3.fromRGB(240, 240, 245)\ntitleLabel.Font = Enum.Font.GothamBold\ntitleLabel.TextSize = 14\ntitleLabel.TextXAlignment = Enum.TextXAlignment.Left\ntitleLabel.Parent = frame\n\nlocal countInput = Instance.new(\"TextBox\")\ncountInput.Size = UDim2.new(1, -16, 0, 28)\ncountInput.Position = UDim2.fromOffset(8, 32)\ncountInput.BackgroundColor3 = Color3.fromRGB(45, 48, 56)\ncountInput.TextColor3 = Color3.fromRGB(255, 255, 255)\ncountInput.PlaceholderText = \"Count (0 = All)\"\ncountInput.PlaceholderColor3 = Color3.fromRGB(160, 165, 175)\ncountInput.Text = \"3\"\ncountInput.Font = Enum.Font.Gotham\ncountInput.TextSize = 14\ncountInput.ClearTextOnFocus = false\ncountInput.Parent = frame\n\nlocal inputCorner = Instance.new(\"UICorner\")\ninputCorner.CornerRadius = UDim.new(0, 6)\ninputCorner.Parent = countInput\n\nlocal toggleButton = Instance.new(\"TextButton\")\ntoggleButton.Size = UDim2.new(1, -16, 0, 32)\ntoggleButton.Position = UDim2.fromOffset(8, 66)\ntoggleButton.BackgroundColor3 = Color3.fromRGB(46, 134, 222)\ntoggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)\ntoggleButton.Text = \"Start\"\ntoggleButton.Font = Enum.Font.GothamBold\ntoggleButton.TextSize = 14\ntoggleButton.Parent = frame\n\nlocal btnCorner = Instance.new(\"UICorner\")\nbtnCorner.CornerRadius = UDim.new(0, 6)\nbtnCorner.Parent = toggleButton\n\nlocal statusLabel = Instance.new(\"TextLabel\")\nstatusLabel.Size = UDim2.new(1, -16, 0, 64)\nstatusLabel.Position = UDim2.fromOffset(8, 104)\nstatusLabel.BackgroundTransparency = 1\nstatusLabel.Text = \"Idle\"\nstatusLabel.TextColor3 = Color3.fromRGB(190, 215, 255)\nstatusLabel.TextWrapped = true\nstatusLabel.Font = Enum.Font.Gotham\nstatusLabel.TextSize = 12\nstatusLabel.TextXAlignment = Enum.TextXAlignment.Left\nstatusLabel.TextYAlignment = Enum.TextYAlignment.Top\nstatusLabel.Parent = frame\n\nlocal function setStatus(msg: string)\n\tstatusLabel.Text = msg\n\tprint(\"[OreAuto] \" .. msg)\nend\n\nlocal function updateMaxCount()\n\tlocal num = tonumber(countInput.Text)\n\tif num and num >= 1 then\n\t\tmaxPromptCount = math.floor(num)\n\t\tcountInput.Text = tostring(maxPromptCount)\n\telse\n\t\tmaxPromptCount = 0\n\t\tcountInput.Text = \"0\"\n\tend\nend\n\ncountInput.FocusLost:Connect(updateMaxCount)\n\nlocal function hasOreName(name: string): boolean\n\treturn string.find(string.lower(name), \"ore\", 1, true) ~= nil\nend\n\nlocal function isFoodToolName(name: string): boolean\n\tlocal lower = string.lower(name)\n\treturn lower == \"carrot\" or lower == \"ham\"\nend\n\nlocal function hasReviverName(name: string): boolean\n\treturn string.find(string.lower(name), \"reviver\", 1, true) ~= nil\nend\n\nlocal function hasDroppableName(name: string): boolean\n\treturn hasOreName(name) or isFoodToolName(name) or hasReviverName(name)\nend\n\nlocal function findProcGenGenerated(): Instance?\n\treturn workspace:FindFirstChild(\"ProcGenGenerated\", true)\nend\n\nlocal function findProcGenItems(): Instance?\n\tlocal generated = findProcGenGenerated()\n\tif generated then\n\t\tlocal items = generated:FindFirstChild(\"ProcGenItems\", true)\n\t\tif items then\n\t\t\treturn items\n\t\tend\n\tend\n\treturn workspace:FindFirstChild(\"ProcGenItems\", true)\nend\n\nlocal function findSuiteModels(): { Model }\n\tlocal suites: { Model } = {}\n\tlocal generated = findProcGenGenerated()\n\tif not generated then\n\t\treturn suites\n\tend\n\tfor _, obj in ipairs(generated:GetDescendants()) do\n\t\tif obj:IsA(\"Model\") and obj.Name == \"Suite\" then\n\t\t\ttable.insert(suites, obj)\n\t\tend\n\tend\n\treturn suites\nend\n\nlocal function getReviverTargets(): ({ Instance }, number, number)\n\tlocal shelfCount = 0\n\tlocal results: { Instance } = {}\n\tlocal seen: { [Instance]: boolean } = {}\n\n\tlocal function addTarget(inst: Instance)\n\t\tif not seen[inst] and (inst:IsA(\"Tool\") or inst:IsA(\"Model\") or inst:IsA(\"BasePart\")) then\n\t\t\tseen[inst] = true\n\t\t\ttable.insert(results, inst)\n\t\tend\n\tend\n\n\tlocal procGenItems = findProcGenItems()\n\tif procGenItems then\n\t\tfor _, child in ipairs(procGenItems:GetChildren()) do\n\t\t\tif hasReviverName(child.Name) then\n\t\t\t\taddTarget(child)\n\t\t\tend\n\t\tend\n\tend\n\n\tlocal generated = findProcGenGenerated()\n\tif generated then\n\t\tfor _, obj in ipairs(generated:GetDescendants()) do\n\t\t\tif obj:IsA(\"Model\") and obj.Name == \"Room\" then\n\t\t\t\tfor _, desc in ipairs(obj:GetDescendants()) do\n\t\t\t\t\tif desc.Name == \"MedicShelf\" then\n\t\t\t\t\t\tshelfCount += 1\n\t\t\t\t\t\tfor _, child in ipairs(desc:GetDescendants()) do\n\t\t\t\t\t\t\tif hasReviverName(child.Name) then\n\t\t\t\t\t\t\t\taddTarget(child)\n\t\t\t\t\t\t\tend\n\t\t\t\t\t\tend\n\t\t\t\t\tend\n\t\t\t\tend\n\t\t\tend\n\t\tend\n\tend\n\n\treturn results, shelfCount, #results\nend\n\nlocal function getExcludedZones(): { Instance }\n\tlocal zones = {}\n\tlocal zoneSet: { [string]: boolean } = {}\n\tfor _, name in ipairs(EXCLUDED_ZONE_NAMES) do\n\t\tzoneSet[name] = true\n\tend\n\tfor _, obj in ipairs(workspace:GetDescendants()) do\n\t\tif zoneSet[obj.Name] then\n\t\t\ttable.insert(zones, obj)\n\t\tend\n\tend\n\treturn zones\nend\n\nlocal function getToolPosition(tool: Tool): Vector3?\n\tlocal handle = tool:FindFirstChild(\"Handle\")\n\tif handle and handle:IsA(\"BasePart\") then\n\t\treturn handle.Position\n\tend\n\tlocal part = tool:FindFirstChildWhichIsA(\"BasePart\", true)\n\tif part then\n\t\treturn part.Position\n\tend\n\treturn nil\nend\n\nlocal function isInsideExcludedZone(tool: Tool, zones: { Instance }): boolean\n\tlocal pos = getToolPosition(tool)\n\n\tfor _, zone in ipairs(zones) do\n\t\tif tool:IsDescendantOf(zone) then\n\t\t\treturn true\n\t\tend\n\t\tif pos and zone:IsA(\"BasePart\") then\n\t\t\tlocal rel = zone.CFrame:PointToObjectSpace(pos)\n\t\t\tlocal half = zone.Size * 0.5\n\t\t\tif math.abs(rel.X) <= half.X and math.abs(rel.Y) <= half.Y and math.abs(rel.Z) <= half.Z then\n\t\t\t\treturn true\n\t\t\tend\n\t\tend\n\tend\n\treturn false\nend\n\nlocal function findProximityPrompt(target: Instance): ProximityPrompt?\n\tlocal handle = target:FindFirstChild(\"Handle\")\n\tif handle then\n\t\tlocal pickUp = handle:FindFirstChild(\"PickUp\")\n\t\tif pickUp and pickUp:IsA(\"ProximityPrompt\") then\n\t\t\treturn pickUp\n\t\tend\n\t\tlocal handlePrompt = handle:FindFirstChildWhichIsA(\"ProximityPrompt\", true)\n\t\tif handlePrompt then\n\t\t\treturn handlePrompt\n\t\tend\n\tend\n\n\tlocal anyPrompt = target:FindFirstChildWhichIsA(\"ProximityPrompt\", true)\n\tif anyPrompt then\n\t\treturn anyPrompt\n\tend\n\n\treturn nil\nend\n\nlocal function getTargetOreTools(): ({ Tool }, number, number, number)\n\tlocal procGenItems = findProcGenItems()\n\tlocal suiteModels = findSuiteModels()\n\tif not procGenItems and #suiteModels == 0 then\n\t\treturn {}, 0, 0, 0\n\tend\n\n\tlocal zones = getExcludedZones()\n\tlocal totalOre = 0\n\tlocal excludedCount = 0\n\tlocal targets: { Tool } = {}\n\tlocal seen: { [Tool]: boolean } = {}\n\n\tlocal function scanRoot(root: Instance)\n\t\tfor _, obj in ipairs(root:GetDescendants()) do\n\t\t\tif obj:IsA(\"Tool\") and hasOreName(obj.Name) and not seen[obj] then\n\t\t\t\tseen[obj] = true\n\t\t\t\ttotalOre += 1\n\t\t\t\tif isInsideExcludedZone(obj, zones) then\n\t\t\t\t\texcludedCount += 1\n\t\t\t\telse\n\t\t\t\t\ttable.insert(targets, obj)\n\t\t\t\tend\n\t\t\tend\n\t\tend\n\tend\n\n\tif procGenItems then\n\t\tscanRoot(procGenItems)\n\tend\n\n\tfor _, suite in ipairs(suiteModels) do\n\t\tscanRoot(suite)\n\tend\n\n\treturn targets, totalOre, excludedCount, #suiteModels\nend\n\nlocal function getFoodTools(): { Tool }\n\tlocal procGenItems = findProcGenItems()\n\tif not procGenItems then\n\t\treturn {}\n\tend\n\n\tlocal zones = getExcludedZones()\n\tlocal targets: { Tool } = {}\n\tfor _, obj in ipairs(procGenItems:GetDescendants()) do\n\t\tif obj:IsA(\"Tool\") and isFoodToolName(obj.Name) and not isInsideExcludedZone(obj, zones) then\n\t\t\ttable.insert(targets, obj)\n\t\tend\n\tend\n\treturn targets\nend\n\nlocal function getRemainingInventoryTargets(character: Model, backpack: Backpack): { Tool }\n\tlocal remaining: { Tool } = {}\n\tfor _, item in ipairs(backpack:GetChildren()) do\n\t\tif item:IsA(\"Tool\") and hasDroppableName(item.Name) then\n\t\t\ttable.insert(remaining, item)\n\t\tend\n\tend\n\tfor _, item in ipairs(character:GetChildren()) do\n\t\tif item:IsA(\"Tool\") and hasDroppableName(item.Name) then\n\t\t\ttable.insert(remaining, item)\n\t\tend\n\tend\n\treturn remaining\nend\n\nlocal function getCharacterRig()\n\tlocal character = player.Character or player.CharacterAdded:Wait()\n\tlocal hrp = character:WaitForChild(\"HumanoidRootPart\") :: BasePart\n\tlocal humanoid = character:WaitForChild(\"Humanoid\") :: Humanoid\n\treturn character, hrp, humanoid\nend\n\nlocal function teleportCharacter(character: Model, hrp: BasePart, humanoid: Humanoid, cf: CFrame)\n\tif humanoid.Sit then\n\t\thumanoid.Sit = false\n\t\ttask.wait(0.05)\n\tend\n\thrp.AssemblyLinearVelocity = Vector3.zero\n\thrp.AssemblyAngularVelocity = Vector3.zero\n\tcharacter:PivotTo(cf)\n\ttask.wait(0.2)\nend\n\nlocal function getTargetTeleportCFrame(target: Instance, prompt: ProximityPrompt?): CFrame?\n\tif prompt and prompt.Parent and prompt.Parent:IsA(\"BasePart\") then\n\t\treturn prompt.Parent.CFrame * CFrame.new(0, 1.5, 0)\n\tend\n\tlocal handle = target:FindFirstChild(\"Handle\")\n\tif handle and handle:IsA(\"BasePart\") then\n\t\treturn handle.CFrame * CFrame.new(0, 1.5, 0)\n\tend\n\tif target:IsA(\"BasePart\") then\n\t\treturn target.CFrame * CFrame.new(0, 1.5, 0)\n\telseif target:IsA(\"Model\") then\n\t\treturn target:GetPivot() * CFrame.new(0, 1.5, 0)\n\tend\n\tlocal part = target:FindFirstChildWhichIsA(\"BasePart\", true)\n\tif part then\n\t\treturn part.CFrame * CFrame.new(0, 1.5, 0)\n\tend\n\treturn nil\nend\n\nlocal function dumpAllInventoryTargets(character: Model, hrp: BasePart, humanoid: Humanoid, scrapDropRemote: RemoteEvent)\n\tlocal backpack = player:WaitForChild(\"Backpack\") :: Backpack\n\tlocal maxAttempts = 30\n\tlocal attempts = 0\n\tlocal dropCount = 0\n\n\twhile isRunning and attempts < maxAttempts do\n\t\tlocal remaining = getRemainingInventoryTargets(character, backpack)\n\t\tif #remaining == 0 then\n\t\t\tbreak\n\t\tend\n\n\t\tteleportCharacter(character, hrp, humanoid, CFrame.new(targetPos))\n\t\ttask.wait(0.15)\n\n\t\tfor _, item in ipairs(remaining) do\n\t\t\tif not isRunning then\n\t\t\t\tbreak\n\t\t\tend\n\t\t\tif item.Parent == backpack or item.Parent == character then\n\t\t\t\tif item.Parent == backpack then\n\t\t\t\t\thumanoid:EquipTool(item)\n\t\t\t\t\ttask.wait(0.2)\n\t\t\t\tend\n\t\t\t\tscrapDropRemote:FireServer()\n\t\t\t\tdropCount += 1\n\t\t\t\tsetStatus(string.format(\"Dropping (%s): Total %d (Left: %d)\", item.Name, dropCount, #remaining))\n\t\t\t\ttask.wait(0.2)\n\t\t\tend\n\t\tend\n\n\t\tattempts += 1\n\t\ttask.wait(0.2)\n\tend\n\n\tlocal finalLeft = getRemainingInventoryTargets(character, backpack)\n\tif #finalLeft > 0 then\n\t\tsetStatus(string.format(\"Warning: %d target(s) remaining\", #finalLeft))\n\tend\nend\n\nlocal function collectToolsByList(\n\ttools: { Tool },\n\tcharacter: Model,\n\thrp: BasePart,\n\thumanoid: Humanoid,\n\tlabel: string,\n\tlimitCount: number\n)\n\tlocal firedCount = 0\n\tfor _, tool in ipairs(tools) do\n\t\tif not isRunning then\n\t\t\tbreak\n\t\tend\n\t\tif limitCount > 0 and firedCount >= limitCount then\n\t\t\tbreak\n\t\tend\n\n\t\tlocal zones = getExcludedZones()\n\t\tif tool.Parent and not isInsideExcludedZone(tool, zones) then\n\t\t\tlocal prompt = findProximityPrompt(tool)\n\t\t\tif prompt then\n\t\t\t\tlocal toolCFrame = getTargetTeleportCFrame(tool, prompt)\n\t\t\t\tif toolCFrame then\n\t\t\t\t\tsetStatus(string.format(\"Moving to %s (%s) (%d)\", label, tool.Name, firedCount + 1))\n\t\t\t\t\tteleportCharacter(character, hrp, humanoid, toolCFrame)\n\t\t\t\tend\n\n\t\t\t\tif tool.Parent and not isInsideExcludedZone(tool, zones) then\n\t\t\t\t\tif typeof(fireproximityprompt) == \"function\" then\n\t\t\t\t\t\tprompt.Enabled = true\n\t\t\t\t\t\tfireproximityprompt(prompt)\n\t\t\t\t\t\tfiredCount += 1\n\t\t\t\t\t\tsetStatus(string.format(\"%s Fired: %d (%s)\", label, firedCount, tool.Name))\n\t\t\t\t\telse\n\t\t\t\t\t\tsetStatus(\"Error: fireproximityprompt is unavailable\")\n\t\t\t\t\t\tisRunning = false\n\t\t\t\t\t\tbreak\n\t\t\t\t\tend\n\t\t\t\t\ttask.wait(0.25)\n\t\t\t\tend\n\t\t\telse\n\t\t\t\tsetStatus(\"No Prompt: \" .. tool.Name)\n\t\t\t\ttask.wait(0.05)\n\t\t\tend\n\t\tend\n\tend\nend\n\nlocal function triggerReviverPrompts(character: Model, hrp: BasePart, humanoid: Humanoid, scrapDropRemote: RemoteEvent)\n\tlocal reviverTargets, shelfCount, reviverCount = getReviverTargets()\n\tif reviverCount == 0 then\n\t\tsetStatus(string.format(\"No Reviver found (Shelf: %d / Reviver: 0)\", shelfCount))\n\t\treturn\n\tend\n\n\tlocal firedReviver = 0\n\tfor _, reviver in ipairs(reviverTargets) do\n\t\tif not isRunning then\n\t\t\tbreak\n\t\tend\n\t\tif reviver.Parent then\n\t\t\tlocal prompt = findProximityPrompt(reviver)\n\t\t\tif prompt then\n\t\t\t\tlocal reviverCFrame = getTargetTeleportCFrame(reviver, prompt)\n\t\t\t\tif reviverCFrame then\n\t\t\t\t\tsetStatus(\"Moving to Reviver...\")\n\t\t\t\t\tteleportCharacter(character, hrp, humanoid, reviverCFrame)\n\t\t\t\tend\n\t\t\t\tif typeof(fireproximityprompt) == \"function\" then\n\t\t\t\t\tprompt.Enabled = true\n\t\t\t\t\tfireproximityprompt(prompt)\n\t\t\t\t\tfiredReviver += 1\n\t\t\t\t\tsetStatus(string.format(\"Reviver Fired: %d/%d\", firedReviver, reviverCount))\n\t\t\t\tend\n\t\t\t\ttask.wait(0.25)\n\t\t\telse\n\t\t\t\tsetStatus(\"No Prompt on Reviver: \" .. reviver.Name)\n\t\t\tend\n\t\tend\n\tend\n\n\tif isRunning then\n\t\tsetStatus(\"Returning to target pos & dropping after Reviver...\")\n\t\tteleportCharacter(character, hrp, humanoid, CFrame.new(targetPos))\n\t\ttask.wait(0.2)\n\t\tdumpAllInventoryTargets(character, hrp, humanoid, scrapDropRemote)\n\tend\nend\n\nlocal function runLoop()\n\tlocal remotesFolder = ReplicatedStorage:FindFirstChild(\"Remotes\")\n\tlocal scrapDropRemote = remotesFolder and remotesFolder:FindFirstChild(\"ScrapDrop\")\n\tif not scrapDropRemote or not scrapDropRemote:IsA(\"RemoteEvent\") then\n\t\tsetStatus(\"Error: ScrapDrop RemoteEvent not found\")\n\t\tisRunning = false\n\t\ttoggleButton.Text = \"Start\"\n\t\ttoggleButton.BackgroundColor3 = Color3.fromRGB(46, 134, 222)\n\t\treturn\n\tend\n\n\twhile isRunning do\n\t\tupdateMaxCount()\n\n\t\tlocal character, hrp, humanoid = getCharacterRig()\n\t\tlocal backpack = player:WaitForChild(\"Backpack\") :: Backpack\n\n\t\tif #getRemainingInventoryTargets(character, backpack) > 0 then\n\t\t\tdumpAllInventoryTargets(character, hrp, humanoid, scrapDropRemote)\n\t\tend\n\n\t\tif not isRunning then\n\t\t\tbreak\n\t\tend\n\n\t\tlocal oreTools, totalOre, excludedCount, suiteCount = getTargetOreTools()\n\t\tlocal foodTools = getFoodTools()\n\t\tsetStatus(string.format(\"Ore: %d (Target: %d / Suite: %d) / Food: %d\", totalOre, #oreTools, suiteCount, #foodTools))\n\n\t\tif #oreTools == 0 and #foodTools == 0 then\n\t\t\ttriggerReviverPrompts(character, hrp, humanoid, scrapDropRemote)\n\t\t\tsetStatus(string.format(\"Done: 0 targets (Total Ore: %d / Excluded: %d)\", totalOre, excludedCount))\n\t\t\tbreak\n\t\tend\n\n\t\tif #oreTools > 0 then\n\t\t\tcollectToolsByList(oreTools, character, hrp, humanoid, \"Ore\", maxPromptCount)\n\t\t\tif not isRunning then\n\t\t\t\tbreak\n\t\t\tend\n\t\t\tsetStatus(\"Teleporting to Ore drop point...\")\n\t\t\tteleportCharacter(character, hrp, humanoid, CFrame.new(targetPos))\n\t\t\ttask.wait(0.25)\n\t\t\tdumpAllInventoryTargets(character, hrp, humanoid, scrapDropRemote)\n\t\tend\n\n\t\tif not isRunning then\n\t\t\tbreak\n\t\tend\n\n\t\tif #foodTools > 0 then\n\t\t\tcollectToolsByList(foodTools, character, hrp, humanoid, \"Carrot/Ham\", 0)\n\t\t\tif not isRunning then\n\t\t\t\tbreak\n\t\t\tend\n\t\t\tsetStatus(\"Teleporting to Carrot/Ham drop point...\")\n\t\t\tteleportCharacter(character, hrp, humanoid, CFrame.new(targetPos))\n\t\t\ttask.wait(0.25)\n\t\t\tdumpAllInventoryTargets(character, hrp, humanoid, scrapDropRemote)\n\t\tend\n\n\t\tif not isRunning then\n\t\t\tbreak\n\t\tend\n\n\t\ttriggerReviverPrompts(character, hrp, humanoid, scrapDropRemote)\n\n\t\ttask.wait(0.3)\n\tend\n\n\tisRunning = false\n\ttoggleButton.Text = \"Start\"\n\ttoggleButton.BackgroundColor3 = Color3.fromRGB(46, 134, 222)\nend\n\ntoggleButton.MouseButton1Click:Connect(function()\n\tif isRunning then\n\t\tisRunning = false\n\t\ttoggleButton.Text = \"Start\"\n\t\ttoggleButton.BackgroundColor3 = Color3.fromRGB(46, 134, 222)\n\t\tsetStatus(\"Stopped\")\n\telse\n\t\tupdateMaxCount()\n\t\tisRunning = true\n\t\ttoggleButton.Text = \"Stop\"\n\t\ttoggleButton.BackgroundColor3 = Color3.fromRGB(214, 69, 65)\n\t\tsetStatus(\"Starting...\")\n\t\ttask.spawn(runLoop)\n\tend\nend)",
-      "createdAt": "2026-12-09T07:47:01.522Z",
-      "updatedAt": "2026-12-09T07:47:01.522Z",
       "categoryIds": [
         "trending"
       ],
@@ -372,7 +336,7 @@
         "Mobile",
         "Basically FNF Remix"
       ],
-      "views": 1522,
+      "views": 1523,
       "likes": 5,
       "dislikes": 1,
       "rating": 4.2,
@@ -410,7 +374,7 @@
         "throw an egg into space script",
         "throw an egg into space"
       ],
-      "views": 1337,
+      "views": 1339,
       "likes": 5,
       "dislikes": 0,
       "rating": 5,
@@ -422,6 +386,44 @@
         "trending"
       ],
       "glyph": "paw",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
+      "id": "scriptblox-6b198e1713f1756258a70f5e",
+      "slug": "UPD3-Anime-Pixel-Legends-Snowy-Hub-or-Auto-Progress-Auto-Raid-Auto-Build-and-More-240263",
+      "source": "scriptblox",
+      "sourceLabel": "ScriptBlox",
+      "sourceUrl": "https://scriptblox.com/script/UPD3-Anime-Pixel-Legends-Snowy-Hub-or-Auto-Progress-Auto-Raid-Auto-Build-and-More-240263",
+      "title": "Snowy Hub | Auto Progress, Auto Raid, Auto Build & More",
+      "game": "Anime Pixel Legends",
+      "gameImage": "https://scriptblox.com/images/sb/rbx-77fbc13317bffbd53bca574d6e0ad42f-2ae56850c8bf.png",
+      "author": "snowy",
+      "authorVerified": true,
+      "verified": true,
+      "status": "working",
+      "premium": false,
+      "keyless": false,
+      "universal": false,
+      "tags": [
+        "Anime Pixel Legends",
+        "Anime Pixel Legends script",
+        "Anime Pixel Legends scripts"
+      ],
+      "views": 874,
+      "likes": 3,
+      "dislikes": 3,
+      "rating": 2.5,
+      "summary": "Snowy Hub: Anime Pixel Legends Story & Battle Modes - Auto Progress Story, Earn Three Stars or Farm a Selected Stage - Auto Return to Infinite With Adjustable Wave Resets - Auto Raid With Boss Rotation, Difficulty Selection & Run Limits…",
+      "code": "loadstring(game:HttpGet(\"https://flowauth.net/v1/ui/a87f00d9adf63658655fcd02ab86a4ef.lua\"))()",
+      "createdAt": "2026-12-09T17:21:27.305Z",
+      "updatedAt": "2026-12-09T17:21:27.305Z",
+      "categoryIds": [
+        "trending"
+      ],
+      "glyph": "fruit",
       "colors": [
         "#00F0FF",
         "#0066FF"
@@ -448,7 +450,7 @@
         "keyless",
         "anime pixel legends"
       ],
-      "views": 721,
+      "views": 724,
       "likes": 4,
       "dislikes": 0,
       "rating": 5,
@@ -485,7 +487,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 11590,
+      "views": 11603,
       "likes": 4,
       "dislikes": 3,
       "rating": 2.9,
@@ -523,7 +525,7 @@
         "op",
         "undetected"
       ],
-      "views": 3049,
+      "views": 3052,
       "likes": 5,
       "dislikes": 0,
       "rating": 5,
@@ -561,7 +563,7 @@
         "automove",
         "bestmove"
       ],
-      "views": 2419,
+      "views": 2428,
       "likes": 4,
       "dislikes": 0,
       "rating": 5,
@@ -599,7 +601,7 @@
         "AlanUI",
         "Funky Friday"
       ],
-      "views": 1314,
+      "views": 1317,
       "likes": 6,
       "dislikes": 1,
       "rating": 4.3,
@@ -637,7 +639,7 @@
         "image uploader script keyless",
         "auto draw script keyless"
       ],
-      "views": 4296,
+      "views": 4298,
       "likes": 5,
       "dislikes": 1,
       "rating": 4.2,
@@ -645,6 +647,42 @@
       "code": "loadstring(game:HttpGet(\"https://gist.githubusercontent.com/ReefHubOfficial/ec84c7a30ece0620c3650ccfeb20adfa/raw\"))()",
       "createdAt": "2026-12-11T16:26:41.226Z",
       "updatedAt": "2026-12-11T16:26:41.226Z",
+      "categoryIds": [
+        "trending"
+      ],
+      "glyph": "dice",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
+      "id": "scriptblox-6b1ca677f7e7b0b8169eccad",
+      "slug": "PLUS-DAYS-Murderers-VS-Sheriffs-Cko-hub-241650",
+      "source": "scriptblox",
+      "sourceLabel": "ScriptBlox",
+      "sourceUrl": "https://scriptblox.com/script/PLUS-DAYS-Murderers-VS-Sheriffs-Cko-hub-241650",
+      "title": "Cko hub",
+      "game": "❄️[DUELS] Murderers VS Sheriffs",
+      "gameImage": "https://scriptblox.com/images/sb/rbx-72ca132d7d76c81fcce50d8fba46343b-083bf2f71346.png",
+      "author": "CKO_6728",
+      "authorVerified": false,
+      "verified": false,
+      "status": "working",
+      "premium": false,
+      "keyless": true,
+      "universal": false,
+      "tags": [
+        "Keyless"
+      ],
+      "views": 467,
+      "likes": 3,
+      "dislikes": 0,
+      "rating": 5,
+      "summary": "Es un script para el juego de duelos el cual cuenta con grandes funciones como kill all auto shot silient aim esp etc",
+      "code": "loadstring(game:HttpGet(\"https://raw.githubusercontent.com/CKOHUB1/CKOHUB/refs/heads/main/CKOMVS\"))()",
+      "createdAt": "2026-12-12T01:42:15.243Z",
+      "updatedAt": "2026-12-12T01:42:15.243Z",
       "categoryIds": [
         "trending"
       ],
@@ -713,7 +751,7 @@
         "flexer",
         "fps changer"
       ],
-      "views": 2101,
+      "views": 2105,
       "likes": 6,
       "dislikes": 0,
       "rating": 5,
@@ -751,7 +789,7 @@
         "blade ball script",
         "blade ball auto parry"
       ],
-      "views": 2981,
+      "views": 2984,
       "likes": 5,
       "dislikes": 1,
       "rating": 4.2,
@@ -766,45 +804,6 @@
       "colors": [
         "#B33A3A",
         "#4A0000"
-      ]
-    },
-    {
-      "id": "scriptblox-6b28052b2215fdf1b92a5a21",
-      "slug": "Universal-Script-OP-1800-SONGS-PIANO-AUTOPLAYER-FREE-and-UNIVERSAL-244391",
-      "source": "scriptblox",
-      "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/Universal-Script-OP-1800-SONGS-PIANO-AUTOPLAYER-FREE-and-UNIVERSAL-244391",
-      "title": "[OP] 1800+ SONGS PIANO AUTOPLAYER FREE & UNIVERSAL",
-      "game": "Universal Script 📌",
-      "gameImage": "https://scriptblox.com/images/sb/0-1797784875910.png",
-      "author": "DrakkonAudios",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": false,
-      "universal": true,
-      "tags": [
-        "piano",
-        "autoplayer",
-        "midi"
-      ],
-      "views": 796,
-      "likes": 3,
-      "dislikes": 1,
-      "rating": 3.8,
-      "summary": "1,700+ Songs, the best auto play, import ANY MIDI FILE AND PLAY ANY SONG YOU CAN FIND ONLINE with this tool. This tool is new and the auto play is great, i'd still love feedback please join the discord and let me know what you think! Tir…",
-      "code": "loadstring(game:HttpGet(\"https://talented-api.talented-hub.workers.dev/loader.lua\"))()",
-      "createdAt": "2026-12-20T16:41:16.282Z",
-      "updatedAt": "2026-12-20T16:41:16.282Z",
-      "categoryIds": [
-        "trending",
-        "new"
-      ],
-      "glyph": "dice",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
       ]
     },
     {
@@ -828,7 +827,7 @@
         "cheats",
         "goalkeeper"
       ],
-      "views": 87,
+      "views": 93,
       "likes": 0,
       "dislikes": 0,
       "summary": "Many features including: • Silent Aim • Silent Aim Target • Silent Aim Range • Only Goal Shots • Auto Curve • Curve Strength • Auto Max Power • Auto Shoot • Shoot Distance • Auto Dribble • Dribble Distance • Auto Grab Ball • Auto Evade D…",
@@ -863,7 +862,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 61,
+      "views": 62,
       "likes": 1,
       "dislikes": 0,
       "summary": "You can use all the viruses for free.",
@@ -970,7 +969,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 58,
+      "views": 60,
       "likes": 0,
       "dislikes": 0,
       "summary": "Roblox Sword Bot AI — Architecture & Design 1. Persistent UI & Controls - Spawns a ScreenGui (ResetOnSpawn = false) in PlayerGui so the toggle button persists across respawns. - Supports PC mouse and mobile touch dragging via UserInputSe…",
@@ -1006,7 +1005,7 @@
         "sar",
         "break and steal an egg"
       ],
-      "views": 45,
+      "views": 46,
       "likes": 0,
       "dislikes": 0,
       "summary": "SARHUB | BREAK AND STEAL AN EGG A Break and Steal an Egg hub for PC and mobile. Full auto farm that breaks eggs, steals hatched animals and banks them at your plot, bat aura, auto upgrades, animal selling, merging, fusing and enchanting,…",
@@ -1042,7 +1041,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 89,
+      "views": 91,
       "likes": 0,
       "dislikes": 0,
       "summary": "Hop into a full-scale 3D main battle tank built for heavy action, smooth mobile/desktop UI controls, and custom NPC combat effects. ​Key Features ​Full-Size 3D Tank Build: Proportioned to tower over characters with a sloped upper/lower g…",
@@ -1185,7 +1184,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 99,
+      "views": 102,
       "likes": 0,
       "dislikes": 0,
       "summary": "This is super ring parts by lukas re-make this is easy but very nice script",
@@ -1222,7 +1221,7 @@
         "assist",
         "bot"
       ],
-      "views": 158,
+      "views": 160,
       "likes": 0,
       "dislikes": 0,
       "summary": "# !WARN! THIS ISN'T MY SCRIPT! ORIGINAL SCRIPT: https://scriptblox.com/script/RoChess-Lagoo-Hub-Auto-Play-Smart-Moves-and-Chess-Enhancements-240288",
@@ -1259,7 +1258,7 @@
         "hub",
         "auto farm"
       ],
-      "views": 73,
+      "views": 76,
       "likes": 0,
       "dislikes": 0,
       "summary": "School Hub supports a wide range of games and includes themes and appearance settings. The key system is free. **Supported games:** +1 anime eyes script +1 gun forge script +1 heat a knife script +1 jutsu evolution script +1 power fruit…",
@@ -1295,7 +1294,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 4788,
+      "views": 4790,
       "likes": 7,
       "dislikes": 0,
       "rating": 5,
@@ -1370,7 +1369,7 @@
         "keyless",
         "esp"
       ],
-      "views": 183,
+      "views": 193,
       "likes": 1,
       "dislikes": 0,
       "summary": "Voxel War — Winter Edition (Keyless) PlaceId: `78884249003161` | Key System: **None (100% Keyless) Tested On: - Velocity — verified working (ESP, Chams, Aimbot, Silent Aim, Triggerbot, GunRecoil/Gunsmith tweaks, Movement/Noclip/Fly, Tele…",
@@ -1407,7 +1406,7 @@
         "Infinite",
         "Dupe"
       ],
-      "views": 43,
+      "views": 44,
       "likes": 0,
       "dislikes": 0,
       "summary": "Free Auto/Inf Egg With Super Infinite Luck!",
@@ -1442,7 +1441,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 51,
+      "views": 55,
       "likes": 0,
       "dislikes": 0,
       "summary": "Hat Orbit Hub — Multi-mode hat orbit script (31+ modes) with a GUI, chat commands (EN and VI), custom aliases, and per-player permissions. Chat Commands (EN and VI): .mode or .chedo, .speed or .tocdo, .offset or .khoangcach, .orbit or .b…",
@@ -1479,7 +1478,7 @@
         "Op",
         "minutes"
       ],
-      "views": 134,
+      "views": 139,
       "likes": 0,
       "dislikes": 0,
       "summary": "- Auto farm enemy's when nearby - Soft land (Never got damage while falling) - Super punch (manual punch) - punch aura - Info (Optional) - Save config",
@@ -1515,7 +1514,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 122,
+      "views": 124,
       "likes": 1,
       "dislikes": 0,
       "summary": "FEATURES: • ESP: Box, Fill, Skeleton, Nick, HP, Tracer, Highlight • Team Check + Team ESP (enemies red, allies green) • Distance slider (50–2000m) • Color presets • Combat: Hitbox Expander (toggle + size 1–10) • Move: Speed (toggle + sli…",
@@ -1588,7 +1587,7 @@
         "Lifetogether",
         "Spammer"
       ],
-      "views": 90,
+      "views": 91,
       "likes": 0,
       "dislikes": 0,
       "summary": "👑 AYANUU HUB Client (Universal) 👑 Made by AYANUU (@AYANUU160) A WindUI-powered universal hub with 16 organized tabs for movement, target actions, protection, visuals, teleportation, utilities, and a password-protected Life Together sec…",
@@ -1625,7 +1624,7 @@
         "Free",
         "Silent aim"
       ],
-      "views": 61,
+      "views": 62,
       "likes": 0,
       "dislikes": 0,
       "summary": "Бесплатный скрипт на растед без ключа и т.д . Есп , вал хак , спидхак , инфити джап и silent AIM",
@@ -1662,7 +1661,7 @@
         "gacha",
         "anime"
       ],
-      "views": 61,
+      "views": 62,
       "likes": 0,
       "dislikes": 0,
       "summary": "Anime Pixel Legends hub by DarkSpawnerScript.com and DeltaScript.dev. Farms gems, clears Story and runs the hourly Boss Rush while you're AFK. **Farm** - Auto battle (the game's AUTO button) and instant specials when energy is full - Liv…",
@@ -1734,7 +1733,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 197,
+      "views": 199,
       "likes": 0,
       "dislikes": 0,
       "summary": "Auto Click Auto Win Rebirth Auto Rebirth Ascend Auto Ascend Hatch (1x, 3x) Auto Hatch (1x, 3x) Claim Playtime Reward Auto Claim Playtime Reward",
@@ -1772,7 +1771,7 @@
         "op",
         "free"
       ],
-      "views": 3785,
+      "views": 3797,
       "likes": 6,
       "dislikes": 0,
       "rating": 5,
@@ -1845,7 +1844,7 @@
         "ro",
         "ro chess"
       ],
-      "views": 70,
+      "views": 71,
       "likes": 0,
       "dislikes": 0,
       "summary": "Bots Bot Farm, which plays bot games back to back against Nova 1000 as White Auto Move (bot games) Puzzles Auto Solve Puzzles Auto Next Puzzle View Best Move Arrow (bot games and puzzles) Rewards Auto Open Crates Complete All Lessons (bu…",
@@ -1882,7 +1881,7 @@
         "peak",
         "ascend"
       ],
-      "views": 307,
+      "views": 311,
       "likes": 1,
       "dislikes": 0,
       "summary": "# Ascend - 1 Week Free Keyless Access Ascend's paid hub is temporarily **free with no key for 1 week**. Test the hub, explore the UI, and see how it runs across **28 supported games** plus **Universal** mode. ### Supported Games (28 + Un…",
@@ -1918,7 +1917,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 128,
+      "views": 129,
       "likes": 2,
       "dislikes": 0,
       "summary": "it is a super animation pack by raeef5600 follow him on roblox pls",
@@ -1992,7 +1991,7 @@
         "Smooth Animation",
         "Fly GUI"
       ],
-      "views": 58,
+      "views": 60,
       "likes": 1,
       "dislikes": 0,
       "summary": "This script made by chatGPT and blarab You can now fly like admin with smooth animation",
@@ -2029,7 +2028,7 @@
         "fly",
         "fling"
       ],
-      "views": 146,
+      "views": 149,
       "likes": 1,
       "dislikes": 0,
       "summary": "idk just some random script i wanted claude to make me so i figured id share it with you guys features - fly (normal/cframe) - speed (normal/cframe) - flinging stuff - esp im sure hteres more idk",
@@ -2066,7 +2065,7 @@
         "free",
         "aim assist"
       ],
-      "views": 91,
+      "views": 93,
       "likes": 1,
       "dislikes": 0,
       "summary": "[Combat] - No Heat (Never Overheat): Locks client heat to 0 and disables overheat lockouts/slowdowns - No Dash Cooldown: Removes local dash cooldown timer - Auto Struggle: Automatically breaks free when an enemy mech grabs your arm - Aut…",
@@ -2103,7 +2102,7 @@
         "Mouse Hide Seek Script",
         "Auto Escape"
       ],
-      "views": 37,
+      "views": 39,
       "likes": 1,
       "dislikes": 0,
       "summary": "Smooth hide-and-seek utility built for quick round wins, effortless evasion, and fast coin farming. Features clear player chams and cheese tracking, automated escape and catch options, customizable speed and noclip controls, and instant…",
@@ -2212,7 +2211,7 @@
         "jjs",
         "Jujutsu Shenanigans"
       ],
-      "views": 293,
+      "views": 295,
       "likes": 0,
       "dislikes": 0,
       "summary": "+ [+] Auto Farm + [+] Aimbot, Silent Aim + [+] Auto Block / Auto Parry + [+] Auto Dash / Side-Step Evade + [+] Kill Aura + [+] Hitbox Expander + [+] Auto Awakening, Black Flash, Smart Boogie Woogie Assist, Ratio 7:3 + [+] Auto-Combo Chai…",
@@ -2247,7 +2246,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 647,
+      "views": 650,
       "likes": 0,
       "dislikes": 0,
       "summary": "Farm: Auto Quest, mission enemy farm, Boss Farm with boss picker, retreat when low HP Level Up: Auto Stats, Auto Chakra Combat: Kill Aura, Hitbox Expander, Auto Jutsu Aim: Silent Aim for jutsus, camera Aimlock Defense: Auto Block, Auto D…",
@@ -2284,7 +2283,7 @@
         "keyless",
         "slap volleyball"
       ],
-      "views": 434,
+      "views": 435,
       "likes": 0,
       "dislikes": 1,
       "summary": "[+] Silent Aimbot on every slap, spike and serve (free), with aim modes and smart throw [+] Full Auto Play, with auto spike, bump, dive and parry [+] Hit Tweaks: position slack, rewind window, no swing lock [+] Hitbox Expander with shape…",
@@ -2321,7 +2320,7 @@
         "keyless",
         "Fisch"
       ],
-      "views": 3631,
+      "views": 3660,
       "likes": 1,
       "dislikes": 0,
       "summary": "[+] Auto Fish: equips, casts, shakes and reels by itself [+] Auto Sell with keep rules (rarity, fish, mutation, value) [+] Auto Appraise until your target mutation [+] Teleports to 116 zones, including the Northern update [+] World ESP:…",
@@ -2395,7 +2394,7 @@
         "keyless",
         "ragdoll soccer"
       ],
-      "views": 717,
+      "views": 719,
       "likes": 0,
       "dislikes": 0,
       "summary": "[+] Added Auto Score and Perfect Shots [+] Added Custom Curve and Shot Power [+] Added Auto Save and Always Catch [+] Added Auto Corner, Free Kick, Penalty, Goal Kick and Throw-In [+] Added Auto Poke [+] Added Ball Magnet and Stick To Ba…",
@@ -2430,7 +2429,7 @@
       "tags": [
         "Script"
       ],
-      "views": 67,
+      "views": 70,
       "likes": 0,
       "dislikes": 0,
       "summary": "High Quality Script",
@@ -2467,7 +2466,7 @@
         "build an ai",
         "ragdoll prison"
       ],
-      "views": 575,
+      "views": 577,
       "likes": 1,
       "dislikes": 1,
       "summary": "Get Cash Remove Cash Custom Cash Amount Auto Complete Jobs Complete Jobs Now Auto Collect Cash Auto Claim Daily Claim Now Aim Assist Auto Fire Visible Only Aim Aim Circle Size Aim Range Aim Smoothing Aim At Head / Torso Target Group Filt…",
@@ -2504,7 +2503,7 @@
         "AKADMIN",
         "ESV"
       ],
-      "views": 819,
+      "views": 821,
       "likes": 3,
       "dislikes": 0,
       "rating": 5,
@@ -2512,6 +2511,44 @@
       "code": "loadstring(game:HttpGet(\"https://akadmin.net\"))()",
       "createdAt": "2026-12-20T16:54:53.577Z",
       "updatedAt": "2026-12-20T20:14:12.963Z",
+      "categoryIds": [
+        "new"
+      ],
+      "glyph": "dice",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
+      "id": "scriptblox-6b28052b2215fdf1b92a5a21",
+      "slug": "Universal-Script-OP-1800-SONGS-PIANO-AUTOPLAYER-FREE-and-UNIVERSAL-244391",
+      "source": "scriptblox",
+      "sourceLabel": "ScriptBlox",
+      "sourceUrl": "https://scriptblox.com/script/Universal-Script-OP-1800-SONGS-PIANO-AUTOPLAYER-FREE-and-UNIVERSAL-244391",
+      "title": "[OP] 1800+ SONGS PIANO AUTOPLAYER FREE & UNIVERSAL",
+      "game": "Universal Script 📌",
+      "gameImage": "https://scriptblox.com/images/sb/0-1797784875910.png",
+      "author": "DrakkonAudios",
+      "authorVerified": false,
+      "verified": false,
+      "status": "working",
+      "premium": false,
+      "keyless": false,
+      "universal": true,
+      "tags": [
+        "piano",
+        "autoplayer",
+        "midi"
+      ],
+      "views": 798,
+      "likes": 3,
+      "dislikes": 1,
+      "rating": 3.8,
+      "summary": "1,700+ Songs, the best auto play, import ANY MIDI FILE AND PLAY ANY SONG YOU CAN FIND ONLINE with this tool. This tool is new and the auto play is great, i'd still love feedback please join the discord and let me know what you think! Tir…",
+      "code": "loadstring(game:HttpGet(\"https://talented-api.talented-hub.workers.dev/loader.lua\"))()",
+      "createdAt": "2026-12-20T16:41:16.282Z",
+      "updatedAt": "2026-12-20T19:19:55.052Z",
       "categoryIds": [
         "new"
       ],
@@ -2540,7 +2577,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1774,
+      "views": 1777,
       "likes": 0,
       "dislikes": 0,
       "summary": "**Shinobi Origins | Eze Hub** Farm: Auto Quest, mission enemy farm, Boss Farm with boss picker, retreat when low HP Level Up: Auto Stats, Auto Chakra Combat: Kill Aura, Hitbox Expander, Auto Jutsu Aim: Silent Aim for jutsus, camera Aimlo…",
@@ -2575,7 +2612,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 782,
+      "views": 783,
       "likes": 0,
       "dislikes": 0,
       "summary": "## LOOPRIX — The Bleak (v1.0.0) **Key System:** Keyless **Menu Key:** `RightShift` **Target Place ID:** `127962920034579` ### Visuals & Alerts * **Player ESP:** Monster ESP, Survivor ESP, Highlight, Name/Distance labels, Dead/Ghost toggl…",
@@ -2648,7 +2685,7 @@
         "bullet drop",
         "explosives esp"
       ],
-      "views": 1170,
+      "views": 1173,
       "likes": 0,
       "dislikes": 0,
       "summary": "[Aim] - Aimbot - Bullet Drop Compensation - Triggerbot - No Recoil [Visuals / ESP] - Explosives ESP - Vehicle ESP - Info ESP [Alerts] - Sniper Alert - Airstrike Warning",
@@ -2685,7 +2722,7 @@
         "auto ability",
         "ball marker"
       ],
-      "views": 246,
+      "views": 247,
       "likes": 0,
       "dislikes": 0,
       "summary": "[Combat] - Auto Hit - Auto Ability - Auto Move To Ball - Auto Serve - Auto Join Round [Visuals] - Ball Landing Marker - Ball Tracker - Danger Warning [Rewards] - Auto Claim Quests - Auto Claim Achievements",
@@ -2759,7 +2796,7 @@
         "no spread",
         "last seen esp"
       ],
-      "views": 761,
+      "views": 763,
       "likes": 0,
       "dislikes": 0,
       "summary": "[Aim] - Aimbot - Triggerbot - No Recoil - No Spread [Visuals / ESP] - Last Seen ESP - Info ESP - C4 ESP [Utility] - Auto Buy - Anti Flash - No Smoke",
@@ -2796,7 +2833,7 @@
         "auto shoot",
         "knife aura"
       ],
-      "views": 417,
+      "views": 419,
       "likes": 2,
       "dislikes": 0,
       "summary": "[Combat / Gun] - Silent Aim - Auto Shoot - Aimbot [Combat / Knife] - Knife Aura - Auto Throw Knife [Visuals / ESP] - Enemy ESP - Weapon ESP [Lobby / Lobby] - Auto Queue - Auto Vote Map",
@@ -2833,7 +2870,7 @@
         "target lock",
         "auto escape"
       ],
-      "views": 925,
+      "views": 927,
       "likes": 1,
       "dislikes": 0,
       "summary": "[Combat / Attack] - Auto Farm Kills - Target Lock - Auto Combo Skills - Auto Ultimate - Auto Dash In [Combat / Defense] - Auto Punish - Auto Escape - Auto Block - Low HP Retreat [Visuals / ESP] - Attack Warning - Ultimate Meter ESP",
@@ -2870,7 +2907,7 @@
         "ubg",
         "arcane hub"
       ],
-      "views": 585,
+      "views": 587,
       "likes": 1,
       "dislikes": 0,
       "summary": "COMBAT > FIGHT Auto Fight Stamina Recovery Auto Equip Gloves COMBAT > OFFENSE Auto Light Combo Heavy Guard Break Auto Counter Whiff Punish Auto Special COMBAT > DEFENSE Auto Dodge Auto Block FIGHT INFO Opponent Marker Opponent Health HUD…",
@@ -2907,7 +2944,7 @@
         "ShinobiOriginsScript",
         "CryonixHub"
       ],
-      "views": 970,
+      "views": 973,
       "likes": 0,
       "dislikes": 0,
       "summary": "This script works in more than one game. Pick a game below to see what it does there.",
@@ -2944,7 +2981,7 @@
         "Auto train",
         "Auto rank up"
       ],
-      "views": 211,
+      "views": 212,
       "likes": 2,
       "dislikes": 0,
       "summary": "**Farm** - Auto Farm (take turns) - Train For (time slider) - Destroy For (time slider) - Auto Train Power - Auto Destroy Planets (Ore) - Planet Select - Use Skills and Weapon Abilities **Upgrades** - Auto Buy Best Punching Bag - Auto Sh…",
@@ -2981,7 +3018,7 @@
         "halfpunch",
         "half punch script"
       ],
-      "views": 312,
+      "views": 314,
       "likes": 1,
       "dislikes": 0,
       "summary": "Auto Punch, Auto Kick, Auto Get Up, Quick Respawn Aim Assist, Target Line, Nearest or Weakest Target Fighter ESP, Downed ESP, Injured ESP, Broken Limb ESP Knockout Alert, Broken Limb Alert, Close Fighter Alert Auto Buy Upgrades, Upgrade…",
@@ -3018,7 +3055,7 @@
         "keyless",
         "Reverse Tower Defense"
       ],
-      "views": 133,
+      "views": 135,
       "likes": 0,
       "dislikes": 1,
       "summary": "[+] Auto Spawn | Mode, No Cooldown (spam), Only at Full Energy [+] Auto Ability | Energy Gate [+] Time Speed [+] Match Automation | Auto Ready, Auto Retry (after run), Auto Upgrade Units [+] Native Auto-Spawn | Slot 1, Slot 2, Slot 3, Sl…",
@@ -3055,7 +3092,7 @@
         "keyless",
         "Link Start"
       ],
-      "views": 505,
+      "views": 506,
       "likes": 1,
       "dislikes": 2,
       "rating": 1.7,
@@ -3093,7 +3130,7 @@
         "SCRIPT",
         "GOAT SCRIPT"
       ],
-      "views": 2073,
+      "views": 2075,
       "likes": 1,
       "dislikes": 0,
       "summary": "working on new update. Features: [-] Auto Get items [-] Auto Raid [-] Auto ALL BOSS [-] Auto PVP [-] Safe Farm [-] Update Auto [-] Kill Aura [-] Auto Rank [-] And More features!",
@@ -3128,7 +3165,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1074,
+      "views": 1076,
       "likes": 0,
       "dislikes": 0,
       "summary": "Autofarms bank and safe",
@@ -3163,7 +3200,7 @@
       "tags": [
         "Script"
       ],
-      "views": 136,
+      "views": 138,
       "likes": 1,
       "dislikes": 0,
       "summary": "Auto Solo Run (Normal) Fast Sleep At Night (8x) Stop At Day Train Autopilot Manual Train Drive Train Speed Clear Track Obstacle Auto Fight Auto-Equip Best Weapon Ignore Targets Behind Walls Chase Targets Fight Range Auto-Loot To Sack Aut…",
@@ -3234,7 +3271,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 269,
+      "views": 272,
       "likes": 0,
       "dislikes": 0,
       "summary": "Features: Keyless FTAP Version 1.0 Easy to use Super fling Custom GUI More soon lol",
@@ -3345,7 +3382,7 @@
         "ferals",
         "animals"
       ],
-      "views": 379,
+      "views": 380,
       "likes": 1,
       "dislikes": 0,
       "summary": "A lightweight, legit-style script on the Rayfield UI. Your animal moves at its normal speed through the game's own controls, with no teleporting and no speed changes. It only hunts wild prey and never targets other players. Every toggle…",
@@ -3382,7 +3419,7 @@
         "calamity script",
         "calamity roblox"
       ],
-      "views": 319,
+      "views": 320,
       "likes": 1,
       "dislikes": 0,
       "summary": "FARM Curse farm, Pick places, Search range, Stay per place Job farm, Answer calls, Seal items Boss farm, Pick bosses, Accept fights, Boss timers Auto raid, Raid, Raid grade, Skip rests Auto gather, Pick materials Kagemura's work, Take co…",
@@ -3528,7 +3565,7 @@
         "favorite maps",
         "escape streak"
       ],
-      "views": 720,
+      "views": 722,
       "likes": 0,
       "dislikes": 0,
       "summary": "[Play / Lobby] - Favorite Maps [Player / Gear & Shop] - Escape Streak Alerts - Keep Gem Reserve - Max Purchase Price",
@@ -3674,7 +3711,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 628,
+      "views": 629,
       "likes": 0,
       "dislikes": 0,
       "summary": "Aimbot Silent Aim Triggerbot Rage Mode Prediction Wall Check FOV + Distance Settings Hit Chance Infinite Ammo Rapid Fire Fast Reload Player ESP Names / Health / Distance ESP CFrame Speed Jump Power Infinite Jump Noclip Fullbright",
@@ -3745,7 +3782,7 @@
       "tags": [
         "Script"
       ],
-      "views": 1346,
+      "views": 1348,
       "likes": 0,
       "dislikes": 0,
       "summary": "A sleek, dark-themed configuration GUI script for Siren Head: INVASION. It features a modular layout across five tabs—Player, ESP, Guns, Aimlock, and Settings—with an integrated search bar, language toggle, and fullscreen button. The scr…",
@@ -3817,7 +3854,7 @@
         "soccer",
         "football"
       ],
-      "views": 328,
+      "views": 329,
       "likes": 0,
       "dislikes": 0,
       "summary": "SARHUB | ILLEGAL SOCCER An Illegal Soccer hub for PC and mobile. Full auto play for attack and keeper, auto goal, dribble, dodge, pass and tackle, item aimbot and auto items, ball and player ESP, auto rewards and rolls, and a panic butto…",
@@ -3852,7 +3889,7 @@
       "tags": [
         "Script"
       ],
-      "views": 1767,
+      "views": 1768,
       "likes": 1,
       "dislikes": 0,
       "summary": "**Defense** - Auto Place Near Entrance or at a saved spot - Save Cursor Spot and Place One Saved Unit - Auto Upgrade Troops with configurable upgrade order - Upgrade Ready Alert, Unit Cap Alert, and Troop Range Display **Waves** - Auto S…",
@@ -3887,7 +3924,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 726,
+      "views": 729,
       "likes": 0,
       "dislikes": 0,
       "summary": "Auto Open Boxes Open Box Radius Open Nearby Boxes Toggle Nearest Machine Machine Radius Code Redeem Code Redeem Active Codes Auto Unstick Stuck Delay Recover Vehicle Exit Vehicle Pick Player Go To Player Teleport To Cursor Master ESP Pla…",
@@ -3924,7 +3961,7 @@
         "bee swarm simulator",
         "swarm simulator"
       ],
-      "views": 903,
+      "views": 905,
       "likes": 2,
       "dislikes": 0,
       "summary": "been working on this one for a while, finally good enough to drop press G to toggle auto farm, rest is in the menu farm - auto farm w/ quest mode, it picks fields for ur active quests - best field mode or pick ur own field - avoids field…",
@@ -3960,7 +3997,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 4406,
+      "views": 4414,
       "likes": 2,
       "dislikes": 0,
       "summary": "This script works in more than one game. Pick a game below to see what it does there.",
@@ -3997,7 +4034,7 @@
         "Keyless",
         "Farm"
       ],
-      "views": 272,
+      "views": 273,
       "likes": 0,
       "dislikes": 0,
       "summary": "auto completes the game",
@@ -4032,7 +4069,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 140,
+      "views": 152,
       "likes": 0,
       "dislikes": 0,
       "summary": "- Aimbot - Auto sprint(bugged) - Auto crystal(auto spam, work like optimizator moves) - ESP XENO/SOLARA NOT TESTED",
@@ -4069,7 +4106,7 @@
         "chess",
         "auto play"
       ],
-      "views": 156,
+      "views": 168,
       "likes": 0,
       "dislikes": 0,
       "summary": "RoChess Vortex Auto-Play & Native Arrow — Uses RoChess's built-in VortexBot engine to calculate the best move on your turn, draws the game's native orange arrow to the target square, and auto-plays the move when enabled. Press End to tog…",
@@ -4105,7 +4142,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 67,
+      "views": 73,
       "likes": 0,
       "dislikes": 0,
       "summary": "This diagram shows a Lua color filter script that lets you pick from 2,048 colors using All, Light Neon, Void, and Lightning filters, changing only your own effects while leaving other players' effects at default.",
@@ -4140,7 +4177,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 67,
+      "views": 75,
       "likes": 0,
       "dislikes": 0,
       "summary": "It automatically and quickly dodges balls (you may run into technical issues or bugs if you move toward the ball instead of the ball coming to you, and sometimes due to a weak internet connection). Despite this, I always use it, it works…",
@@ -4177,7 +4214,7 @@
         "Aimbot",
         "Universal"
       ],
-      "views": 4482509,
+      "views": 4482742,
       "likes": 21,
       "dislikes": 7,
       "rating": 3.8,
@@ -4216,7 +4253,7 @@
         "bloxfruit",
         "blox fruit"
       ],
-      "views": 3246291,
+      "views": 3246304,
       "likes": 208,
       "dislikes": 31,
       "rating": 4.4,
@@ -4254,7 +4291,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 3158068,
+      "views": 3158074,
       "likes": 11,
       "dislikes": 1,
       "rating": 4.6,
@@ -4293,7 +4330,7 @@
         "Free Keyless",
         "Universal"
       ],
-      "views": 2148980,
+      "views": 2148981,
       "likes": 19,
       "dislikes": 3,
       "rating": 4.3,
@@ -4371,7 +4408,7 @@
         "complete",
         "stage"
       ],
-      "views": 2111171,
+      "views": 2111182,
       "likes": 6,
       "dislikes": 2,
       "rating": 3.8,
@@ -4411,7 +4448,7 @@
         "script",
         "Keyless"
       ],
-      "views": 2103772,
+      "views": 2103777,
       "likes": 7,
       "dislikes": 5,
       "rating": 2.9,
@@ -4451,7 +4488,7 @@
         "devconsole",
         "utility"
       ],
-      "views": 2052722,
+      "views": 2052723,
       "likes": 34,
       "dislikes": 1,
       "rating": 4.9,
@@ -4491,7 +4528,7 @@
         "Nights in the Forest",
         "Forest"
       ],
-      "views": 2049417,
+      "views": 2049423,
       "likes": 84,
       "dislikes": 13,
       "rating": 4.3,
@@ -4531,7 +4568,7 @@
         "AutoFarmLevel",
         "Farm Devil Fruit Mastery"
       ],
-      "views": 1999140,
+      "views": 1999167,
       "likes": 148,
       "dislikes": 22,
       "rating": 4.4,
@@ -4570,7 +4607,7 @@
         "free",
         "easy"
       ],
-      "views": 1932533,
+      "views": 1932765,
       "likes": 1,
       "dislikes": 0,
       "summary": "⚡ EasyScript - All-in-One Roblox Script EasyScript is an all-in-one Roblox script with 22+ modules covering combat, visuals, movement, trolling, avatars, players and utilities. Everything you need in one clean client. ✨ Features 🎯 Aimbo…",
@@ -4607,7 +4644,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1928903,
+      "views": 1928905,
       "likes": 11,
       "dislikes": 2,
       "rating": 4.2,
@@ -4644,7 +4681,7 @@
       "tags": [
         "Script"
       ],
-      "views": 1917041,
+      "views": 1917042,
       "likes": 8,
       "dislikes": 3,
       "rating": 3.6,
@@ -4682,7 +4719,7 @@
         "Sander",
         "xy"
       ],
-      "views": 1913479,
+      "views": 1913489,
       "likes": 216,
       "dislikes": 38,
       "rating": 4.3,
@@ -4721,7 +4758,7 @@
         "Forsaken",
         "Keyless"
       ],
-      "views": 1911960,
+      "views": 1911966,
       "likes": 3,
       "dislikes": 5,
       "rating": 1.9,
@@ -4760,7 +4797,7 @@
         "Ink Games ESP Auto Win",
         "Roblox GUI Keyless"
       ],
-      "views": 1888976,
+      "views": 1888980,
       "likes": 15,
       "dislikes": 4,
       "rating": 3.9,
@@ -4799,7 +4836,7 @@
         "universal script",
         "roblox"
       ],
-      "views": 1884578,
+      "views": 1884811,
       "likes": 54,
       "dislikes": 5,
       "rating": 4.6,
@@ -4840,7 +4877,7 @@
         "Roblox Steal a Brainrot",
         "Steal a Brainrot Script"
       ],
-      "views": 1880968,
+      "views": 1880971,
       "likes": 51,
       "dislikes": 15,
       "rating": 3.9,
@@ -4878,7 +4915,7 @@
       "tags": [
         "Universal"
       ],
-      "views": 1848243,
+      "views": 1848245,
       "likes": 3,
       "dislikes": 0,
       "rating": 5,
@@ -4954,7 +4991,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1793394,
+      "views": 1793405,
       "likes": 25,
       "dislikes": 0,
       "rating": 5,
@@ -4993,7 +5030,7 @@
         "ZapHub",
         "Op"
       ],
-      "views": 1789924,
+      "views": 1789926,
       "likes": 35,
       "dislikes": 13,
       "rating": 3.6,
@@ -5068,7 +5105,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1752954,
+      "views": 1752960,
       "likes": 23,
       "dislikes": 11,
       "rating": 3.4,
@@ -5220,7 +5257,7 @@
         "god mode",
         "infinite health"
       ],
-      "views": 1705316,
+      "views": 1705319,
       "likes": 16,
       "dislikes": 0,
       "rating": 5,
@@ -5259,7 +5296,7 @@
         "survival",
         "Nights in the Forest"
       ],
-      "views": 1695364,
+      "views": 1695379,
       "likes": 337,
       "dislikes": 45,
       "rating": 4.4,
@@ -5299,7 +5336,7 @@
         "Keyless",
         "keyless"
       ],
-      "views": 1685463,
+      "views": 1685469,
       "likes": 11,
       "dislikes": 0,
       "rating": 5,
@@ -5338,7 +5375,7 @@
         "tsb",
         "bf"
       ],
-      "views": 1681222,
+      "views": 1681225,
       "likes": 54,
       "dislikes": 9,
       "rating": 4.3,
@@ -5416,7 +5453,7 @@
       "tags": [
         "Universal"
       ],
-      "views": 1657328,
+      "views": 1657331,
       "likes": 91,
       "dislikes": 12,
       "rating": 4.4,
@@ -5456,7 +5493,7 @@
         "Blox Fruits",
         "Op script"
       ],
-      "views": 1621939,
+      "views": 1621947,
       "likes": 20,
       "dislikes": 7,
       "rating": 3.7,
@@ -5570,7 +5607,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1568160,
+      "views": 1568161,
       "likes": 8,
       "dislikes": 4,
       "rating": 3.3,
@@ -5648,7 +5685,7 @@
         "mm",
         "esp"
       ],
-      "views": 1507054,
+      "views": 1507065,
       "likes": 90,
       "dislikes": 10,
       "rating": 4.5,
@@ -5727,7 +5764,7 @@
         "nescoroco",
         "sapnish hub"
       ],
-      "views": 1486021,
+      "views": 1486023,
       "likes": 8,
       "dislikes": 0,
       "rating": 5,
@@ -5804,7 +5841,7 @@
         "chatbot",
         "chatgpt"
       ],
-      "views": 1444251,
+      "views": 1444252,
       "likes": 16,
       "dislikes": 7,
       "rating": 3.5,
@@ -5845,7 +5882,7 @@
         "peely",
         "bf"
       ],
-      "views": 1430077,
+      "views": 1430084,
       "likes": 5,
       "dislikes": 4,
       "rating": 2.8,
@@ -5885,7 +5922,7 @@
         "egg",
         "collect"
       ],
-      "views": 1380380,
+      "views": 1380381,
       "likes": 52,
       "dislikes": 3,
       "rating": 4.7,
@@ -5923,7 +5960,7 @@
       "tags": [
         "Universal"
       ],
-      "views": 1373155,
+      "views": 1373156,
       "likes": 126,
       "dislikes": 32,
       "rating": 4,
@@ -5963,7 +6000,7 @@
         "invisible",
         "keyless OP"
       ],
-      "views": 1371334,
+      "views": 1371336,
       "likes": 22,
       "dislikes": 8,
       "rating": 3.7,
@@ -6002,7 +6039,7 @@
         "BF",
         "hub"
       ],
-      "views": 1368848,
+      "views": 1368853,
       "likes": 2,
       "dislikes": 1,
       "rating": 3.3,
@@ -6040,7 +6077,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1349636,
+      "views": 1349637,
       "likes": 179,
       "dislikes": 16,
       "rating": 4.6,
@@ -6118,7 +6155,7 @@
         "blox",
         "hub"
       ],
-      "views": 1342059,
+      "views": 1342064,
       "likes": 1,
       "dislikes": 0,
       "summary": "Sub Hub v3 📜 10+ Features 🎀 Instant Updates 🌠 Auto-farm powered by Celestial AI © 🔥 FREE",
@@ -6157,7 +6194,7 @@
         "Godmode",
         "Free"
       ],
-      "views": 1339226,
+      "views": 1339230,
       "likes": 16,
       "dislikes": 17,
       "rating": 2.4,
@@ -6196,7 +6233,7 @@
         "Script Hub",
         "Roblox Script Hub"
       ],
-      "views": 1338154,
+      "views": 1338155,
       "likes": 13,
       "dislikes": 3,
       "rating": 4.1,
@@ -6236,7 +6273,7 @@
         "join in dc for more",
         "subscribe pls"
       ],
-      "views": 1331490,
+      "views": 1331492,
       "likes": 31,
       "dislikes": 1,
       "rating": 4.8,
@@ -6275,7 +6312,7 @@
         "Free",
         "Keyless"
       ],
-      "views": 1325430,
+      "views": 1325658,
       "likes": 16,
       "dislikes": 1,
       "rating": 4.7,
@@ -6354,7 +6391,7 @@
         "grow a garden",
         "Universal"
       ],
-      "views": 1308054,
+      "views": 1308055,
       "likes": 18,
       "dislikes": 6,
       "rating": 3.8,
@@ -6394,7 +6431,7 @@
         "Hub",
         "BF"
       ],
-      "views": 1288288,
+      "views": 1288292,
       "likes": 20,
       "dislikes": 1,
       "rating": 4.8,
@@ -6505,7 +6542,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1271154,
+      "views": 1271155,
       "likes": 11,
       "dislikes": 2,
       "rating": 4.2,
@@ -6543,7 +6580,7 @@
         "kill all",
         "rebel"
       ],
-      "views": 1246577,
+      "views": 1246637,
       "likes": 24,
       "dislikes": 6,
       "rating": 4,
@@ -6656,7 +6693,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1182773,
+      "views": 1182774,
       "likes": 11,
       "dislikes": 1,
       "rating": 4.6,
@@ -6805,7 +6842,7 @@
         "bf",
         "blox fruits"
       ],
-      "views": 1126819,
+      "views": 1126821,
       "likes": 15,
       "dislikes": 8,
       "rating": 3.3,
@@ -7186,7 +7223,7 @@
         "Free gamepass",
         "Keyless"
       ],
-      "views": 889006,
+      "views": 889007,
       "likes": 2,
       "dislikes": 1,
       "rating": 3.3,
@@ -7302,7 +7339,7 @@
         "afem",
         "emote"
       ],
-      "views": 868534,
+      "views": 868537,
       "likes": 52,
       "dislikes": 6,
       "rating": 4.5,
@@ -7418,7 +7455,7 @@
         "ESP",
         "Wall Hack"
       ],
-      "views": 786804,
+      "views": 786805,
       "likes": 34,
       "dislikes": 14,
       "rating": 3.5,
@@ -7604,7 +7641,7 @@
         "fly gui",
         "fly mobile"
       ],
-      "views": 749760,
+      "views": 749769,
       "likes": 59,
       "dislikes": 4,
       "rating": 4.7,
@@ -7680,7 +7717,7 @@
         "scripthub",
         "universal"
       ],
-      "views": 734674,
+      "views": 734675,
       "likes": 4,
       "dislikes": 2,
       "rating": 3.3,
@@ -7831,7 +7868,7 @@
         "lumber tycoon",
         "trees"
       ],
-      "views": 689540,
+      "views": 689542,
       "likes": 162,
       "dislikes": 23,
       "rating": 4.4,
@@ -7982,7 +8019,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 659232,
+      "views": 659502,
       "likes": 77,
       "dislikes": 7,
       "rating": 4.6,
@@ -8020,7 +8057,7 @@
         "blox fruits",
         "free"
       ],
-      "views": 632811,
+      "views": 632812,
       "likes": 18,
       "dislikes": 7,
       "rating": 3.6,
@@ -8133,7 +8170,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 612564,
+      "views": 612567,
       "likes": 0,
       "dislikes": 3,
       "rating": 1,
@@ -8171,7 +8208,7 @@
         "Admin",
         "Fly"
       ],
-      "views": 612277,
+      "views": 612281,
       "likes": 24,
       "dislikes": 11,
       "rating": 3.4,
@@ -8319,7 +8356,7 @@
       "tags": [
         "Universal"
       ],
-      "views": 594732,
+      "views": 594735,
       "likes": 89,
       "dislikes": 5,
       "rating": 4.7,
@@ -8538,7 +8575,7 @@
         "auto parry",
         "clash"
       ],
-      "views": 957684,
+      "views": 957686,
       "likes": 25,
       "dislikes": 7,
       "rating": 3.9,
@@ -8576,7 +8613,7 @@
         "drain gang",
         "drain"
       ],
-      "views": 937415,
+      "views": 937417,
       "likes": 2,
       "dislikes": 2,
       "rating": 2.5,
@@ -8614,7 +8651,7 @@
         "GUI",
         "Admin"
       ],
-      "views": 927730,
+      "views": 927733,
       "likes": 34,
       "dislikes": 6,
       "rating": 4.3,
@@ -8651,7 +8688,7 @@
         "Bladeball",
         "Keyless"
       ],
-      "views": 895541,
+      "views": 895542,
       "likes": 13,
       "dislikes": 8,
       "rating": 3.1,
@@ -8689,7 +8726,7 @@
         "free",
         "hub"
       ],
-      "views": 893174,
+      "views": 893175,
       "likes": 6,
       "dislikes": 4,
       "rating": 3,
@@ -8725,7 +8762,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 878960,
+      "views": 878962,
       "likes": 36,
       "dislikes": 7,
       "rating": 4.2,
@@ -8839,7 +8876,7 @@
         "phantom forces",
         "skywars"
       ],
-      "views": 858676,
+      "views": 858679,
       "likes": 182,
       "dislikes": 14,
       "rating": 4.6,
@@ -8877,7 +8914,7 @@
         "script",
         "roblox"
       ],
-      "views": 849574,
+      "views": 849575,
       "likes": 6,
       "dislikes": 23,
       "rating": 1,
@@ -9009,42 +9046,6 @@
       ]
     },
     {
-      "id": "scriptblox-62534dbd676dc01a95b48b63",
-      "slug": "Jailbreak-Chaos-1865",
-      "source": "scriptblox",
-      "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/Jailbreak-Chaos-1865",
-      "title": "Chaos(free exploit support)",
-      "game": "Jailbreak ⛓️‍💥",
-      "gameImage": "https://scriptblox.com/images/sb/rbx-1115a4adc260333af2378ca5706f4893-0081c69a1f49.png",
-      "author": "Chaotic_Void",
-      "authorVerified": true,
-      "verified": true,
-      "status": "working",
-      "premium": false,
-      "keyless": false,
-      "universal": false,
-      "tags": [
-        "Jailbreak"
-      ],
-      "views": 801586,
-      "likes": 14,
-      "dislikes": 7,
-      "rating": 3.3,
-      "summary": "--Esp(airdrop & players) --Walk Speed --Inf Jump --Fly --Gravity --Gun Mod --Taser Mod --No Wait --No Ragdoll/No Fall Damage --Remove Doors --Remove Lasers --Disable MilitaryBase MachineGuns --Inf Nitro --Get Items ______________________…",
-      "code": "loadstring(game:HttpGet(('https://raw.githubusercontent.com/xChaoticVoid/Jailbreak/main/Chaos.lua'), true))()",
-      "createdAt": "2022-04-10T21:35:57.301Z",
-      "updatedAt": "2022-04-10T21:35:57.301Z",
-      "categoryIds": [
-        "verified"
-      ],
-      "glyph": "dice",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
       "id": "rscripts-6a242440dd3f1d0cc6966d56",
       "slug": "unlock-infinity-trail-1-speed-c6BY",
       "source": "rscripts",
@@ -9100,7 +9101,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 44787,
+      "views": 44788,
       "likes": 494,
       "dislikes": 14,
       "rating": 4.9,
@@ -9136,7 +9137,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 522223,
+      "views": 522238,
       "likes": 451,
       "dislikes": 117,
       "rating": 4,
@@ -9173,7 +9174,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 146243,
+      "views": 146244,
       "likes": 338,
       "dislikes": 106,
       "rating": 3.8,
@@ -9209,7 +9210,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 240218,
+      "views": 240222,
       "likes": 288,
       "dislikes": 43,
       "rating": 4.4,
@@ -9247,7 +9248,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 156957,
+      "views": 156958,
       "likes": 274,
       "dislikes": 65,
       "rating": 4,
@@ -9434,7 +9435,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 56464,
+      "views": 56467,
       "likes": 170,
       "dislikes": 78,
       "rating": 3.4,
@@ -9637,6 +9638,41 @@
       ]
     },
     {
+      "id": "rscripts-6b2a681d452e620126b3683f",
+      "slug": "auto-farm-winter-update-2026-rEy2",
+      "source": "rscripts",
+      "sourceLabel": "Rscripts",
+      "sourceUrl": "https://rscripts.net/script/auto-farm-winter-update-2026-rEy2",
+      "title": "Auto Farm Winter Update 2026",
+      "game": "[VAL] Evade",
+      "gameImage": "https://rscripts.net/assets/games/9872472334-thumb-8aa85b0ca08ac012.webp",
+      "author": "mrgli4hub",
+      "authorVerified": false,
+      "verified": false,
+      "status": "working",
+      "premium": false,
+      "keyless": true,
+      "universal": false,
+      "tags": [
+        "Keyless"
+      ],
+      "views": 21,
+      "likes": 2,
+      "dislikes": 0,
+      "summary": "Small script for auto farm, i make it for developers btw,if u use it pls comment this script or like it :)",
+      "code": "-- [[ Rscripts Risk Notice ]]\n-- This script is not verified by rscripts.net. Deal with caution.\n--\n-- Stay safe:\n--   • Never log in on unofficial Roblox sites or lookalike domains.\n--   • Real Roblox links use roblox.com (check the .com ending).\n--   • Treat fake Roblox login / \"claim reward\" pages as phishing.\n-- [[ End Rscripts Risk Notice ]]\n\n--[[rscripts:analytics:start]]\n-- Script analytics (enabled by the creator on rscripts.net).\n-- Runs in its own thread and cannot affect the script below.\ntask.spawn(function()\n\tpcall(function()\n\t\tloadstring(game:HttpGet(\"https://rscripts.net/api/telemetry/v2/client.lua?s=6b2a681d452e620126b3683f\"))()\n\tend)\nend)\n--[[rscripts:analytics:end]]\n\nlocal P,T,R=game:GetService(\"Players\"),game:GetService(\"TweenService\"),game:GetService(\"ReplicatedStorage\")\r\nlocal G=P.LocalPlayer:WaitForChild(\"PlayerGui\")\r\nlocal F=workspace:WaitForChild(\"Effects\"):WaitForChild(\"Tickets\")\r\nlocal on,top=false,nil\r\nlocal sg=Instance.new(\"ScreenGui\",G)\r\nsg.ResetOnSpawn=false\r\nlocal b=Instance.new(\"TextButton\",sg)\r\nb.Text,b.Size,b.Position,b.AutoButtonColor=\"OFF\",UDim2.new(0,60,0,30),UDim2.new(0,10,0,10),false\r\nlocal function tw(p,pos,t,s,d)\r\nlocal x=T:Create(p,TweenInfo.new(t,s or Enum.EasingStyle.Linear,d or Enum.EasingDirection.Out),{CFrame=CFrame.new(pos)})\r\nx:Play();x.Completed:Wait()\r\nend\r\nb.MouseButton1Click:Connect(function()\r\non=not on;b.Text=on and\"ON\"or\"OFF\"\r\nlocal h=P.LocalPlayer.Character and P.LocalPlayer.Character:FindFirstChild(\"HumanoidRootPart\")\r\nif h then top=on and h.Position+Vector3.new(0,200,0)or nil;if on then h.CFrame=CFrame.new(top)end end\r\nend)\r\ntask.spawn(function()\r\nwhile task.wait(.3)do\r\nlocal c=P.LocalPlayer.Character;local h=c and c:FindFirstChild(\"HumanoidRootPart\")\r\nif on and h and not c:GetAttribute(\"Downed\")then\r\nlocal l,bd={},math.huge\r\nfor _,v in ipairs(F:GetChildren())do\r\nlocal vh=v:IsA(\"Model\")and v.Name==\"Visual\"and v:FindFirstChild(\"HumanoidRootPart\")\r\nif vh then local d=(h.Position-vh.Position).Magnitude;if d<bd then l,bd={vh},d else l[#l+1]=vh end end\r\nend\r\nif #l==0 then if top and(h.Position-top).Magnitude>5 then h.Anchored=false;tw(h,top,.2);h.Anchored=true end\r\nelse\r\nlocal vh=l[1];local vm=vh.Parent;top=top or(vh.Position+Vector3.new(0,200,0))\r\nh.Anchored=false;h.CFrame=CFrame.new(vh.Position+Vector3.new(0,40,0))\r\ntw(h,vh.Position,.18,Enum.EasingStyle.Quad,Enum.EasingDirection.In);task.wait(.08)\r\npcall(function()R.Events.Collectibles.Invoke:InvokeServer(vm:GetAttribute(\"Id\")or\"a19ac91bff904b7385e826fd6a23dc01\",\"Collect\")end)\r\nlocal w=0;while vm.Parent and w<1.5 do task.wait(.1);w+=.1 end\r\nif on and top then tw(h,top,.25,Enum.EasingStyle.Quad,Enum.EasingDirection.Out);h.Anchored=true end\r\nend\r\nend\r\nend\r\nend)",
+      "createdAt": "2026-12-22T13:14:44.203Z",
+      "updatedAt": "2026-12-22T12:07:57.435Z",
+      "categoryIds": [
+        "new"
+      ],
+      "glyph": "dice",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
       "id": "rscripts-6b27ce80918be27f3b3b35b5",
       "slug": "silver-hub-auto-build-team-auto-boss-rush-auto-auction-apQj",
       "source": "rscripts",
@@ -9655,7 +9691,7 @@
       "tags": [
         "Script"
       ],
-      "views": 14,
+      "views": 18,
       "likes": 0,
       "dislikes": 0,
       "summary": "This script have every functions that you need to be good at the game, if you need a function and it is not there please join the discord server and chat in #suggestion",
@@ -9690,7 +9726,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 4,
+      "views": 11,
       "likes": 0,
       "dislikes": 0,
       "summary": "New best working script for 99 Nights In The Forest. Best ultimate working features of this script. Auto Fill Campfire, Auto Collect Coins &amp; Candy, Auto Eat Food, Bring Fuel &amp; Logs, Bring Scrap &amp; Gears, Bring Food &amp; Meds,…",
@@ -9701,41 +9737,6 @@
         "new"
       ],
       "glyph": "dice",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "rscripts-6b291cb7452e620126b150d3",
-      "slug": "anime-pixel-legends-or-op-auto-farm-story-spawner-keyless-4mVD",
-      "source": "rscripts",
-      "sourceLabel": "Rscripts",
-      "sourceUrl": "https://rscripts.net/script/anime-pixel-legends-or-op-auto-farm-story-spawner-keyless-4mVD",
-      "title": "Anime Pixel Legends | Op AUTO FARM, STORY , SPAWNER KEYLESS",
-      "game": "[UPD3] Anime Pixel Legends",
-      "gameImage": "https://rscripts.net/assets/games/127888232241302-thumb-5dcc42d83e5a143f.webp",
-      "author": "MckHub",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": true,
-      "universal": false,
-      "tags": [
-        "Keyless"
-      ],
-      "views": 31,
-      "likes": 2,
-      "dislikes": 0,
-      "summary": "About this script New UI Experience: • Glassmorphism interface with an animated RGB border, resizable, layout saved between sessions • Built-in Settings (Anti-AFK, Pop-up Blocker, Auto Execute, Configuration, Interface) and a live search…",
-      "code": "-- [[ Rscripts Risk Notice ]]\n-- This script is not verified by rscripts.net. Deal with caution.\n--\n-- Stay safe:\n--   • Never log in on unofficial Roblox sites or lookalike domains.\n--   • Real Roblox links use roblox.com (check the .com ending).\n--   • Treat fake Roblox login / \"claim reward\" pages as phishing.\n-- [[ End Rscripts Risk Notice ]]\n\nloadstring(game:HttpGet(\"https://pastefy.app/sQgRV3zX/raw\"))()",
-      "createdAt": "2026-12-22T12:45:00.858Z",
-      "updatedAt": "2026-12-21T12:33:59.854Z",
-      "categoryIds": [
-        "new"
-      ],
-      "glyph": "paw",
       "colors": [
         "#00F0FF",
         "#0066FF"
@@ -9760,7 +9761,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 32,
+      "views": 36,
       "likes": 1,
       "dislikes": 0,
       "summary": "I have updated my script and not alot of features are working again, i tested this script only on delta and opiumware",
@@ -9812,41 +9813,6 @@
       ]
     },
     {
-      "id": "rscripts-6b2a5afe452e620126b3543b",
-      "slug": "keylessormoondietyorauto-choporautu-upgradeorauto-collect-1ReZ",
-      "source": "rscripts",
-      "sourceLabel": "Rscripts",
-      "sourceUrl": "https://rscripts.net/script/keylessormoondietyorauto-choporautu-upgradeorauto-collect-1ReZ",
-      "title": "KEYLESS|MOONDIETY|AUTO CHOP|AUTU UPGRADE|AUTO COLLECT",
-      "game": "[🎄UPD] Chop a Tree and Grow an Egg",
-      "gameImage": "https://rscripts.net/assets/games/86473586185495-thumb-785cd33746b4c66c.webp",
-      "author": "Jake04",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": true,
-      "universal": false,
-      "tags": [
-        "Keyless"
-      ],
-      "views": 38,
-      "likes": 1,
-      "dislikes": 0,
-      "summary": "🔥 CHOP A TREE &amp; GROW AN EGG | SCRIPT HUB 🔥 ━━━━━━━━━━━━━━━━━━━━ 🌳 Welcome! A feature-packed script hub designed to make your gameplay easier and more enjoyable. ⚡ FARMING FEATURES - Auto Chop Tree - Auto Farm Wood - Auto Collect W…",
-      "code": "-- [[ Rscripts Risk Notice ]]\n-- This script is not verified by rscripts.net. Deal with caution.\n--\n-- Stay safe:\n--   • Never log in on unofficial Roblox sites or lookalike domains.\n--   • Real Roblox links use roblox.com (check the .com ending).\n--   • Treat fake Roblox login / \"claim reward\" pages as phishing.\n-- [[ End Rscripts Risk Notice ]]\n\nloadstring(game:HttpGet(\"https://pasteblox.com/raw/zcrp6t2zvt\"))()",
-      "createdAt": "2026-12-22T12:14:15.069Z",
-      "updatedAt": "2026-12-22T11:11:58.985Z",
-      "categoryIds": [
-        "new"
-      ],
-      "glyph": "paw",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
       "id": "rscripts-6b2a554e452e620126b34c8e",
       "slug": "burmalda-god-mode-double-jump-speed-jump-boost-O7Vq",
       "source": "rscripts",
@@ -9865,13 +9831,13 @@
       "tags": [
         "Keyless"
       ],
-      "views": 32,
+      "views": 38,
       "likes": 1,
       "dislikes": 0,
-      "summary": "OPEN SOURCE LOW BAN RISK jump boost, speed boost double jump, god mode",
+      "summary": "LOW BAN RISK jump boost, speed boost double jump, god mode",
       "code": "-- [[ Rscripts Risk Notice ]]\n-- This script is not verified by rscripts.net. Deal with caution.\n--\n-- Stay safe:\n--   • Never log in on unofficial Roblox sites or lookalike domains.\n--   • Real Roblox links use roblox.com (check the .com ending).\n--   • Treat fake Roblox login / \"claim reward\" pages as phishing.\n-- [[ End Rscripts Risk Notice ]]\n\nloadstring(game:HttpGet(\"https://gist.githubusercontent.com/klinokneverlose/96bc8921f83d38207e21f7cc0dcc3dad/raw/gistfile1.txt\"))()",
       "createdAt": "2026-12-22T12:02:00.925Z",
-      "updatedAt": "2026-12-22T10:47:42.036Z",
+      "updatedAt": "2026-12-22T13:15:03.498Z",
       "categoryIds": [
         "new"
       ],
@@ -9935,7 +9901,7 @@
       "tags": [
         "Script"
       ],
-      "views": 30,
+      "views": 32,
       "likes": 0,
       "dislikes": 0,
       "summary": "Combat - Silent Aim (keybind) with Hit Part, FOV circle, Hit Chance, Max Distance, Visible Check, Wallbang Soft Walls and Team Check - Magic Bullet to hit enemies through walls, with adjustable Max Offset - Aimbot (hold right click by de…",
@@ -9970,7 +9936,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 35,
+      "views": 40,
       "likes": 1,
       "dislikes": 0,
       "summary": "New Best Script For Doors it have everything that you want.",
@@ -10005,7 +9971,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 24,
+      "views": 26,
       "likes": 0,
       "dislikes": 0,
       "summary": "SARHUB | ABILITY ARENA An Ability Arena hub with Legit and Blatant modes. Kill aura, auto farm hits, auto skills, auto dodge and block, M1 and dash hitbox boosts, player ESP, speed and fly, auto equip best ability, and a panic button tha…",
@@ -10040,7 +10006,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 76,
+      "views": 78,
       "likes": 1,
       "dislikes": 0,
       "summary": "meow30 — clean standalone menu with native ESP and aimbot. Features: • ESP: boxes, health + armor bars, nametags with role and distance, tracers, skeleton (R15/R6), chams, offscreen arrows, enemy counter • Role filter: police aims at cri…",
@@ -10075,7 +10041,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 36,
+      "views": 39,
       "likes": 0,
       "dislikes": 0,
       "summary": "Features; - [-] Auto Play - [-] Show decisions - [-] Print State - [-] Apply Preset - [-] Auto Attack - [-] Sprint Hits - [-] Approach Targets - [-] Combat Statistics - [-] Damage Indicator - [-] Auto Equip Best Sword - [-] Auto Heal - […",
@@ -10109,7 +10075,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 43,
+      "views": 46,
       "likes": 0,
       "dislikes": 0,
       "summary": "It can do everything a executor can",
@@ -10144,7 +10110,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 44,
+      "views": 45,
       "likes": 0,
       "dislikes": 0,
       "summary": "· Attack Aura · Auto Heavy · Auto Faction · Auto Parry · Auto Dodge · Inf Stamina · Auto Class · Auto Gym · Auto Struggle",
@@ -10179,13 +10145,48 @@
       "tags": [
         "Mobile"
       ],
-      "views": 32,
+      "views": 33,
       "likes": 0,
       "dislikes": 0,
       "summary": "· Auto Steal · Auto Fill Truck · Auto Sell · Auto Leave · Auto Spot · Infinite Stamina · Auto Join · Auto Buy Tool · Auto Buy Skill · Auto Buy Decoy · Esp",
       "code": "_G.autoExec = false\r\nloadstring(game:HttpGet(\"https://raw.githubusercontent.com/iLove-yuri/leeeeesbian/refs/heads/main/homumado.lua\"))() ---- join my discord: https://discord.gg/6pCsSbVd3E",
       "createdAt": "2026-12-22T10:31:07.489Z",
       "updatedAt": "2026-12-22T10:31:07.489Z",
+      "categoryIds": [
+        "new"
+      ],
+      "glyph": "dice",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
+      "id": "rscripts-6b2a512f0c56560cca162fe0",
+      "slug": "no-recoil-no-spread-fast-reload-auto-supply-drop-a-1zPb",
+      "source": "rscripts",
+      "sourceLabel": "Rscripts",
+      "sourceUrl": "https://rscripts.net/script/no-recoil-no-spread-fast-reload-auto-supply-drop-a-1zPb",
+      "title": "· No Recoil · No Spread · Fast Reload · Auto Supply Drop · A",
+      "game": "Siren Head: INVASION",
+      "gameImage": "https://rscripts.net/assets/games/100439867534934-thumb-83bc29d22300ae41.webp",
+      "author": "chesa",
+      "authorVerified": true,
+      "verified": true,
+      "status": "working",
+      "premium": false,
+      "keyless": false,
+      "universal": false,
+      "tags": [
+        "Mobile"
+      ],
+      "views": 30,
+      "likes": 0,
+      "dislikes": 0,
+      "summary": "· No Recoil · No Spread · Fast Reload · Auto Supply Drop · Auto Use Item · Auto Equip Best Gun · Auto Buy Crate · Esp · Aim Range · Aim Angle · Auto Farm",
+      "code": "_G.autoExec = false\r\nloadstring(game:HttpGet(\"https://raw.githubusercontent.com/iLove-yuri/leeeeesbian/refs/heads/main/homumado.lua\"))() ---- join my discord: https://discord.gg/6pCsSbVd3E",
+      "createdAt": "2026-12-22T10:30:07.817Z",
+      "updatedAt": "2026-12-22T10:30:07.817Z",
       "categoryIds": [
         "new"
       ],
@@ -10249,7 +10250,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 289726,
+      "views": 289727,
       "likes": 95,
       "dislikes": 25,
       "rating": 4,
@@ -10286,7 +10287,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 252437,
+      "views": 252439,
       "likes": 91,
       "dislikes": 33,
       "rating": 3.7,
@@ -10505,7 +10506,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 200120,
+      "views": 200121,
       "likes": 115,
       "dislikes": 19,
       "rating": 4.3,
@@ -10579,7 +10580,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 115485,
+      "views": 115486,
       "likes": 115,
       "dislikes": 28,
       "rating": 4,
@@ -10615,7 +10616,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 32891,
+      "views": 32893,
       "likes": 105,
       "dislikes": 27,
       "rating": 4,
