@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T06:21:27.663Z",
+  "generatedAt": "2026-12-23T06:31:33.669Z",
   "sources": [
     {
       "id": "scriptblox",
@@ -55,20 +55,56 @@
       "id": "patched",
       "label": "Patched",
       "description": "Kaynakta patched olarak işaretlenen scriptler",
-      "count": 3
+      "count": 2
     }
   ],
   "scripts": [
     {
-      "id": "scriptblox-6b193d8829a070d8f1dbbe9f",
-      "slug": "Half-Punch-My-Hub-or-Auto-AI-Kill-Aura-Charge-Punch-Auto-Roll-Etc-240234",
+      "id": "scriptblox-6b1907753e52d51d9b3fedb0",
+      "slug": "Fatal-Floors-auto-ore-collect-240217",
       "source": "scriptblox",
       "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/Half-Punch-My-Hub-or-Auto-AI-Kill-Aura-Charge-Punch-Auto-Roll-Etc-240234",
-      "title": "My Hub | Auto AI, Kill Aura, Charge Punch, Auto Roll, Etc",
-      "game": "[WEAPONS] Half Punch",
-      "gameImage": "https://scriptblox.com/images/sb/rbx-9d5d000ec756f37d05268f963af18a44-073c7ed0bc14.png",
-      "author": "My_Hub",
+      "sourceUrl": "https://scriptblox.com/script/Fatal-Floors-auto-ore-collect-240217",
+      "title": "auto ore collect",
+      "game": "Fatal Floors 👁️",
+      "gameImage": "https://scriptblox.com/images/sb/rbx-ae1a82b462572dea6804defd81fdc710-99259e49f712.png",
+      "author": "inukugim",
+      "authorVerified": false,
+      "verified": false,
+      "status": "working",
+      "premium": false,
+      "keyless": true,
+      "universal": false,
+      "tags": [
+        "Keyless"
+      ],
+      "views": 283,
+      "likes": 3,
+      "dislikes": 0,
+      "rating": 5,
+      "summary": "include ham carrot and Reviver. and deaths caused by gold ore have been mitigated",
+      "code": "local Players = game:GetService(\"Players\")\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\n\nlocal player = Players.LocalPlayer\nlocal playerGui = player:WaitForChild(\"PlayerGui\")\nlocal targetPos = Vector3.new(0.47154812, 7.0855003, 0.716613412)\n\nlocal isRunning = false\nlocal maxPromptCount = 0\n\nlocal EXCLUDED_ZONE_NAMES = { \"ElevatorZone\", \"ElevatorCollision\" }\n\nlocal existingGui = playerGui:FindFirstChild(\"autocollectgui\")\nif existingGui then\n\texistingGui:Destroy()\nend\n\nlocal screenGui = Instance.new(\"ScreenGui\")\nscreenGui.Name = \"OreAutoGui\"\nscreenGui.ResetOnSpawn = false\nscreenGui.Parent = playerGui\n\nlocal frame = Instance.new(\"Frame\")\nframe.Size = UDim2.fromOffset(270, 175)\nframe.Position = UDim2.fromOffset(20, 120)\nframe.BackgroundColor3 = Color3.fromRGB(30, 32, 38)\nframe.BorderSizePixel = 0\nframe.Active = true\nframe.Draggable = true\nframe.Parent = screenGui\n\nlocal corner = Instance.new(\"UICorner\")\ncorner.CornerRadius = UDim.new(0, 8)\ncorner.Parent = frame\n\nlocal titleLabel = Instance.new(\"TextLabel\")\ntitleLabel.Size = UDim2.new(1, -16, 0, 24)\ntitleLabel.Position = UDim2.fromOffset(8, 6)\ntitleLabel.BackgroundTransparency = 1\ntitleLabel.Text = \"ProximityPrompt Fire Count\"\ntitleLabel.TextColor3 = Color3.fromRGB(240, 240, 245)\ntitleLabel.Font = Enum.Font.GothamBold\ntitleLabel.TextSize = 14\ntitleLabel.TextXAlignment = Enum.TextXAlignment.Left\ntitleLabel.Parent = frame\n\nlocal countInput = Instance.new(\"TextBox\")\ncountInput.Size = UDim2.new(1, -16, 0, 28)\ncountInput.Position = UDim2.fromOffset(8, 32)\ncountInput.BackgroundColor3 = Color3.fromRGB(45, 48, 56)\ncountInput.TextColor3 = Color3.fromRGB(255, 255, 255)\ncountInput.PlaceholderText = \"Count (0 = All)\"\ncountInput.PlaceholderColor3 = Color3.fromRGB(160, 165, 175)\ncountInput.Text = \"3\"\ncountInput.Font = Enum.Font.Gotham\ncountInput.TextSize = 14\ncountInput.ClearTextOnFocus = false\ncountInput.Parent = frame\n\nlocal inputCorner = Instance.new(\"UICorner\")\ninputCorner.CornerRadius = UDim.new(0, 6)\ninputCorner.Parent = countInput\n\nlocal toggleButton = Instance.new(\"TextButton\")\ntoggleButton.Size = UDim2.new(1, -16, 0, 32)\ntoggleButton.Position = UDim2.fromOffset(8, 66)\ntoggleButton.BackgroundColor3 = Color3.fromRGB(46, 134, 222)\ntoggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)\ntoggleButton.Text = \"Start\"\ntoggleButton.Font = Enum.Font.GothamBold\ntoggleButton.TextSize = 14\ntoggleButton.Parent = frame\n\nlocal btnCorner = Instance.new(\"UICorner\")\nbtnCorner.CornerRadius = UDim.new(0, 6)\nbtnCorner.Parent = toggleButton\n\nlocal statusLabel = Instance.new(\"TextLabel\")\nstatusLabel.Size = UDim2.new(1, -16, 0, 64)\nstatusLabel.Position = UDim2.fromOffset(8, 104)\nstatusLabel.BackgroundTransparency = 1\nstatusLabel.Text = \"Idle\"\nstatusLabel.TextColor3 = Color3.fromRGB(190, 215, 255)\nstatusLabel.TextWrapped = true\nstatusLabel.Font = Enum.Font.Gotham\nstatusLabel.TextSize = 12\nstatusLabel.TextXAlignment = Enum.TextXAlignment.Left\nstatusLabel.TextYAlignment = Enum.TextYAlignment.Top\nstatusLabel.Parent = frame\n\nlocal function setStatus(msg: string)\n\tstatusLabel.Text = msg\n\tprint(\"[OreAuto] \" .. msg)\nend\n\nlocal function updateMaxCount()\n\tlocal num = tonumber(countInput.Text)\n\tif num and num >= 1 then\n\t\tmaxPromptCount = math.floor(num)\n\t\tcountInput.Text = tostring(maxPromptCount)\n\telse\n\t\tmaxPromptCount = 0\n\t\tcountInput.Text = \"0\"\n\tend\nend\n\ncountInput.FocusLost:Connect(updateMaxCount)\n\nlocal function hasOreName(name: string): boolean\n\treturn string.find(string.lower(name), \"ore\", 1, true) ~= nil\nend\n\nlocal function isFoodToolName(name: string): boolean\n\tlocal lower = string.lower(name)\n\treturn lower == \"carrot\" or lower == \"ham\"\nend\n\nlocal function hasReviverName(name: string): boolean\n\treturn string.find(string.lower(name), \"reviver\", 1, true) ~= nil\nend\n\nlocal function hasDroppableName(name: string): boolean\n\treturn hasOreName(name) or isFoodToolName(name) or hasReviverName(name)\nend\n\nlocal function findProcGenGenerated(): Instance?\n\treturn workspace:FindFirstChild(\"ProcGenGenerated\", true)\nend\n\nlocal function findProcGenItems(): Instance?\n\tlocal generated = findProcGenGenerated()\n\tif generated then\n\t\tlocal items = generated:FindFirstChild(\"ProcGenItems\", true)\n\t\tif items then\n\t\t\treturn items\n\t\tend\n\tend\n\treturn workspace:FindFirstChild(\"ProcGenItems\", true)\nend\n\nlocal function findSuiteModels(): { Model }\n\tlocal suites: { Model } = {}\n\tlocal generated = findProcGenGenerated()\n\tif not generated then\n\t\treturn suites\n\tend\n\tfor _, obj in ipairs(generated:GetDescendants()) do\n\t\tif obj:IsA(\"Model\") and obj.Name == \"Suite\" then\n\t\t\ttable.insert(suites, obj)\n\t\tend\n\tend\n\treturn suites\nend\n\nlocal function getReviverTargets(): ({ Instance }, number, number)\n\tlocal shelfCount = 0\n\tlocal results: { Instance } = {}\n\tlocal seen: { [Instance]: boolean } = {}\n\n\tlocal function addTarget(inst: Instance)\n\t\tif not seen[inst] and (inst:IsA(\"Tool\") or inst:IsA(\"Model\") or inst:IsA(\"BasePart\")) then\n\t\t\tseen[inst] = true\n\t\t\ttable.insert(results, inst)\n\t\tend\n\tend\n\n\tlocal procGenItems = findProcGenItems()\n\tif procGenItems then\n\t\tfor _, child in ipairs(procGenItems:GetChildren()) do\n\t\t\tif hasReviverName(child.Name) then\n\t\t\t\taddTarget(child)\n\t\t\tend\n\t\tend\n\tend\n\n\tlocal generated = findProcGenGenerated()\n\tif generated then\n\t\tfor _, obj in ipairs(generated:GetDescendants()) do\n\t\t\tif obj:IsA(\"Model\") and obj.Name == \"Room\" then\n\t\t\t\tfor _, desc in ipairs(obj:GetDescendants()) do\n\t\t\t\t\tif desc.Name == \"MedicShelf\" then\n\t\t\t\t\t\tshelfCount += 1\n\t\t\t\t\t\tfor _, child in ipairs(desc:GetDescendants()) do\n\t\t\t\t\t\t\tif hasReviverName(child.Name) then\n\t\t\t\t\t\t\t\taddTarget(child)\n\t\t\t\t\t\t\tend\n\t\t\t\t\t\tend\n\t\t\t\t\tend\n\t\t\t\tend\n\t\t\tend\n\t\tend\n\tend\n\n\treturn results, shelfCount, #results\nend\n\nlocal function getExcludedZones(): { Instance }\n\tlocal zones = {}\n\tlocal zoneSet: { [string]: boolean } = {}\n\tfor _, name in ipairs(EXCLUDED_ZONE_NAMES) do\n\t\tzoneSet[name] = true\n\tend\n\tfor _, obj in ipairs(workspace:GetDescendants()) do\n\t\tif zoneSet[obj.Name] then\n\t\t\ttable.insert(zones, obj)\n\t\tend\n\tend\n\treturn zones\nend\n\nlocal function getToolPosition(tool: Tool): Vector3?\n\tlocal handle = tool:FindFirstChild(\"Handle\")\n\tif handle and handle:IsA(\"BasePart\") then\n\t\treturn handle.Position\n\tend\n\tlocal part = tool:FindFirstChildWhichIsA(\"BasePart\", true)\n\tif part then\n\t\treturn part.Position\n\tend\n\treturn nil\nend\n\nlocal function isInsideExcludedZone(tool: Tool, zones: { Instance }): boolean\n\tlocal pos = getToolPosition(tool)\n\n\tfor _, zone in ipairs(zones) do\n\t\tif tool:IsDescendantOf(zone) then\n\t\t\treturn true\n\t\tend\n\t\tif pos and zone:IsA(\"BasePart\") then\n\t\t\tlocal rel = zone.CFrame:PointToObjectSpace(pos)\n\t\t\tlocal half = zone.Size * 0.5\n\t\t\tif math.abs(rel.X) <= half.X and math.abs(rel.Y) <= half.Y and math.abs(rel.Z) <= half.Z then\n\t\t\t\treturn true\n\t\t\tend\n\t\tend\n\tend\n\treturn false\nend\n\nlocal function findProximityPrompt(target: Instance): ProximityPrompt?\n\tlocal handle = target:FindFirstChild(\"Handle\")\n\tif handle then\n\t\tlocal pickUp = handle:FindFirstChild(\"PickUp\")\n\t\tif pickUp and pickUp:IsA(\"ProximityPrompt\") then\n\t\t\treturn pickUp\n\t\tend\n\t\tlocal handlePrompt = handle:FindFirstChildWhichIsA(\"ProximityPrompt\", true)\n\t\tif handlePrompt then\n\t\t\treturn handlePrompt\n\t\tend\n\tend\n\n\tlocal anyPrompt = target:FindFirstChildWhichIsA(\"ProximityPrompt\", true)\n\tif anyPrompt then\n\t\treturn anyPrompt\n\tend\n\n\treturn nil\nend\n\nlocal function getTargetOreTools(): ({ Tool }, number, number, number)\n\tlocal procGenItems = findProcGenItems()\n\tlocal suiteModels = findSuiteModels()\n\tif not procGenItems and #suiteModels == 0 then\n\t\treturn {}, 0, 0, 0\n\tend\n\n\tlocal zones = getExcludedZones()\n\tlocal totalOre = 0\n\tlocal excludedCount = 0\n\tlocal targets: { Tool } = {}\n\tlocal seen: { [Tool]: boolean } = {}\n\n\tlocal function scanRoot(root: Instance)\n\t\tfor _, obj in ipairs(root:GetDescendants()) do\n\t\t\tif obj:IsA(\"Tool\") and hasOreName(obj.Name) and not seen[obj] then\n\t\t\t\tseen[obj] = true\n\t\t\t\ttotalOre += 1\n\t\t\t\tif isInsideExcludedZone(obj, zones) then\n\t\t\t\t\texcludedCount += 1\n\t\t\t\telse\n\t\t\t\t\ttable.insert(targets, obj)\n\t\t\t\tend\n\t\t\tend\n\t\tend\n\tend\n\n\tif procGenItems then\n\t\tscanRoot(procGenItems)\n\tend\n\n\tfor _, suite in ipairs(suiteModels) do\n\t\tscanRoot(suite)\n\tend\n\n\treturn targets, totalOre, excludedCount, #suiteModels\nend\n\nlocal function getFoodTools(): { Tool }\n\tlocal procGenItems = findProcGenItems()\n\tif not procGenItems then\n\t\treturn {}\n\tend\n\n\tlocal zones = getExcludedZones()\n\tlocal targets: { Tool } = {}\n\tfor _, obj in ipairs(procGenItems:GetDescendants()) do\n\t\tif obj:IsA(\"Tool\") and isFoodToolName(obj.Name) and not isInsideExcludedZone(obj, zones) then\n\t\t\ttable.insert(targets, obj)\n\t\tend\n\tend\n\treturn targets\nend\n\nlocal function getRemainingInventoryTargets(character: Model, backpack: Backpack): { Tool }\n\tlocal remaining: { Tool } = {}\n\tfor _, item in ipairs(backpack:GetChildren()) do\n\t\tif item:IsA(\"Tool\") and hasDroppableName(item.Name) then\n\t\t\ttable.insert(remaining, item)\n\t\tend\n\tend\n\tfor _, item in ipairs(character:GetChildren()) do\n\t\tif item:IsA(\"Tool\") and hasDroppableName(item.Name) then\n\t\t\ttable.insert(remaining, item)\n\t\tend\n\tend\n\treturn remaining\nend\n\nlocal function getCharacterRig()\n\tlocal character = player.Character or player.CharacterAdded:Wait()\n\tlocal hrp = character:WaitForChild(\"HumanoidRootPart\") :: BasePart\n\tlocal humanoid = character:WaitForChild(\"Humanoid\") :: Humanoid\n\treturn character, hrp, humanoid\nend\n\nlocal function teleportCharacter(character: Model, hrp: BasePart, humanoid: Humanoid, cf: CFrame)\n\tif humanoid.Sit then\n\t\thumanoid.Sit = false\n\t\ttask.wait(0.05)\n\tend\n\thrp.AssemblyLinearVelocity = Vector3.zero\n\thrp.AssemblyAngularVelocity = Vector3.zero\n\tcharacter:PivotTo(cf)\n\ttask.wait(0.2)\nend\n\nlocal function getTargetTeleportCFrame(target: Instance, prompt: ProximityPrompt?): CFrame?\n\tif prompt and prompt.Parent and prompt.Parent:IsA(\"BasePart\") then\n\t\treturn prompt.Parent.CFrame * CFrame.new(0, 1.5, 0)\n\tend\n\tlocal handle = target:FindFirstChild(\"Handle\")\n\tif handle and handle:IsA(\"BasePart\") then\n\t\treturn handle.CFrame * CFrame.new(0, 1.5, 0)\n\tend\n\tif target:IsA(\"BasePart\") then\n\t\treturn target.CFrame * CFrame.new(0, 1.5, 0)\n\telseif target:IsA(\"Model\") then\n\t\treturn target:GetPivot() * CFrame.new(0, 1.5, 0)\n\tend\n\tlocal part = target:FindFirstChildWhichIsA(\"BasePart\", true)\n\tif part then\n\t\treturn part.CFrame * CFrame.new(0, 1.5, 0)\n\tend\n\treturn nil\nend\n\nlocal function dumpAllInventoryTargets(character: Model, hrp: BasePart, humanoid: Humanoid, scrapDropRemote: RemoteEvent)\n\tlocal backpack = player:WaitForChild(\"Backpack\") :: Backpack\n\tlocal maxAttempts = 30\n\tlocal attempts = 0\n\tlocal dropCount = 0\n\n\twhile isRunning and attempts < maxAttempts do\n\t\tlocal remaining = getRemainingInventoryTargets(character, backpack)\n\t\tif #remaining == 0 then\n\t\t\tbreak\n\t\tend\n\n\t\tteleportCharacter(character, hrp, humanoid, CFrame.new(targetPos))\n\t\ttask.wait(0.15)\n\n\t\tfor _, item in ipairs(remaining) do\n\t\t\tif not isRunning then\n\t\t\t\tbreak\n\t\t\tend\n\t\t\tif item.Parent == backpack or item.Parent == character then\n\t\t\t\tif item.Parent == backpack then\n\t\t\t\t\thumanoid:EquipTool(item)\n\t\t\t\t\ttask.wait(0.2)\n\t\t\t\tend\n\t\t\t\tscrapDropRemote:FireServer()\n\t\t\t\tdropCount += 1\n\t\t\t\tsetStatus(string.format(\"Dropping (%s): Total %d (Left: %d)\", item.Name, dropCount, #remaining))\n\t\t\t\ttask.wait(0.2)\n\t\t\tend\n\t\tend\n\n\t\tattempts += 1\n\t\ttask.wait(0.2)\n\tend\n\n\tlocal finalLeft = getRemainingInventoryTargets(character, backpack)\n\tif #finalLeft > 0 then\n\t\tsetStatus(string.format(\"Warning: %d target(s) remaining\", #finalLeft))\n\tend\nend\n\nlocal function collectToolsByList(\n\ttools: { Tool },\n\tcharacter: Model,\n\thrp: BasePart,\n\thumanoid: Humanoid,\n\tlabel: string,\n\tlimitCount: number\n)\n\tlocal firedCount = 0\n\tfor _, tool in ipairs(tools) do\n\t\tif not isRunning then\n\t\t\tbreak\n\t\tend\n\t\tif limitCount > 0 and firedCount >= limitCount then\n\t\t\tbreak\n\t\tend\n\n\t\tlocal zones = getExcludedZones()\n\t\tif tool.Parent and not isInsideExcludedZone(tool, zones) then\n\t\t\tlocal prompt = findProximityPrompt(tool)\n\t\t\tif prompt then\n\t\t\t\tlocal toolCFrame = getTargetTeleportCFrame(tool, prompt)\n\t\t\t\tif toolCFrame then\n\t\t\t\t\tsetStatus(string.format(\"Moving to %s (%s) (%d)\", label, tool.Name, firedCount + 1))\n\t\t\t\t\tteleportCharacter(character, hrp, humanoid, toolCFrame)\n\t\t\t\tend\n\n\t\t\t\tif tool.Parent and not isInsideExcludedZone(tool, zones) then\n\t\t\t\t\tif typeof(fireproximityprompt) == \"function\" then\n\t\t\t\t\t\tprompt.Enabled = true\n\t\t\t\t\t\tfireproximityprompt(prompt)\n\t\t\t\t\t\tfiredCount += 1\n\t\t\t\t\t\tsetStatus(string.format(\"%s Fired: %d (%s)\", label, firedCount, tool.Name))\n\t\t\t\t\telse\n\t\t\t\t\t\tsetStatus(\"Error: fireproximityprompt is unavailable\")\n\t\t\t\t\t\tisRunning = false\n\t\t\t\t\t\tbreak\n\t\t\t\t\tend\n\t\t\t\t\ttask.wait(0.25)\n\t\t\t\tend\n\t\t\telse\n\t\t\t\tsetStatus(\"No Prompt: \" .. tool.Name)\n\t\t\t\ttask.wait(0.05)\n\t\t\tend\n\t\tend\n\tend\nend\n\nlocal function triggerReviverPrompts(character: Model, hrp: BasePart, humanoid: Humanoid, scrapDropRemote: RemoteEvent)\n\tlocal reviverTargets, shelfCount, reviverCount = getReviverTargets()\n\tif reviverCount == 0 then\n\t\tsetStatus(string.format(\"No Reviver found (Shelf: %d / Reviver: 0)\", shelfCount))\n\t\treturn\n\tend\n\n\tlocal firedReviver = 0\n\tfor _, reviver in ipairs(reviverTargets) do\n\t\tif not isRunning then\n\t\t\tbreak\n\t\tend\n\t\tif reviver.Parent then\n\t\t\tlocal prompt = findProximityPrompt(reviver)\n\t\t\tif prompt then\n\t\t\t\tlocal reviverCFrame = getTargetTeleportCFrame(reviver, prompt)\n\t\t\t\tif reviverCFrame then\n\t\t\t\t\tsetStatus(\"Moving to Reviver...\")\n\t\t\t\t\tteleportCharacter(character, hrp, humanoid, reviverCFrame)\n\t\t\t\tend\n\t\t\t\tif typeof(fireproximityprompt) == \"function\" then\n\t\t\t\t\tprompt.Enabled = true\n\t\t\t\t\tfireproximityprompt(prompt)\n\t\t\t\t\tfiredReviver += 1\n\t\t\t\t\tsetStatus(string.format(\"Reviver Fired: %d/%d\", firedReviver, reviverCount))\n\t\t\t\tend\n\t\t\t\ttask.wait(0.25)\n\t\t\telse\n\t\t\t\tsetStatus(\"No Prompt on Reviver: \" .. reviver.Name)\n\t\t\tend\n\t\tend\n\tend\n\n\tif isRunning then\n\t\tsetStatus(\"Returning to target pos & dropping after Reviver...\")\n\t\tteleportCharacter(character, hrp, humanoid, CFrame.new(targetPos))\n\t\ttask.wait(0.2)\n\t\tdumpAllInventoryTargets(character, hrp, humanoid, scrapDropRemote)\n\tend\nend\n\nlocal function runLoop()\n\tlocal remotesFolder = ReplicatedStorage:FindFirstChild(\"Remotes\")\n\tlocal scrapDropRemote = remotesFolder and remotesFolder:FindFirstChild(\"ScrapDrop\")\n\tif not scrapDropRemote or not scrapDropRemote:IsA(\"RemoteEvent\") then\n\t\tsetStatus(\"Error: ScrapDrop RemoteEvent not found\")\n\t\tisRunning = false\n\t\ttoggleButton.Text = \"Start\"\n\t\ttoggleButton.BackgroundColor3 = Color3.fromRGB(46, 134, 222)\n\t\treturn\n\tend\n\n\twhile isRunning do\n\t\tupdateMaxCount()\n\n\t\tlocal character, hrp, humanoid = getCharacterRig()\n\t\tlocal backpack = player:WaitForChild(\"Backpack\") :: Backpack\n\n\t\tif #getRemainingInventoryTargets(character, backpack) > 0 then\n\t\t\tdumpAllInventoryTargets(character, hrp, humanoid, scrapDropRemote)\n\t\tend\n\n\t\tif not isRunning then\n\t\t\tbreak\n\t\tend\n\n\t\tlocal oreTools, totalOre, excludedCount, suiteCount = getTargetOreTools()\n\t\tlocal foodTools = getFoodTools()\n\t\tsetStatus(string.format(\"Ore: %d (Target: %d / Suite: %d) / Food: %d\", totalOre, #oreTools, suiteCount, #foodTools))\n\n\t\tif #oreTools == 0 and #foodTools == 0 then\n\t\t\ttriggerReviverPrompts(character, hrp, humanoid, scrapDropRemote)\n\t\t\tsetStatus(string.format(\"Done: 0 targets (Total Ore: %d / Excluded: %d)\", totalOre, excludedCount))\n\t\t\tbreak\n\t\tend\n\n\t\tif #oreTools > 0 then\n\t\t\tcollectToolsByList(oreTools, character, hrp, humanoid, \"Ore\", maxPromptCount)\n\t\t\tif not isRunning then\n\t\t\t\tbreak\n\t\t\tend\n\t\t\tsetStatus(\"Teleporting to Ore drop point...\")\n\t\t\tteleportCharacter(character, hrp, humanoid, CFrame.new(targetPos))\n\t\t\ttask.wait(0.25)\n\t\t\tdumpAllInventoryTargets(character, hrp, humanoid, scrapDropRemote)\n\t\tend\n\n\t\tif not isRunning then\n\t\t\tbreak\n\t\tend\n\n\t\tif #foodTools > 0 then\n\t\t\tcollectToolsByList(foodTools, character, hrp, humanoid, \"Carrot/Ham\", 0)\n\t\t\tif not isRunning then\n\t\t\t\tbreak\n\t\t\tend\n\t\t\tsetStatus(\"Teleporting to Carrot/Ham drop point...\")\n\t\t\tteleportCharacter(character, hrp, humanoid, CFrame.new(targetPos))\n\t\t\ttask.wait(0.25)\n\t\t\tdumpAllInventoryTargets(character, hrp, humanoid, scrapDropRemote)\n\t\tend\n\n\t\tif not isRunning then\n\t\t\tbreak\n\t\tend\n\n\t\ttriggerReviverPrompts(character, hrp, humanoid, scrapDropRemote)\n\n\t\ttask.wait(0.3)\n\tend\n\n\tisRunning = false\n\ttoggleButton.Text = \"Start\"\n\ttoggleButton.BackgroundColor3 = Color3.fromRGB(46, 134, 222)\nend\n\ntoggleButton.MouseButton1Click:Connect(function()\n\tif isRunning then\n\t\tisRunning = false\n\t\ttoggleButton.Text = \"Start\"\n\t\ttoggleButton.BackgroundColor3 = Color3.fromRGB(46, 134, 222)\n\t\tsetStatus(\"Stopped\")\n\telse\n\t\tupdateMaxCount()\n\t\tisRunning = true\n\t\ttoggleButton.Text = \"Stop\"\n\t\ttoggleButton.BackgroundColor3 = Color3.fromRGB(214, 69, 65)\n\t\tsetStatus(\"Starting...\")\n\t\ttask.spawn(runLoop)\n\tend\nend)",
+      "createdAt": "2026-12-09T07:47:01.522Z",
+      "updatedAt": "2026-12-09T07:47:01.522Z",
+      "categoryIds": [
+        "trending"
+      ],
+      "glyph": "dice",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
+      "id": "scriptblox-6b1915973abc304ca235bc5b",
+      "slug": "Universal-Script-Onrusha-Hub-or-Best-Hub-Supported-10-games-240221",
+      "source": "scriptblox",
+      "sourceLabel": "ScriptBlox",
+      "sourceUrl": "https://scriptblox.com/script/Universal-Script-Onrusha-Hub-or-Best-Hub-Supported-10-games-240221",
+      "title": "Onrusha Hub | Best Hub Supported 10+ games",
+      "game": "Throw An Egg Into Space",
+      "gameImage": "https://scriptblox.com/images/sb/rbx-27abc9b5312dd3548cb4789b22d71b0e-0b1340a2435e.png",
+      "author": "OnrushaHub",
       "authorVerified": false,
       "verified": false,
       "status": "working",
@@ -76,21 +112,22 @@
       "keyless": false,
       "universal": false,
       "tags": [
-        "Half Punch",
-        "Auto AI"
+        "Script",
+        "best script",
+        "best hub"
       ],
-      "views": 754,
+      "views": 328,
       "likes": 3,
-      "dislikes": 1,
-      "rating": 3.8,
-      "summary": "MY HUB — HALF PUNCH - Added Auto AI Engine ( Not Work For Big Map ) - Added Auto Get-Up - Added Auto Roll 380° - Added Auto Roll Aim - Added Speed Spin Roll - Added Auto Punch/Kick - Added Auto Lock Faces Enemy - Added Anti-Grab - Added…",
-      "code": "loadstring(game:HttpGet(\"https://api.jnkie.com/api/v1/loaders/public/b96aafeb0e6a1e0b631f125ea92537005c9eddf622691e885bafdeb8bb6bbfc0/download\"))()",
-      "createdAt": "2026-12-09T11:37:45.156Z",
-      "updatedAt": "2026-12-09T11:37:45.156Z",
+      "dislikes": 0,
+      "rating": 5,
+      "summary": "Toss tab Auto Toss toggle Top Zone Release toggle Use Lucky Throws toggle Auto Skip Reveal toggle Auto Collect Presents toggle Action Delay slider (0–3 s) Release Offset slider (−40 to 40 ms) Quick Auto Toss toggle (duplicate of Auto Tos…",
+      "code": "loadstring(game:HttpGet(\"https://www.onrusha.fun/onrusha\"))()",
+      "createdAt": "2026-12-09T08:47:19.496Z",
+      "updatedAt": "2026-12-09T08:47:19.496Z",
       "categoryIds": [
         "trending"
       ],
-      "glyph": "dice",
+      "glyph": "paw",
       "colors": [
         "#00F0FF",
         "#0066FF"
@@ -117,7 +154,7 @@
         "natural disaster",
         "ring part"
       ],
-      "views": 1939,
+      "views": 1953,
       "likes": 4,
       "dislikes": 0,
       "rating": 5,
@@ -155,7 +192,7 @@
         "Mobile",
         "Basically FNF Remix"
       ],
-      "views": 2150,
+      "views": 2164,
       "likes": 5,
       "dislikes": 1,
       "rating": 4.2,
@@ -193,7 +230,7 @@
         "throw an egg into space script",
         "throw an egg into space"
       ],
-      "views": 1795,
+      "views": 1802,
       "likes": 5,
       "dislikes": 0,
       "rating": 5,
@@ -205,42 +242,6 @@
         "trending"
       ],
       "glyph": "paw",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "scriptblox-6b197a6330f0807ccf77ae81",
-      "slug": "Arsenal-Tbao-Hub-240258",
-      "source": "scriptblox",
-      "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/Arsenal-Tbao-Hub-240258",
-      "title": "Tbao Hub",
-      "game": "[❄️] Arsenal",
-      "gameImage": "https://scriptblox.com/images/sb/rbx-5f8ce6ef6ecc8b0820d8ad0016055dd8-59b18c9da01e.png",
-      "author": "thaibao744435",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": true,
-      "universal": false,
-      "tags": [
-        "Keyless"
-      ],
-      "views": 863,
-      "likes": 3,
-      "dislikes": 0,
-      "rating": 5,
-      "summary": "Tbao Hub function no key Kill all Aimbot player Aim part Fov size Team check Wall check Show fov Enabled hitbox Team check No collision Hitbox value Hitbox transparency Inf ammo Fast reload Fire rate No recoil Atmosphere Atmosphere color…",
-      "code": "loadstring(game:HttpGet(\"https://raw.githubusercontent.com/thaibao7444/TbaoHub/refs/heads/main/TbaoHubArsenal\"))()",
-      "createdAt": "2026-12-09T15:57:23.425Z",
-      "updatedAt": "2026-12-09T15:57:23.425Z",
-      "categoryIds": [
-        "trending"
-      ],
-      "glyph": "dice",
       "colors": [
         "#00F0FF",
         "#0066FF"
@@ -267,7 +268,7 @@
         "keyless",
         "anime pixel legends"
       ],
-      "views": 1114,
+      "views": 1117,
       "likes": 4,
       "dislikes": 0,
       "rating": 5,
@@ -304,7 +305,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 12231,
+      "views": 12235,
       "likes": 4,
       "dislikes": 2,
       "rating": 3.3,
@@ -342,7 +343,7 @@
         "op",
         "undetected"
       ],
-      "views": 3454,
+      "views": 3457,
       "likes": 5,
       "dislikes": 0,
       "rating": 5,
@@ -380,7 +381,7 @@
         "southwest florida beta script",
         "southwest florida beta"
       ],
-      "views": 579,
+      "views": 580,
       "likes": 3,
       "dislikes": 0,
       "rating": 5,
@@ -418,7 +419,7 @@
         "automove",
         "bestmove"
       ],
-      "views": 2840,
+      "views": 2841,
       "likes": 4,
       "dislikes": 0,
       "rating": 5,
@@ -426,6 +427,44 @@
       "code": "loadstring(game:HttpGet(\"https://api.jnkie.com/api/v1/luascripts/public/0a07f7c916e2ae924ed8a566bb8a34f653366b99d62bce7080d723f196ebf698/download\"))()",
       "createdAt": "2026-12-10T15:58:37.850Z",
       "updatedAt": "2026-12-10T15:58:37.850Z",
+      "categoryIds": [
+        "trending"
+      ],
+      "glyph": "dice",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
+      "id": "scriptblox-6b1af18e95e1d17ff2e35d48",
+      "slug": "untitled-monkey-game-Snowy-Hub-or-Infinite-Stamina-Auto-StruggleAuto-Grab-and-More-240401",
+      "source": "scriptblox",
+      "sourceLabel": "ScriptBlox",
+      "sourceUrl": "https://scriptblox.com/script/untitled-monkey-game-Snowy-Hub-or-Infinite-Stamina-Auto-StruggleAuto-Grab-and-More-240401",
+      "title": "Snowy Hub | Infinite Stamina, Auto Struggle,Auto Grab & More",
+      "game": "[DOOM] untitled monkey game",
+      "gameImage": "https://scriptblox.com/images/sb/rbx-5acbaa91eb72a9100e570959089aae47-d4e9277def56.png",
+      "author": "snowy",
+      "authorVerified": true,
+      "verified": true,
+      "status": "working",
+      "premium": false,
+      "keyless": false,
+      "universal": false,
+      "tags": [
+        "Untitled Monkey",
+        "Untitled Monkey Script",
+        "Untitled Monkey Game script"
+      ],
+      "views": 762,
+      "likes": 3,
+      "dislikes": 0,
+      "rating": 5,
+      "summary": "Snowy Hub: Untitled Monkey Game Movement & Escape - Adjustable Speed & Leap Multipliers - Infinite Stamina & Reduced Leap Cooldown - Auto Struggle When Grabbed With Adjustable Mash Rate - Auto Use Your Perk When the Monster Is Nearby Tas…",
+      "code": "loadstring(game:HttpGet(\"https://flowauth.net/v1/ui/a87f00d9adf63658655fcd02ab86a4ef.lua\"))()",
+      "createdAt": "2026-12-10T18:38:06.854Z",
+      "updatedAt": "2026-12-10T18:38:06.854Z",
       "categoryIds": [
         "trending"
       ],
@@ -494,7 +533,7 @@
         "AlanUI",
         "Funky Friday"
       ],
-      "views": 1629,
+      "views": 1631,
       "likes": 6,
       "dislikes": 1,
       "rating": 4.3,
@@ -532,7 +571,7 @@
         "image uploader script keyless",
         "auto draw script keyless"
       ],
-      "views": 4591,
+      "views": 4593,
       "likes": 5,
       "dislikes": 1,
       "rating": 4.2,
@@ -606,7 +645,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 643,
+      "views": 644,
       "likes": 4,
       "dislikes": 0,
       "rating": 5,
@@ -644,7 +683,7 @@
         "flexer",
         "fps changer"
       ],
-      "views": 2385,
+      "views": 2386,
       "likes": 6,
       "dislikes": 0,
       "rating": 5,
@@ -682,7 +721,7 @@
         "bot",
         "discordbot"
       ],
-      "views": 226,
+      "views": 230,
       "likes": 6,
       "dislikes": 0,
       "rating": 5,
@@ -738,39 +777,255 @@
       ]
     },
     {
-      "id": "scriptblox-6b28052b2215fdf1b92a5a21",
-      "slug": "Universal-Script-OP-1800-SONGS-PIANO-AUTOPLAYER-FREE-and-UNIVERSAL-244391",
+      "id": "scriptblox-6b25306ef1a3bd2d8d93d7f2",
+      "slug": "Muscle-Legends-Virex-Hub-Supported-30-Games-850-features-243953",
       "source": "scriptblox",
       "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/Universal-Script-OP-1800-SONGS-PIANO-AUTOPLAYER-FREE-and-UNIVERSAL-244391",
-      "title": "[OP] 1800+ SONGS PIANO AUTOPLAYER FREE & UNIVERSAL",
-      "game": "Universal Script 📌",
-      "gameImage": "https://scriptblox.com/images/sb/0-1797784875910.png",
-      "author": "DrakkonAudios",
+      "sourceUrl": "https://scriptblox.com/script/Muscle-Legends-Virex-Hub-Supported-30-Games-850-features-243953",
+      "title": "Virex Hub Supported +30 Games +850 features",
+      "game": "🎄Muscle Legends [XMAS PASS]",
+      "gameImage": "https://scriptblox.com/images/sb/rbx-445ec13cdfdb598442a03dc8ec35cbe2-978f2ea5577d.png",
+      "author": "xxwozzylacoxx",
       "authorVerified": false,
       "verified": false,
       "status": "working",
       "premium": false,
       "keyless": false,
-      "universal": true,
+      "universal": false,
       "tags": [
-        "piano",
-        "autoplayer",
-        "midi"
+        "Virex",
+        "virex Hub",
+        "VirexOnTop"
       ],
-      "views": 963,
-      "likes": 3,
-      "dislikes": 1,
-      "rating": 3.8,
-      "summary": "1,700+ Songs, the best auto play, import ANY MIDI FILE AND PLAY ANY SONG YOU CAN FIND ONLINE with this tool. This tool is new and the auto play is great, i'd still love feedback please join the discord and let me know what you think! Tir…",
-      "code": "loadstring(game:HttpGet(\"https://talented-api.talented-hub.workers.dev/loader.lua\"))()",
-      "createdAt": "2026-12-20T16:41:16.282Z",
-      "updatedAt": "2026-12-20T16:41:16.282Z",
+      "views": 47,
+      "likes": 0,
+      "dislikes": 0,
+      "summary": "Farm Auto Farm Thread Speed ayarı Weight, Pushups, Handstands ve Situps seçenekleri Bu araçlarla birlikte çalışan OP Tools seçenekleri 6 farklı bölgede Treadmill Farm: Industrial Jungle Legends Mythical Spawn Tiny Gym Farm: Industrial Gy…",
+      "code": "loadstring(game:HttpGet(\"https://github.com/WozzyLaco/Kryvex-hub/raw/refs/heads/main/VirexLoader\"))()",
+      "createdAt": "2026-12-18T13:09:02.709Z",
+      "updatedAt": "2026-12-23T05:50:03.062Z",
       "categoryIds": [
-        "trending",
-        "new"
+        "trending"
       ],
       "glyph": "dice",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
+      "id": "scriptblox-6b2533e594e69960593c7609",
+      "slug": "ROB-RUSH-Auto-Pack-Silent-Aimbot-and-Tweenl-or-School-Hub-243955",
+      "source": "scriptblox",
+      "sourceLabel": "ScriptBlox",
+      "sourceUrl": "https://scriptblox.com/script/ROB-RUSH-Auto-Pack-Silent-Aimbot-and-Tweenl-or-School-Hub-243955",
+      "title": "Auto Pack, Silent Aimbot & Tweenl | School Hub",
+      "game": "ROB RUSH",
+      "gameImage": "https://scriptblox.com/images/sb/rbx-43ba2d9c22ae7ebaeb3647117aaec18f-d37fa4299964.png",
+      "author": "SchoolHub",
+      "authorVerified": false,
+      "verified": false,
+      "status": "working",
+      "premium": false,
+      "keyless": false,
+      "universal": false,
+      "tags": [
+        "Auto Pack",
+        "Loot Markers",
+        "Collections"
+      ],
+      "views": 47,
+      "likes": 0,
+      "dislikes": 0,
+      "summary": "In Rob Rush, you'll find Auto Pack under “Pack collections” on the Home tab of School Hub. At your home in Looty Sands, it packs complete sets from your bag when you own the matching collection module. The Money Cleaning Desk has its own…",
+      "code": "loadstring(game:HttpGet(\"https://raw.githubusercontent.com/suzukir987/School-Hub/main/loader.lua\"))()",
+      "createdAt": "2026-12-18T13:23:49.504Z",
+      "updatedAt": "2026-12-23T05:43:35.860Z",
+      "categoryIds": [
+        "trending"
+      ],
+      "glyph": "crosshair",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
+      "id": "scriptblox-6b253bb78e0cd77cfaea86ac",
+      "slug": "SEASON-3-DROPZONE-Aimbot-All-ESP-Chams-and-More-or-zeehub-243958",
+      "source": "scriptblox",
+      "sourceLabel": "ScriptBlox",
+      "sourceUrl": "https://scriptblox.com/script/SEASON-3-DROPZONE-Aimbot-All-ESP-Chams-and-More-or-zeehub-243958",
+      "title": "Aimbot, All ESP, Chams & More | zeehub",
+      "game": "[🎅🏼SEASON 3] DROPZONE",
+      "gameImage": "https://scriptblox.com/images/sb/rbx-9d58b55692fea08e58b84940cdb6ad54-fa5934e62267.png",
+      "author": "ZeeHub_",
+      "authorVerified": false,
+      "verified": false,
+      "status": "working",
+      "premium": false,
+      "keyless": false,
+      "universal": false,
+      "tags": [
+        "Script"
+      ],
+      "views": 39,
+      "likes": 0,
+      "dislikes": 0,
+      "summary": "# Visuals - Chams Player - [EVENT ONLY] ESP Socks 🎅🎄 - ESP Player - ESP Supply Drop - ESP Vehicle # Aimbot - Aim Mode - Aim Part (Head & Body) # Loot - All Loot # Config # Settings enjoy guys!",
+      "code": "loadstring(game:HttpGet(\"https://vampauth.com/v1/loaders/f5f19c1889d3b184f4ce62999da63a02.lua\"))()",
+      "createdAt": "2026-12-18T13:57:11.382Z",
+      "updatedAt": "2026-12-23T05:41:13.349Z",
+      "categoryIds": [
+        "trending"
+      ],
+      "glyph": "crosshair",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
+      "id": "scriptblox-6b254dc4b9f06226dc9e2f2b",
+      "slug": "Universal-Script-simple-notifications-243967",
+      "source": "scriptblox",
+      "sourceLabel": "ScriptBlox",
+      "sourceUrl": "https://scriptblox.com/script/Universal-Script-simple-notifications-243967",
+      "title": "neki's Custom Notifications Library",
+      "game": "Universal Script 📌",
+      "gameImage": "https://scriptblox.com/images/sb/0-1797693164598.png",
+      "author": "korealis",
+      "authorVerified": false,
+      "verified": false,
+      "status": "working",
+      "premium": false,
+      "keyless": true,
+      "universal": true,
+      "tags": [
+        "notifications",
+        "Keyless",
+        "Universal"
+      ],
+      "views": 89,
+      "likes": 0,
+      "dislikes": 0,
+      "summary": "you can check the source at github to see how it works. im too tired so i will paste the entire function code. function nekisnotificationslib.SendNotification(speed, r, g, b, duration, text, title, picture, subtext, titleFont, textFont)…",
+      "code": "-- copyright © 2026. nekikoreSource. All rights reserved.\nlocal nekisnotificationslib = {}\nlocal Players = game:GetService(\"Players\")\nlocal player = Players.LocalPlayer\n\nlocal function resolvePicture(picture)\n\tlocal userId\n\tif type(picture) == \"number\" then\n\t\tuserId = picture\n\telseif type(picture) == \"string\" and string.match(picture, \"^%d+$\") then\n\t\tuserId = tonumber(picture)\n\telseif type(picture) == \"string\" and picture ~= \"\" then\n\t\treturn picture\n\tend\n\n\tif userId then\n\t\tlocal ok, content, isReady = pcall(\n\t\t\tPlayers.GetUserThumbnailAsync,\n\t\t\tPlayers,\n\t\t\tuserId,\n\t\t\tEnum.ThumbnailType.HeadShot,\n\t\t\tEnum.ThumbnailSize.Size420x420\n\t\t)\n\t\tif ok and isReady then\n\t\t\treturn content\n\t\tend\n\tend\n\treturn nil\nend\n\nfunction nekisnotificationslib.SendNotification(speed, r, g, b, duration, text, title, picture, subtext, titleFont, textFont)\n\tassert(type(text) == \"string\" and text ~= \"\", \"SendNotification requires a non-empty text string\")\n\n\tr = r or 0\n\tg = g or 0\n\tb = b or 0\n\tspeed = speed or 0.4\n\tduration = duration or 3\n\ttitleFont = titleFont or Enum.Font.GothamBold\n\ttextFont = textFont or Enum.Font.Gotham\n\n\tlocal playerGui = player:WaitForChild(\"PlayerGui\")\n\n\tlocal notibase = Instance.new(\"ScreenGui\")\n\tnotibase.Name = \"NotificationGui\"\n\tnotibase.ResetOnSpawn = false\n\tnotibase.Parent = playerGui\n\n\tlocal notiframe = Instance.new(\"Frame\")\n\tnotiframe.Size = UDim2.new(0.4, 0, 0.2, 0)\n\tnotiframe.Position = UDim2.new(-0.4, 0, 0.05, 0)\n\tnotiframe.BackgroundColor3 = Color3.fromRGB(r, g, b)\n\tnotiframe.BorderSizePixel = 0\n\tnotiframe.Parent = notibase\n\n\tlocal hasPicture = (type(picture) == \"number\")\n\t\tor (type(picture) == \"string\" and picture ~= \"\")\n\tlocal textX = 0.04\n\tlocal textWidth = 0.92\n\n\tif hasPicture then\n\t\tlocal icon = Instance.new(\"ImageLabel\")\n\t\ticon.Name = \"Picture\"\n\t\ticon.Size = UDim2.new(0.22, 0, 0.76, 0)\n\t\ticon.Position = UDim2.new(0.03, 0, 0.12, 0)\n\t\ticon.BackgroundTransparency = 1\n\t\ticon.ScaleType = Enum.ScaleType.Fit\n\t\ticon.Parent = notiframe\n\n\t\ttask.spawn(function()\n\t\t\tlocal imageContent = resolvePicture(picture)\n\t\t\tif imageContent and icon.Parent then\n\t\t\t\ticon.Image = imageContent\n\t\t\tend\n\t\tend)\n\n\t\ttextX = 0.28\n\t\ttextWidth = 0.69\n\tend\n\n\tlocal hasTitle = type(title) == \"string\" and title ~= \"\"\n\tlocal hasSubtext = type(subtext) == \"string\" and subtext ~= \"\"\n\n\tif hasTitle then\n\t\tlocal titleLabel = Instance.new(\"TextLabel\")\n\t\ttitleLabel.Name = \"Title\"\n\t\ttitleLabel.Size = UDim2.new(textWidth, 0, 0.26, 0)\n\t\ttitleLabel.Position = UDim2.new(textX, 0, 0.08, 0)\n\t\ttitleLabel.BackgroundTransparency = 1\n\t\ttitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)\n\t\ttitleLabel.Font = titleFont\n\t\ttitleLabel.TextScaled = true\n\t\ttitleLabel.TextXAlignment = Enum.TextXAlignment.Left\n\t\ttitleLabel.Text = title\n\t\ttitleLabel.Parent = notiframe\n\tend\n\n\tlocal bodyY = hasTitle and 0.36 or 0.12\n\tlocal bodyHeight = 0.76\n\tif hasTitle and hasSubtext then\n\t\tbodyHeight = 0.36\n\telseif hasTitle or hasSubtext then\n\t\tbodyHeight = 0.52\n\tend\n\n\tlocal textLabel = Instance.new(\"TextLabel\")\n\ttextLabel.Name = \"Text\"\n\ttextLabel.Size = UDim2.new(textWidth, 0, bodyHeight, 0)\n\ttextLabel.Position = UDim2.new(textX, 0, bodyY, 0)\n\ttextLabel.BackgroundTransparency = 1\n\ttextLabel.TextColor3 = Color3.fromRGB(240, 240, 240)\n\ttextLabel.Font = textFont\n\ttextLabel.TextScaled = true\n\ttextLabel.TextWrapped = true\n\ttextLabel.TextXAlignment = Enum.TextXAlignment.Left\n\ttextLabel.Text = text\n\ttextLabel.Parent = notiframe\n\n\tif hasSubtext then\n\t\tlocal subtextLabel = Instance.new(\"TextLabel\")\n\t\tsubtextLabel.Name = \"Subtext\"\n\t\tsubtextLabel.Size = UDim2.new(textWidth, 0, 0.18, 0)\n\t\tsubtextLabel.Position = UDim2.new(textX, 0, 0.75, 0)\n\t\tsubtextLabel.BackgroundTransparency = 1\n\t\tsubtextLabel.TextColor3 = Color3.fromRGB(190, 190, 190)\n\t\tsubtextLabel.Font = textFont\n\t\tsubtextLabel.TextScaled = true\n\t\tsubtextLabel.TextXAlignment = Enum.TextXAlignment.Left\n\t\tsubtextLabel.Text = subtext\n\t\tsubtextLabel.Parent = notiframe\n\tend\n\n\tnotiframe:TweenPosition(\n\t\tUDim2.new(0.05, 0, 0.05, 0),\n\t\tEnum.EasingDirection.Out,\n\t\tEnum.EasingStyle.Quad,\n\t\tspeed,\n\t\ttrue\n\t)\n\n\ttask.delay(duration, function()\n\t\tif not notibase.Parent then return end\n\t\tnotiframe:TweenPosition(\n\t\t\tUDim2.new(-0.4, 0, 0.05, 0),\n\t\t\tEnum.EasingDirection.In,\n\t\t\tEnum.EasingStyle.Quad,\n\t\t\tspeed,\n\t\t\ttrue\n\t\t)\n\t\ttask.wait(speed + 0.05)\n\t\tnotibase:Destroy()\n\tend)\nend\n\nfunction nekisnotificationslib.TestNotification()\n\tnekisnotificationslib.SendNotification(\n\t\t0.4,\n\t\t40,\n\t\t40,\n\t\t45,\n\t\t3,\n\t\t\"TEST NOTIFICATION\",\n\t\t\"-- made by nekiko4 (or korealis) -- \",\n\t\t\"rbxassetid://10127171125\",\n\t\t\"made by a very noob scripter called korealis on scriptblox\",\n\t\tEnum.Font.GothamBold,\n\t\tEnum.Font.Gotham\n\t)\nend\n\nreturn nekisnotificationslib",
+      "createdAt": "2026-12-18T15:14:12.670Z",
+      "updatedAt": "2026-12-23T05:35:47.247Z",
+      "categoryIds": [
+        "trending"
+      ],
+      "glyph": "dice",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
+      "id": "scriptblox-6b251f9e489ee85e290b0ce0",
+      "slug": "Create-a-Cart-Ride-MFX-original-2026-18-12-243950",
+      "source": "scriptblox",
+      "sourceLabel": "ScriptBlox",
+      "sourceUrl": "https://scriptblox.com/script/Create-a-Cart-Ride-MFX-original-2026-18-12-243950",
+      "title": "MFX original 2026-18-12",
+      "game": "[🎄] Create a Cart Ride!",
+      "gameImage": "https://scriptblox.com/images/sb/rbx-6c5217343b7ca615031521fe3743b1e5-b19fbee009a2.png",
+      "author": "MFXBlox",
+      "authorVerified": false,
+      "verified": false,
+      "status": "working",
+      "premium": false,
+      "keyless": true,
+      "universal": false,
+      "tags": [
+        "Keyless"
+      ],
+      "views": 36,
+      "likes": 0,
+      "dislikes": 0,
+      "summary": "Its a simple script that works on one game. in the game settings tab you have a feature to teleport to the end. it works on almost every map. enjoy, if there issues let me know.",
+      "code": "-- LocalScript dat een draggable en resizeable GUI maakt met futuristische stijl\nlocal Players = game:GetService(\"Players\")\nlocal player = Players.LocalPlayer\nlocal playerGui = player:WaitForChild(\"PlayerGui\")\n\n-- ADMIN INSTELLING: vul hier de username in van de persoon die dit paneel mag zien.\n-- Als je hem leeg laat (\"\") is het paneel zichtbaar voor iedereen.\nlocal ADMIN_USERNAME = \"\"\n\n-- Maak de ScreenGui\nlocal screenGui = Instance.new(\"ScreenGui\")\nscreenGui.Name = \"DraggableGui\"\nscreenGui.ResetOnSpawn = false\nscreenGui.Parent = playerGui\n\n-- Admin zichtbaarheid: als ADMIN_USERNAME is ingevuld ziet alleen die speler het paneel.\n-- Als ADMIN_USERNAME leeg is (\"\"), ziet iedereen het paneel.\nif ADMIN_USERNAME ~= \"\" and player.Name ~= ADMIN_USERNAME then\n\tscreenGui:Destroy()\n\treturn\nend\n\n-- Maak het hoofdframe (draggable)\nlocal mainFrame = Instance.new(\"Frame\")\nmainFrame.Name = \"MainFrame\"\nmainFrame.Size = UDim2.new(0, 300, 0, 200)\nmainFrame.Position = UDim2.new(0.5, -150, 0.5, -100)\nmainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 25)\nmainFrame.BorderSizePixel = 0\nmainFrame.Parent = screenGui\n\n-- Futuristic glow effect\nlocal glow = Instance.new(\"UIStroke\")\nglow.Color = Color3.fromRGB(0, 255, 255)\nglow.Thickness = 2\nglow.Transparency = 0.5\nglow.Parent = mainFrame\n\n-- Gradient overlay voor moderne look\nlocal gradient = Instance.new(\"UIGradient\")\ngradient.Color = ColorSequence.new({\n\tColorSequenceKeypoint.new(0, Color3.fromRGB(20, 20, 40)),\n\tColorSequenceKeypoint.new(0.5, Color3.fromRGB(30, 30, 60)),\n\tColorSequenceKeypoint.new(1, Color3.fromRGB(20, 20, 40))\n})\ngradient.Rotation = 45\ngradient.Parent = mainFrame\n\n-- Corner radius voor moderne afgeronde hoeken\nlocal corner = Instance.new(\"UICorner\")\ncorner.CornerRadius = UDim.new(0, 12)\ncorner.Parent = mainFrame\n\n-- Maak een titelbalk voor draggen\nlocal titleBar = Instance.new(\"TextButton\")\ntitleBar.Name = \"TitleBar\"\ntitleBar.Size = UDim2.new(1, 0, 0, 35)\ntitleBar.BackgroundColor3 = Color3.fromRGB(0, 0, 0)\ntitleBar.BackgroundTransparency = 0.3\ntitleBar.BorderSizePixel = 0\ntitleBar.Text = \"\"\ntitleBar.Parent = mainFrame\n\n-- Title bar gradient\nlocal titleGradient = Instance.new(\"UIGradient\")\ntitleGradient.Color = ColorSequence.new({\n\tColorSequenceKeypoint.new(0, Color3.fromRGB(0, 150, 255)),\n\tColorSequenceKeypoint.new(0.5, Color3.fromRGB(0, 255, 200)),\n\tColorSequenceKeypoint.new(1, Color3.fromRGB(150, 0, 255))\n})\ntitleGradient.Rotation = 90\ntitleGradient.Parent = titleBar\n\n-- Title bar corner\nlocal titleCorner = Instance.new(\"UICorner\")\ntitleCorner.CornerRadius = UDim.new(0, 12)\ntitleCorner.Parent = titleBar\n\n-- Logo ImageLabel\nlocal logoImage = Instance.new(\"ImageLabel\")\nlogoImage.Name = \"LogoImage\"\nlogoImage.Size = UDim2.new(0, 30, 0, 30)\nlogoImage.Position = UDim2.new(0, 5, 0, 2.5)\nlogoImage.BackgroundTransparency = 1\nlogoImage.Image = \"rbxassetid://125927178815078\"\nlogoImage.ScaleType = Enum.ScaleType.Fit\nlogoImage.Parent = titleBar\n\n-- Logo glow effect\nlocal logoStroke = Instance.new(\"UIStroke\")\nlogoStroke.Color = Color3.fromRGB(0, 255, 255)\nlogoStroke.Thickness = 1\nlogoStroke.Transparency = 0.5\nlogoStroke.Parent = logoImage\n\n-- Titel tekst\nlocal titleLabel = Instance.new(\"TextLabel\")\ntitleLabel.Name = \"TitleLabel\"\ntitleLabel.Size = UDim2.new(1, -40, 1, 0)\ntitleLabel.Position = UDim2.new(0, 40, 0, 0)\ntitleLabel.BackgroundTransparency = 1\ntitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)\ntitleLabel.Text = \"MFX Official\"\ntitleLabel.TextSize = 18\ntitleLabel.Font = Enum.Font.GothamBold\ntitleLabel.TextXAlignment = Enum.TextXAlignment.Left\ntitleLabel.TextStrokeTransparency = 0.5\ntitleLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)\ntitleLabel.Parent = titleBar\n\n-- Glow effect op titel\nlocal titleStroke = Instance.new(\"UIStroke\")\ntitleStroke.Color = Color3.fromRGB(255, 255, 255)\ntitleStroke.Thickness = 1\ntitleStroke.Transparency = 0.7\ntitleStroke.Parent = titleBar\n\n-- Resize knop (rechts onder)\nlocal resizeButton = Instance.new(\"TextButton\")\nresizeButton.Name = \"ResizeButton\"\nresizeButton.Size = UDim2.new(0, 25, 0, 25)\nresizeButton.Position = UDim2.new(1, -25, 1, -25)\nresizeButton.BackgroundColor3 = Color3.fromRGB(0, 255, 255)\nresizeButton.BackgroundTransparency = 0.2\nresizeButton.BorderSizePixel = 0\nresizeButton.Text = \"⬋\"\nresizeButton.TextColor3 = Color3.fromRGB(0, 0, 0)\nresizeButton.TextSize = 16\nresizeButton.Font = Enum.Font.GothamBold\nresizeButton.Parent = mainFrame\n\n-- Resize button glow\nlocal resizeGlow = Instance.new(\"UIGradient\")\nresizeGlow.Color = ColorSequence.new({\n\tColorSequenceKeypoint.new(0, Color3.fromRGB(0, 255, 255)),\n\tColorSequenceKeypoint.new(1, Color3.fromRGB(0, 150, 255))\n})\nresizeGlow.Rotation = 45\nresizeGlow.Parent = resizeButton\n\nlocal resizeCorner = Instance.new(\"UICorner\")\nresizeCorner.CornerRadius = UDim.new(0, 6)\nresizeCorner.Parent = resizeButton\n\nlocal resizeStroke = Instance.new(\"UIStroke\")\nresizeStroke.Color = Color3.fromRGB(255, 255, 255)\nresizeStroke.Thickness = 1\nresizeStroke.Transparency = 0.5\nresizeStroke.Parent = resizeButton\n\n-- Tab bar container\nlocal tabBar = Instance.new(\"Frame\")\ntabBar.Name = \"TabBar\"\ntabBar.Size = UDim2.new(1, -10, 0, 40)\ntabBar.Position = UDim2.new(0, 5, 0, 40)\ntabBar.BackgroundTransparency = 1\ntabBar.Parent = mainFrame\n\n-- Player Settings knop\nlocal playerSettingsBtn = Instance.new(\"TextButton\")\nplayerSettingsBtn.Name = \"PlayerSettingsBtn\"\nplayerSettingsBtn.Size = UDim2.new(0.5, -5, 1, 0)\nplayerSettingsBtn.Position = UDim2.new(0, 0, 0, 0)\nplayerSettingsBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 50)\nplayerSettingsBtn.BackgroundTransparency = 0.3\nplayerSettingsBtn.BorderSizePixel = 0\nplayerSettingsBtn.Text = \"Player Settings\"\nplayerSettingsBtn.TextColor3 = Color3.fromRGB(150, 150, 150)\nplayerSettingsBtn.TextSize = 14\nplayerSettingsBtn.Font = Enum.Font.GothamBold\nplayerSettingsBtn.Parent = tabBar\n\nlocal playerBtnCorner = Instance.new(\"UICorner\")\nplayerBtnCorner.CornerRadius = UDim.new(0, 8)\nplayerBtnCorner.Parent = playerSettingsBtn\n\nlocal playerBtnStroke = Instance.new(\"UIStroke\")\nplayerBtnStroke.Color = Color3.fromRGB(0, 255, 255)\nplayerBtnStroke.Thickness = 1\nplayerBtnStroke.Transparency = 0.8\nplayerBtnStroke.Parent = playerSettingsBtn\n\n-- Game Settings knop\nlocal gameSettingsBtn = Instance.new(\"TextButton\")\ngameSettingsBtn.Name = \"GameSettingsBtn\"\ngameSettingsBtn.Size = UDim2.new(0.5, -5, 1, 0)\ngameSettingsBtn.Position = UDim2.new(0.5, 5, 0, 0)\ngameSettingsBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 50)\ngameSettingsBtn.BackgroundTransparency = 0.3\ngameSettingsBtn.BorderSizePixel = 0\ngameSettingsBtn.Text = \"Game Settings\"\ngameSettingsBtn.TextColor3 = Color3.fromRGB(0, 255, 255)\ngameSettingsBtn.TextSize = 14\ngameSettingsBtn.Font = Enum.Font.GothamBold\ngameSettingsBtn.Parent = tabBar\n\nlocal gameBtnCorner = Instance.new(\"UICorner\")\ngameBtnCorner.CornerRadius = UDim.new(0, 8)\ngameBtnCorner.Parent = gameSettingsBtn\n\nlocal gameBtnStroke = Instance.new(\"UIStroke\")\ngameBtnStroke.Color = Color3.fromRGB(0, 255, 255)\ngameBtnStroke.Thickness = 2\ngameBtnStroke.Transparency = 0.3\ngameBtnStroke.Parent = gameSettingsBtn\n\n-- Content frame container\nlocal contentFrame = Instance.new(\"Frame\")\ncontentFrame.Name = \"ContentFrame\"\ncontentFrame.Size = UDim2.new(1, -10, 1, -90)\ncontentFrame.Position = UDim2.new(0, 5, 0, 85)\ncontentFrame.BackgroundTransparency = 1\ncontentFrame.Parent = mainFrame\n\n-- Player Settings Frame (ScrollingFrame)\nlocal playerSettingsFrame = Instance.new(\"ScrollingFrame\")\nplayerSettingsFrame.Name = \"PlayerSettingsFrame\"\nplayerSettingsFrame.Size = UDim2.new(1, 0, 1, 0)\nplayerSettingsFrame.Position = UDim2.new(0, 0, 0, 0)\nplayerSettingsFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 40)\nplayerSettingsFrame.BorderSizePixel = 0\nplayerSettingsFrame.Visible = false\nplayerSettingsFrame.ScrollBarThickness = 8\nplayerSettingsFrame.ScrollBarImageColor3 = Color3.fromRGB(0, 255, 255)\nplayerSettingsFrame.ScrollBarImageTransparency = 0.5\nplayerSettingsFrame.ScrollingDirection = Enum.ScrollingDirection.Y\nplayerSettingsFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y\nplayerSettingsFrame.CanvasSize = UDim2.new(0, 0, 0, 0)\nplayerSettingsFrame.Parent = contentFrame\n\n-- Player Settings Frame styling\nlocal playerFrameGradient = Instance.new(\"UIGradient\")\nplayerFrameGradient.Color = ColorSequence.new({\n\tColorSequenceKeypoint.new(0, Color3.fromRGB(20, 20, 40)),\n\tColorSequenceKeypoint.new(0.5, Color3.fromRGB(30, 30, 60)),\n\tColorSequenceKeypoint.new(1, Color3.fromRGB(20, 20, 40))\n})\nplayerFrameGradient.Rotation = 45\nplayerFrameGradient.Parent = playerSettingsFrame\n\nlocal playerFrameCorner = Instance.new(\"UICorner\")\nplayerFrameCorner.CornerRadius = UDim.new(0, 8)\nplayerFrameCorner.Parent = playerSettingsFrame\n\nlocal playerFrameStroke = Instance.new(\"UIStroke\")\nplayerFrameStroke.Color = Color3.fromRGB(0, 255, 255)\nplayerFrameStroke.Thickness = 1\nplayerFrameStroke.Transparency = 0.5\nplayerFrameStroke.Parent = playerSettingsFrame\n\n-- UIListLayout voor automatische layout\nlocal playerListLayout = Instance.new(\"UIListLayout\")\nplayerListLayout.Name = \"PlayerListLayout\"\nplayerListLayout.Padding = UDim.new(0, 10)\nplayerListLayout.Parent = playerSettingsFrame\n\n-- Padding frame voor bovenkant\nlocal playerPaddingFrame = Instance.new(\"Frame\")\nplayerPaddingFrame.Name = \"PaddingFrame\"\nplayerPaddingFrame.Size = UDim2.new(1, 0, 0, 10)\nplayerPaddingFrame.BackgroundTransparency = 1\nplayerPaddingFrame.BorderSizePixel = 0\nplayerPaddingFrame.Parent = playerSettingsFrame\n\n-- Speed Booster Section\nlocal speedSection = Instance.new(\"Frame\")\nspeedSection.Name = \"SpeedSection\"\nspeedSection.Size = UDim2.new(1, -20, 0, 120)\nspeedSection.Position = UDim2.new(0, 10, 0, 0)\nspeedSection.BackgroundColor3 = Color3.fromRGB(25, 25, 50)\nspeedSection.BackgroundTransparency = 0.3\nspeedSection.BorderSizePixel = 0\nspeedSection.Parent = playerSettingsFrame\n\nlocal speedSectionCorner = Instance.new(\"UICorner\")\nspeedSectionCorner.CornerRadius = UDim.new(0, 6)\nspeedSectionCorner.Parent = speedSection\n\nlocal speedSectionStroke = Instance.new(\"UIStroke\")\nspeedSectionStroke.Color = Color3.fromRGB(0, 255, 255)\nspeedSectionStroke.Thickness = 1\nspeedSectionStroke.Transparency = 0.7\nspeedSectionStroke.Parent = speedSection\n\n-- Speed Booster Title\nlocal speedTitle = Instance.new(\"TextLabel\")\nspeedTitle.Name = \"SpeedTitle\"\nspeedTitle.Size = UDim2.new(1, 0, 0, 25)\nspeedTitle.Position = UDim2.new(0, 0, 0, 5)\nspeedTitle.BackgroundTransparency = 1\nspeedTitle.Text = \"⚡ SPEED BOOSTER ⚡\"\nspeedTitle.TextColor3 = Color3.fromRGB(0, 255, 255)\nspeedTitle.TextSize = 14\nspeedTitle.Font = Enum.Font.GothamBold\nspeedTitle.Parent = speedSection\n\n-- Toggle Switch\nlocal toggleFrame = Instance.new(\"Frame\")\ntoggleFrame.Name = \"ToggleFrame\"\ntoggleFrame.Size = UDim2.new(0, 60, 0, 30)\ntoggleFrame.Position = UDim2.new(0, 15, 0, 40)\ntoggleFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 60)\ntoggleFrame.BorderSizePixel = 0\ntoggleFrame.Parent = speedSection\n\nlocal toggleCorner = Instance.new(\"UICorner\")\ntoggleCorner.CornerRadius = UDim.new(0, 15)\ntoggleCorner.Parent = toggleFrame\n\nlocal toggleStroke = Instance.new(\"UIStroke\")\ntoggleStroke.Color = Color3.fromRGB(100, 100, 100)\ntoggleStroke.Thickness = 2\ntoggleStroke.Transparency = 0.3\ntoggleStroke.Parent = toggleFrame\n\nlocal toggleKnob = Instance.new(\"Frame\")\ntoggleKnob.Name = \"ToggleKnob\"\ntoggleKnob.Size = UDim2.new(0, 24, 0, 24)\ntoggleKnob.Position = UDim2.new(0, 3, 0, 3)\ntoggleKnob.BackgroundColor3 = Color3.fromRGB(150, 150, 150)\ntoggleKnob.BorderSizePixel = 0\ntoggleKnob.Parent = toggleFrame\n\nlocal toggleKnobCorner = Instance.new(\"UICorner\")\ntoggleKnobCorner.CornerRadius = UDim.new(0, 12)\ntoggleKnobCorner.Parent = toggleKnob\n\nlocal toggleKnobStroke = Instance.new(\"UIStroke\")\ntoggleKnobStroke.Color = Color3.fromRGB(200, 200, 200)\ntoggleKnobStroke.Thickness = 1\ntoggleKnobStroke.Transparency = 0.5\ntoggleKnobStroke.Parent = toggleKnob\n\nlocal toggleButton = Instance.new(\"TextButton\")\ntoggleButton.Name = \"ToggleButton\"\ntoggleButton.Size = UDim2.new(1, 0, 1, 0)\ntoggleButton.BackgroundTransparency = 1\ntoggleButton.Text = \"\"\ntoggleButton.Parent = toggleFrame\n\n-- Toggle Label\nlocal toggleLabel = Instance.new(\"TextLabel\")\ntoggleLabel.Name = \"ToggleLabel\"\ntoggleLabel.Size = UDim2.new(0, 100, 0, 30)\ntoggleLabel.Position = UDim2.new(0, 80, 0, 40)\ntoggleLabel.BackgroundTransparency = 1\ntoggleLabel.Text = \"Speed Boost: OFF\"\ntoggleLabel.TextColor3 = Color3.fromRGB(150, 150, 150)\ntoggleLabel.TextSize = 12\ntoggleLabel.Font = Enum.Font.Gotham\ntoggleLabel.TextXAlignment = Enum.TextXAlignment.Left\ntoggleLabel.Parent = speedSection\n\n-- Speed Slider\nlocal sliderContainer = Instance.new(\"Frame\")\nsliderContainer.Name = \"SliderContainer\"\nsliderContainer.Size = UDim2.new(1, -30, 0, 40)\nsliderContainer.Position = UDim2.new(0, 15, 0, 75)\nsliderContainer.BackgroundColor3 = Color3.fromRGB(30, 30, 50)\nsliderContainer.BorderSizePixel = 0\nsliderContainer.Parent = speedSection\n\nlocal sliderContainerCorner = Instance.new(\"UICorner\")\nsliderContainerCorner.CornerRadius = UDim.new(0, 6)\nsliderContainerCorner.Parent = sliderContainer\n\nlocal sliderContainerStroke = Instance.new(\"UIStroke\")\nsliderContainerStroke.Color = Color3.fromRGB(0, 255, 255)\nsliderContainerStroke.Thickness = 1\nsliderContainerStroke.Transparency = 0.7\nsliderContainerStroke.Parent = sliderContainer\n\n-- Slider Track\nlocal sliderTrack = Instance.new(\"Frame\")\nsliderTrack.Name = \"SliderTrack\"\nsliderTrack.Size = UDim2.new(1, -20, 0, 6)\nsliderTrack.Position = UDim2.new(0, 10, 0, 17)\nsliderTrack.BackgroundColor3 = Color3.fromRGB(40, 40, 60)\nsliderTrack.BorderSizePixel = 0\nsliderTrack.Parent = sliderContainer\n\nlocal sliderTrackCorner = Instance.new(\"UICorner\")\nsliderTrackCorner.CornerRadius = UDim.new(0, 3)\nsliderTrackCorner.Parent = sliderTrack\n\n-- Slider Fill\nlocal sliderFill = Instance.new(\"Frame\")\nsliderFill.Name = \"SliderFill\"\nsliderFill.Size = UDim2.new(0, 0, 1, 0)\nsliderFill.BackgroundColor3 = Color3.fromRGB(0, 255, 255)\nsliderFill.BorderSizePixel = 0\nsliderFill.Parent = sliderTrack\n\nlocal sliderFillCorner = Instance.new(\"UICorner\")\nsliderFillCorner.CornerRadius = UDim.new(0, 3)\nsliderFillCorner.Parent = sliderFill\n\n-- Slider Knob\nlocal sliderKnob = Instance.new(\"Frame\")\nsliderKnob.Name = \"SliderKnob\"\nsliderKnob.Size = UDim2.new(0, 18, 0, 18)\nsliderKnob.Position = UDim2.new(0, 0, 0, -6)\nsliderKnob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)\nsliderKnob.BorderSizePixel = 0\nsliderKnob.Parent = sliderTrack\n\nlocal sliderKnobCorner = Instance.new(\"UICorner\")\nsliderKnobCorner.CornerRadius = UDim.new(0, 9)\nsliderKnobCorner.Parent = sliderKnob\n\nlocal sliderKnobStroke = Instance.new(\"UIStroke\")\nsliderKnobStroke.Color = Color3.fromRGB(0, 255, 255)\nsliderKnobStroke.Thickness = 2\nsliderKnobStroke.Transparency = 0.3\nsliderKnobStroke.Parent = sliderKnob\n\n-- Slider Button\nlocal sliderButton = Instance.new(\"TextButton\")\nsliderButton.Name = \"SliderButton\"\nsliderButton.Size = UDim2.new(1, 0, 1, 0)\nsliderButton.BackgroundTransparency = 1\nsliderButton.Text = \"\"\nsliderButton.Parent = sliderContainer\n\n-- Speed Value Display\nlocal speedValueLabel = Instance.new(\"TextLabel\")\nspeedValueLabel.Name = \"SpeedValueLabel\"\nspeedValueLabel.Size = UDim2.new(0, 80, 0, 20)\nspeedValueLabel.Position = UDim2.new(1, -90, 0, 5)\nspeedValueLabel.BackgroundTransparency = 1\nspeedValueLabel.Text = \"Speed: 16\"\nspeedValueLabel.TextColor3 = Color3.fromRGB(0, 255, 255)\nspeedValueLabel.TextSize = 12\nspeedValueLabel.Font = Enum.Font.GothamBold\nspeedValueLabel.Parent = sliderContainer\n\n-- Jump Power Section\nlocal jumpSection = Instance.new(\"Frame\")\njumpSection.Name = \"JumpSection\"\njumpSection.Size = UDim2.new(1, -20, 0, 120)\njumpSection.Position = UDim2.new(0, 10, 0, 0)\njumpSection.BackgroundColor3 = Color3.fromRGB(25, 25, 50)\njumpSection.BackgroundTransparency = 0.3\njumpSection.BorderSizePixel = 0\njumpSection.Parent = playerSettingsFrame\n\nlocal jumpSectionCorner = Instance.new(\"UICorner\")\njumpSectionCorner.CornerRadius = UDim.new(0, 6)\njumpSectionCorner.Parent = jumpSection\n\nlocal jumpSectionStroke = Instance.new(\"UIStroke\")\njumpSectionStroke.Color = Color3.fromRGB(0, 255, 255)\njumpSectionStroke.Thickness = 1\njumpSectionStroke.Transparency = 0.7\njumpSectionStroke.Parent = jumpSection\n\n-- Jump Power Title\nlocal jumpTitle = Instance.new(\"TextLabel\")\njumpTitle.Name = \"JumpTitle\"\njumpTitle.Size = UDim2.new(1, 0, 0, 25)\njumpTitle.Position = UDim2.new(0, 0, 0, 5)\njumpTitle.BackgroundTransparency = 1\njumpTitle.Text = \"🚀 JUMP POWER 🚀\"\njumpTitle.TextColor3 = Color3.fromRGB(0, 255, 255)\njumpTitle.TextSize = 14\njumpTitle.Font = Enum.Font.GothamBold\njumpTitle.Parent = jumpSection\n\n-- Jump Toggle Switch\nlocal jumpToggleFrame = Instance.new(\"Frame\")\njumpToggleFrame.Name = \"JumpToggleFrame\"\njumpToggleFrame.Size = UDim2.new(0, 60, 0, 30)\njumpToggleFrame.Position = UDim2.new(0, 15, 0, 40)\njumpToggleFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 60)\njumpToggleFrame.BorderSizePixel = 0\njumpToggleFrame.Parent = jumpSection\n\nlocal jumpToggleCorner = Instance.new(\"UICorner\")\njumpToggleCorner.CornerRadius = UDim.new(0, 15)\njumpToggleCorner.Parent = jumpToggleFrame\n\nlocal jumpToggleStroke = Instance.new(\"UIStroke\")\njumpToggleStroke.Color = Color3.fromRGB(100, 100, 100)\njumpToggleStroke.Thickness = 2\njumpToggleStroke.Transparency = 0.3\njumpToggleStroke.Parent = jumpToggleFrame\n\nlocal jumpToggleKnob = Instance.new(\"Frame\")\njumpToggleKnob.Name = \"JumpToggleKnob\"\njumpToggleKnob.Size = UDim2.new(0, 24, 0, 24)\njumpToggleKnob.Position = UDim2.new(0, 3, 0, 3)\njumpToggleKnob.BackgroundColor3 = Color3.fromRGB(150, 150, 150)\njumpToggleKnob.BorderSizePixel = 0\njumpToggleKnob.Parent = jumpToggleFrame\n\nlocal jumpToggleKnobCorner = Instance.new(\"UICorner\")\njumpToggleKnobCorner.CornerRadius = UDim.new(0, 12)\njumpToggleKnobCorner.Parent = jumpToggleKnob\n\nlocal jumpToggleKnobStroke = Instance.new(\"UIStroke\")\njumpToggleKnobStroke.Color = Color3.fromRGB(200, 200, 200)\njumpToggleKnobStroke.Thickness = 1\njumpToggleKnobStroke.Transparency = 0.5\njumpToggleKnobStroke.Parent = jumpToggleKnob\n\nlocal jumpToggleButton = Instance.new(\"TextButton\")\njumpToggleButton.Name = \"JumpToggleButton\"\njumpToggleButton.Size = UDim2.new(1, 0, 1, 0)\njumpToggleButton.BackgroundTransparency = 1\njumpToggleButton.Text = \"\"\njumpToggleButton.Parent = jumpToggleFrame\n\n-- Jump Toggle Label\nlocal jumpToggleLabel = Instance.new(\"TextLabel\")\njumpToggleLabel.Name = \"JumpToggleLabel\"\njumpToggleLabel.Size = UDim2.new(0, 100, 0, 30)\njumpToggleLabel.Position = UDim2.new(0, 80, 0, 40)\njumpToggleLabel.BackgroundTransparency = 1\njumpToggleLabel.Text = \"Jump Boost: OFF\"\njumpToggleLabel.TextColor3 = Color3.fromRGB(150, 150, 150)\njumpToggleLabel.TextSize = 12\njumpToggleLabel.Font = Enum.Font.Gotham\njumpToggleLabel.TextXAlignment = Enum.TextXAlignment.Left\njumpToggleLabel.Parent = jumpSection\n\n-- Jump Power Slider\nlocal jumpSliderContainer = Instance.new(\"Frame\")\njumpSliderContainer.Name = \"JumpSliderContainer\"\njumpSliderContainer.Size = UDim2.new(1, -30, 0, 40)\njumpSliderContainer.Position = UDim2.new(0, 15, 0, 75)\njumpSliderContainer.BackgroundColor3 = Color3.fromRGB(30, 30, 50)\njumpSliderContainer.BorderSizePixel = 0\njumpSliderContainer.Parent = jumpSection\n\nlocal jumpSliderContainerCorner = Instance.new(\"UICorner\")\njumpSliderContainerCorner.CornerRadius = UDim.new(0, 6)\njumpSliderContainerCorner.Parent = jumpSliderContainer\n\nlocal jumpSliderContainerStroke = Instance.new(\"UIStroke\")\njumpSliderContainerStroke.Color = Color3.fromRGB(0, 255, 255)\njumpSliderContainerStroke.Thickness = 1\njumpSliderContainerStroke.Transparency = 0.7\njumpSliderContainerStroke.Parent = jumpSliderContainer\n\n-- Jump Slider Track\nlocal jumpSliderTrack = Instance.new(\"Frame\")\njumpSliderTrack.Name = \"JumpSliderTrack\"\njumpSliderTrack.Size = UDim2.new(1, -20, 0, 6)\njumpSliderTrack.Position = UDim2.new(0, 10, 0, 17)\njumpSliderTrack.BackgroundColor3 = Color3.fromRGB(40, 40, 60)\njumpSliderTrack.BorderSizePixel = 0\njumpSliderTrack.Parent = jumpSliderContainer\n\nlocal jumpSliderTrackCorner = Instance.new(\"UICorner\")\njumpSliderTrackCorner.CornerRadius = UDim.new(0, 3)\njumpSliderTrackCorner.Parent = jumpSliderTrack\n\n-- Jump Slider Fill\nlocal jumpSliderFill = Instance.new(\"Frame\")\njumpSliderFill.Name = \"JumpSliderFill\"\njumpSliderFill.Size = UDim2.new(0, 0, 1, 0)\njumpSliderFill.BackgroundColor3 = Color3.fromRGB(0, 255, 255)\njumpSliderFill.BorderSizePixel = 0\njumpSliderFill.Parent = jumpSliderTrack\n\nlocal jumpSliderFillCorner = Instance.new(\"UICorner\")\njumpSliderFillCorner.CornerRadius = UDim.new(0, 3)\njumpSliderFillCorner.Parent = jumpSliderFill\n\n-- Jump Slider Knob\nlocal jumpSliderKnob = Instance.new(\"Frame\")\njumpSliderKnob.Name = \"JumpSliderKnob\"\njumpSliderKnob.Size = UDim2.new(0, 18, 0, 18)\njumpSliderKnob.Position = UDim2.new(0, 0, 0, -6)\njumpSliderKnob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)\njumpSliderKnob.BorderSizePixel = 0\njumpSliderKnob.Parent = jumpSliderTrack\n\nlocal jumpSliderKnobCorner = Instance.new(\"UICorner\")\njumpSliderKnobCorner.CornerRadius = UDim.new(0, 9)\njumpSliderKnobCorner.Parent = jumpSliderKnob\n\nlocal jumpSliderKnobStroke = Instance.new(\"UIStroke\")\njumpSliderKnobStroke.Color = Color3.fromRGB(0, 255, 255)\njumpSliderKnobStroke.Thickness = 2\njumpSliderKnobStroke.Transparency = 0.3\njumpSliderKnobStroke.Parent = jumpSliderKnob\n\n-- Jump Slider Button\nlocal jumpSliderButton = Instance.new(\"TextButton\")\njumpSliderButton.Name = \"JumpSliderButton\"\njumpSliderButton.Size = UDim2.new(1, 0, 1, 0)\njumpSliderButton.BackgroundTransparency = 1\njumpSliderButton.Text = \"\"\njumpSliderButton.Parent = jumpSliderContainer\n\n-- Jump Value Display\nlocal jumpValueLabel = Instance.new(\"TextLabel\")\njumpValueLabel.Name = \"JumpValueLabel\"\njumpValueLabel.Size = UDim2.new(0, 80, 0, 20)\njumpValueLabel.Position = UDim2.new(1, -90, 0, 5)\njumpValueLabel.BackgroundTransparency = 1\njumpValueLabel.Text = \"Jump: 50\"\njumpValueLabel.TextColor3 = Color3.fromRGB(0, 255, 255)\njumpValueLabel.TextSize = 12\njumpValueLabel.Font = Enum.Font.GothamBold\njumpValueLabel.Parent = jumpSliderContainer\n\n-- Bottom padding frame voor scroll ruimte\nlocal playerBottomPadding = Instance.new(\"Frame\")\nplayerBottomPadding.Name = \"BottomPadding\"\nplayerBottomPadding.Size = UDim2.new(1, 0, 0, 10)\nplayerBottomPadding.BackgroundTransparency = 1\nplayerBottomPadding.BorderSizePixel = 0\nplayerBottomPadding.Parent = playerSettingsFrame\n\n-- Speed Booster Functionaliteit\nlocal Players = game:GetService(\"Players\")\nlocal LocalPlayer = Players.LocalPlayer\n\nlocal speedBoostEnabled = false\nlocal customSpeed = 16\nlocal MIN_SPEED = 16\nlocal MAX_SPEED = 100\n\nlocal function updateSpeed()\n\tlocal character = LocalPlayer.Character\n\tif character then\n\t\tlocal humanoid = character:FindFirstChildOfClass(\"Humanoid\")\n\t\tif humanoid then\n\t\t\tif speedBoostEnabled then\n\t\t\t\thumanoid.WalkSpeed = customSpeed\n\t\t\telse\n\t\t\t\thumanoid.WalkSpeed = 16\n\t\t\tend\n\t\tend\n\tend\nend\n\nlocal function updateToggleVisuals()\n\tif speedBoostEnabled then\n\t\t-- Toggle aan\n\t\ttoggleFrame.BackgroundColor3 = Color3.fromRGB(0, 150, 100)\n\t\ttoggleStroke.Color = Color3.fromRGB(0, 255, 150)\n\t\ttoggleKnob.Position = UDim2.new(0, 33, 0, 3)\n\t\ttoggleKnob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)\n\t\ttoggleKnobStroke.Color = Color3.fromRGB(0, 255, 150)\n\t\ttoggleLabel.Text = \"Speed Boost: ON\"\n\t\ttoggleLabel.TextColor3 = Color3.fromRGB(0, 255, 150)\n\telse\n\t\t-- Toggle uit\n\t\ttoggleFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 60)\n\t\ttoggleStroke.Color = Color3.fromRGB(100, 100, 100)\n\t\ttoggleKnob.Position = UDim2.new(0, 3, 0, 3)\n\t\ttoggleKnob.BackgroundColor3 = Color3.fromRGB(150, 150, 150)\n\t\ttoggleKnobStroke.Color = Color3.fromRGB(200, 200, 200)\n\t\ttoggleLabel.Text = \"Speed Boost: OFF\"\n\t\ttoggleLabel.TextColor3 = Color3.fromRGB(150, 150, 150)\n\tend\nend\n\nlocal function updateSliderVisuals()\n\tlocal percentage = (customSpeed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED)\n\tsliderFill.Size = UDim2.new(percentage, 0, 1, 0)\n\tsliderKnob.Position = UDim2.new(percentage, -9, 0, -6)\n\tspeedValueLabel.Text = \"Speed: \" .. tostring(customSpeed)\nend\n\n-- Toggle Click Event\ntoggleButton.MouseButton1Click:Connect(function()\n\tspeedBoostEnabled = not speedBoostEnabled\n\tupdateToggleVisuals()\n\tupdateSpeed()\nend)\n\n-- Slider Dragging Functionaliteit\nlocal isDragging = false\nlocal sliderUserInputService = game:GetService(\"UserInputService\")\n\nlocal function updateSliderFromPosition(inputPosition)\n\tlocal sliderSize = sliderTrack.AbsoluteSize.X\n\tlocal relativePosition = inputPosition.X - sliderTrack.AbsolutePosition.X\n\tlocal percentage = math.clamp(relativePosition / sliderSize, 0, 1)\n\t\n\tcustomSpeed = math.floor(MIN_SPEED + percentage * (MAX_SPEED - MIN_SPEED))\n\tupdateSliderVisuals()\n\t\n\tif speedBoostEnabled then\n\t\tupdateSpeed()\n\tend\nend\n\nsliderButton.MouseButton1Down:Connect(function()\n\tisDragging = true\n\tupdateSliderFromPosition(sliderUserInputService:GetMouseLocation())\nend)\n\nsliderUserInputService.InputEnded:Connect(function(input)\n\tif input.UserInputType == Enum.UserInputType.MouseButton1 then\n\t\tisDragging = false\n\tend\nend)\n\nsliderUserInputService.InputChanged:Connect(function(input)\n\tif isDragging and input.UserInputType == Enum.UserInputType.MouseMovement then\n\t\tupdateSliderFromPosition(sliderUserInputService:GetMouseLocation())\n\tend\nend)\n\n-- Character spawn event om snelheid te behouden\nLocalPlayer.CharacterAdded:Connect(function(character)\n\ttask.wait(1) -- Wacht tot character volledig geladen is\n\tupdateSpeed()\n\tupdateJumpPower()\nend)\n\n-- Initialisatie\nupdateToggleVisuals()\nupdateSliderVisuals()\n\n-- Initieel snelheid toepassen als character bestaat\nif LocalPlayer.Character then\n\tupdateSpeed()\nend\n\n-- Jump Power Functionaliteit\nlocal jumpBoostEnabled = false\nlocal customJumpPower = 50\nlocal MIN_JUMP = 50\nlocal MAX_JUMP = 100\n\nlocal function updateJumpPower()\n\tlocal character = LocalPlayer.Character\n\tif character then\n\t\tlocal humanoid = character:FindFirstChildOfClass(\"Humanoid\")\n\t\tif humanoid then\n\t\t\tif jumpBoostEnabled then\n\t\t\t\thumanoid.JumpPower = customJumpPower\n\t\t\telse\n\t\t\t\thumanoid.JumpPower = 50\n\t\t\tend\n\t\tend\n\tend\nend\n\nlocal function updateJumpToggleVisuals()\n\tif jumpBoostEnabled then\n\t\t-- Toggle aan\n\t\tjumpToggleFrame.BackgroundColor3 = Color3.fromRGB(0, 150, 100)\n\t\tjumpToggleStroke.Color = Color3.fromRGB(0, 255, 150)\n\t\tjumpToggleKnob.Position = UDim2.new(0, 33, 0, 3)\n\t\tjumpToggleKnob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)\n\t\tjumpToggleKnobStroke.Color = Color3.fromRGB(0, 255, 150)\n\t\tjumpToggleLabel.Text = \"Jump Boost: ON\"\n\t\tjumpToggleLabel.TextColor3 = Color3.fromRGB(0, 255, 150)\n\telse\n\t\t-- Toggle uit\n\t\tjumpToggleFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 60)\n\t\tjumpToggleStroke.Color = Color3.fromRGB(100, 100, 100)\n\t\tjumpToggleKnob.Position = UDim2.new(0, 3, 0, 3)\n\t\tjumpToggleKnob.BackgroundColor3 = Color3.fromRGB(150, 150, 150)\n\t\tjumpToggleKnobStroke.Color = Color3.fromRGB(200, 200, 200)\n\t\tjumpToggleLabel.Text = \"Jump Boost: OFF\"\n\t\tjumpToggleLabel.TextColor3 = Color3.fromRGB(150, 150, 150)\n\tend\nend\n\nlocal function updateJumpSliderVisuals()\n\tlocal percentage = (customJumpPower - MIN_JUMP) / (MAX_JUMP - MIN_JUMP)\n\tjumpSliderFill.Size = UDim2.new(percentage, 0, 1, 0)\n\tjumpSliderKnob.Position = UDim2.new(percentage, -9, 0, -6)\n\tjumpValueLabel.Text = \"Jump: \" .. tostring(customJumpPower)\nend\n\n-- Jump Toggle Click Event\njumpToggleButton.MouseButton1Click:Connect(function()\n\tjumpBoostEnabled = not jumpBoostEnabled\n\tupdateJumpToggleVisuals()\n\tupdateJumpPower()\nend)\n\n-- Jump Slider Dragging Functionaliteit\nlocal isJumpDragging = false\n\nlocal function updateJumpSliderFromPosition(inputPosition)\n\tlocal sliderSize = jumpSliderTrack.AbsoluteSize.X\n\tlocal relativePosition = inputPosition.X - jumpSliderTrack.AbsolutePosition.X\n\tlocal percentage = math.clamp(relativePosition / sliderSize, 0, 1)\n\t\n\tcustomJumpPower = math.floor(MIN_JUMP + percentage * (MAX_JUMP - MIN_JUMP))\n\tupdateJumpSliderVisuals()\n\t\n\tif jumpBoostEnabled then\n\t\tupdateJumpPower()\n\tend\nend\n\njumpSliderButton.MouseButton1Down:Connect(function()\n\tisJumpDragging = true\n\tupdateJumpSliderFromPosition(sliderUserInputService:GetMouseLocation())\nend)\n\nsliderUserInputService.InputEnded:Connect(function(input)\n\tif input.UserInputType == Enum.UserInputType.MouseButton1 then\n\t\tisJumpDragging = false\n\tend\nend)\n\nsliderUserInputService.InputChanged:Connect(function(input)\n\tif isJumpDragging and input.UserInputType == Enum.UserInputType.MouseMovement then\n\t\tupdateJumpSliderFromPosition(sliderUserInputService:GetMouseLocation())\n\tend\nend)\n\n-- Initialisatie Jump Power\nupdateJumpToggleVisuals()\nupdateJumpSliderVisuals()\n\n-- Initieel jump power toepassen als character bestaat\nif LocalPlayer.Character then\n\tupdateJumpPower()\nend\n\n-- Game Settings Frame (ScrollingFrame)\nlocal gameSettingsFrame = Instance.new(\"ScrollingFrame\")\ngameSettingsFrame.Name = \"GameSettingsFrame\"\ngameSettingsFrame.Size = UDim2.new(1, 0, 1, 0)\ngameSettingsFrame.Position = UDim2.new(0, 0, 0, 0)\ngameSettingsFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 40)\ngameSettingsFrame.BorderSizePixel = 0\ngameSettingsFrame.Visible = true\ngameSettingsFrame.ScrollBarThickness = 8\ngameSettingsFrame.ScrollBarImageColor3 = Color3.fromRGB(0, 255, 255)\ngameSettingsFrame.ScrollBarImageTransparency = 0.5\ngameSettingsFrame.ScrollingDirection = Enum.ScrollingDirection.Y\ngameSettingsFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y\ngameSettingsFrame.CanvasSize = UDim2.new(0, 0, 0, 0)\ngameSettingsFrame.Parent = contentFrame\n\n-- Game Settings Frame styling\nlocal gameFrameGradient = Instance.new(\"UIGradient\")\ngameFrameGradient.Color = ColorSequence.new({\n\tColorSequenceKeypoint.new(0, Color3.fromRGB(20, 20, 40)),\n\tColorSequenceKeypoint.new(0.5, Color3.fromRGB(30, 30, 60)),\n\tColorSequenceKeypoint.new(1, Color3.fromRGB(20, 20, 40))\n})\ngameFrameGradient.Rotation = 45\ngameFrameGradient.Parent = gameSettingsFrame\n\nlocal gameFrameCorner = Instance.new(\"UICorner\")\ngameFrameCorner.CornerRadius = UDim.new(0, 8)\ngameFrameCorner.Parent = gameSettingsFrame\n\nlocal gameFrameStroke = Instance.new(\"UIStroke\")\ngameFrameStroke.Color = Color3.fromRGB(0, 255, 255)\ngameFrameStroke.Thickness = 1\ngameFrameStroke.Transparency = 0.5\ngameFrameStroke.Parent = gameSettingsFrame\n\n-- UIListLayout voor automatische layout\nlocal gameListLayout = Instance.new(\"UIListLayout\")\ngameListLayout.Name = \"GameListLayout\"\ngameListLayout.Padding = UDim.new(0, 10)\ngameListLayout.Parent = gameSettingsFrame\n\n-- Padding frame voor bovenkant\nlocal gamePaddingFrame = Instance.new(\"Frame\")\ngamePaddingFrame.Name = \"PaddingFrame\"\ngamePaddingFrame.Size = UDim2.new(1, 0, 0, 10)\ngamePaddingFrame.BackgroundTransparency = 1\ngamePaddingFrame.BorderSizePixel = 0\ngamePaddingFrame.Parent = gameSettingsFrame\n\n-- Teleport Section (Tp to finish)\nlocal tpSection = Instance.new(\"Frame\")\ntpSection.Name = \"TpSection\"\ntpSection.Size = UDim2.new(1, -20, 0, 120)\ntpSection.Position = UDim2.new(0, 10, 0, 0)\ntpSection.BackgroundColor3 = Color3.fromRGB(25, 25, 50)\ntpSection.BackgroundTransparency = 0.3\ntpSection.BorderSizePixel = 0\ntpSection.Parent = gameSettingsFrame\n\nlocal tpSectionCorner = Instance.new(\"UICorner\")\ntpSectionCorner.CornerRadius = UDim.new(0, 6)\ntpSectionCorner.Parent = tpSection\n\nlocal tpSectionStroke = Instance.new(\"UIStroke\")\ntpSectionStroke.Color = Color3.fromRGB(0, 255, 255)\ntpSectionStroke.Thickness = 1\ntpSectionStroke.Transparency = 0.7\ntpSectionStroke.Parent = tpSection\n\nlocal tpTitle = Instance.new(\"TextLabel\")\ntpTitle.Name = \"TpTitle\"\ntpTitle.Size = UDim2.new(1, 0, 0, 25)\ntpTitle.Position = UDim2.new(0, 0, 0, 5)\ntpTitle.BackgroundTransparency = 1\ntpTitle.Text = \"🏁 TELEPORT 🏁\"\ntpTitle.TextColor3 = Color3.fromRGB(0, 255, 255)\ntpTitle.TextSize = 14\ntpTitle.Font = Enum.Font.GothamBold\ntpTitle.Parent = tpSection\n\nlocal tpStatusLabel = Instance.new(\"TextLabel\")\ntpStatusLabel.Name = \"TpStatusLabel\"\ntpStatusLabel.Size = UDim2.new(1, -30, 0, 20)\ntpStatusLabel.Position = UDim2.new(0, 15, 0, 35)\ntpStatusLabel.BackgroundTransparency = 1\ntpStatusLabel.Text = \"\"\ntpStatusLabel.TextColor3 = Color3.fromRGB(150, 150, 150)\ntpStatusLabel.TextSize = 12\ntpStatusLabel.Font = Enum.Font.Gotham\ntpStatusLabel.TextXAlignment = Enum.TextXAlignment.Left\ntpStatusLabel.Parent = tpSection\n\nlocal tpButton = Instance.new(\"TextButton\")\ntpButton.Name = \"TpToFinishBtn\"\ntpButton.Size = UDim2.new(1, -30, 0, 40)\ntpButton.Position = UDim2.new(0, 15, 0, 60)\ntpButton.BackgroundColor3 = Color3.fromRGB(30, 30, 50)\ntpButton.BackgroundTransparency = 0.3\ntpButton.BorderSizePixel = 0\ntpButton.Text = \"Tp to finish\"\ntpButton.TextColor3 = Color3.fromRGB(0, 255, 255)\ntpButton.TextSize = 14\ntpButton.Font = Enum.Font.GothamBold\ntpButton.Parent = tpSection\n\nlocal tpButtonCorner = Instance.new(\"UICorner\")\ntpButtonCorner.CornerRadius = UDim.new(0, 6)\ntpButtonCorner.Parent = tpButton\n\nlocal tpButtonStroke = Instance.new(\"UIStroke\")\ntpButtonStroke.Color = Color3.fromRGB(0, 255, 255)\ntpButtonStroke.Thickness = 1\ntpButtonStroke.Transparency = 0.5\ntpButtonStroke.Parent = tpButton\n\n-- Tp to finish functionaliteit\nlocal function findHighestNumberModel()\n\tlocal cartRide = workspace:FindFirstChild(\"CartRideWorkspace\")\n\tif not cartRide then return nil, nil end\n\tlocal objects = cartRide:FindFirstChild(\"Objects\")\n\tif not objects then return nil, nil end\n\n\tlocal bestModel = nil\n\tlocal bestNumber = -1\n\tfor _, child in ipairs(objects:GetChildren()) do\n\t\tlocal levelSpawn = child:FindFirstChild(\"LevelSpawn\")\n\t\tif levelSpawn then\n\t\t\tlocal bbg = levelSpawn:FindFirstChild(\"BBG\")\n\t\t\tif bbg then\n\t\t\t\tlocal textLabel = bbg:FindFirstChild(\"TextLabel\")\n\t\t\t-- Kijk alleen naar het getal in de tekst, de rest van de tekst kan willekeurig zijn\n\t\t\tif textLabel and textLabel:IsA(\"TextLabel\") then\n\t\t\t\tlocal number = tonumber(string.match(textLabel.Text, \"%d+\"))\n\t\t\t\tif number and number > bestNumber then\n\t\t\t\t\tbestNumber = number\n\t\t\t\t\tbestModel = child\n\t\t\t\tend\n\t\t\tend\n\t\t\tend\n\t\tend\n\tend\n\treturn bestModel, bestNumber\nend\n\ntpButton.MouseButton1Click:Connect(function()\n\t-- De CartRideWorkspace wordt mogelijk pas tijdens runtime aangemaakt, wacht er kort op\n\tif not workspace:FindFirstChild(\"CartRideWorkspace\") then\n\t\tworkspace:WaitForChild(\"CartRideWorkspace\", 10)\n\tend\n\n\tlocal bestModel, bestNumber = findHighestNumberModel()\n\tif not bestModel then\n\t\ttpStatusLabel.Text = \"No level found!\"\n\t\ttpStatusLabel.TextColor3 = Color3.fromRGB(255, 80, 80)\n\t\treturn\n\tend\n\n\tlocal character = player.Character\n\tif not character or not character:FindFirstChild(\"HumanoidRootPart\") then\n\t\ttpStatusLabel.Text = \"No character to teleport!\"\n\t\ttpStatusLabel.TextColor3 = Color3.fromRGB(255, 80, 80)\n\t\treturn\n\tend\n\n\tcharacter:PivotTo(bestModel:GetPivot() + Vector3.new(0, 5, 0))\n\ttpStatusLabel.Text = \"Teleported to level \" .. tostring(bestNumber) .. \"!\"\n\ttpStatusLabel.TextColor3 = Color3.fromRGB(0, 255, 150)\nend)\n\n-- Tab switching functionaliteit met animatie\nlocal currentTab = \"GameSettings\"\nlocal isAnimating = false\n\nlocal function updateButtonStyles()\n\tif currentTab == \"PlayerSettings\" then\n\t\t-- Player Settings actief\n\t\tplayerSettingsBtn.TextColor3 = Color3.fromRGB(0, 255, 255)\n\t\tplayerSettingsBtn.BackgroundColor3 = Color3.fromRGB(0, 100, 150)\n\t\tplayerSettingsBtn.BackgroundTransparency = 0.2\n\t\tplayerBtnStroke.Thickness = 2\n\t\tplayerBtnStroke.Transparency = 0.3\n\t\t\n\t\t-- Game Settings inactief\n\t\tgameSettingsBtn.TextColor3 = Color3.fromRGB(150, 150, 150)\n\t\tgameSettingsBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 50)\n\t\tgameSettingsBtn.BackgroundTransparency = 0.3\n\t\tgameBtnStroke.Thickness = 1\n\t\tgameBtnStroke.Transparency = 0.8\n\telse\n\t\t-- Game Settings actief\n\t\tgameSettingsBtn.TextColor3 = Color3.fromRGB(0, 255, 255)\n\t\tgameSettingsBtn.BackgroundColor3 = Color3.fromRGB(0, 100, 150)\n\t\tgameSettingsBtn.BackgroundTransparency = 0.2\n\t\tgameBtnStroke.Thickness = 2\n\t\tgameBtnStroke.Transparency = 0.3\n\t\t\n\t\t-- Player Settings inactief\n\t\tplayerSettingsBtn.TextColor3 = Color3.fromRGB(150, 150, 150)\n\t\tplayerSettingsBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 50)\n\t\tplayerSettingsBtn.BackgroundTransparency = 0.3\n\t\tplayerBtnStroke.Thickness = 1\n\t\tplayerBtnStroke.Transparency = 0.8\n\tend\nend\n\nlocal function switchTab(tabName)\n\tif isAnimating or currentTab == tabName then return end\n\tisAnimating = true\n\t\n\t-- Fade out current frame\n\tlocal currentFrame = currentTab == \"PlayerSettings\" and playerSettingsFrame or gameSettingsFrame\n\tlocal newFrame = tabName == \"PlayerSettings\" and playerSettingsFrame or gameSettingsFrame\n\t\n\t-- Animate fade out (using ImageLabel overlay for smooth fade)\n\tlocal fadeOverlay = Instance.new(\"Frame\")\n\tfadeOverlay.Name = \"FadeOverlay\"\n\tfadeOverlay.Size = UDim2.new(1, 0, 1, 0)\n\tfadeOverlay.Position = UDim2.new(0, 0, 0, 0)\n\tfadeOverlay.BackgroundColor3 = Color3.fromRGB(20, 20, 40)\n\tfadeOverlay.BackgroundTransparency = 0\n\tfadeOverlay.BorderSizePixel = 0\n\tfadeOverlay.ZIndex = 10\n\tfadeOverlay.Parent = currentFrame\n\t\n\tfor i = 1, 10 do\n\t\tfadeOverlay.BackgroundTransparency = i / 10\n\t\ttask.wait(0.02)\n\tend\n\t\n\t-- Switch frames\n\tcurrentFrame.Visible = false\n\tfadeOverlay:Destroy()\n\tnewFrame.Visible = true\n\t\n\t-- Animate fade in\n\tlocal fadeInOverlay = Instance.new(\"Frame\")\n\tfadeInOverlay.Name = \"FadeInOverlay\"\n\tfadeInOverlay.Size = UDim2.new(1, 0, 1, 0)\n\tfadeInOverlay.Position = UDim2.new(0, 0, 0, 0)\n\tfadeInOverlay.BackgroundColor3 = Color3.fromRGB(20, 20, 40)\n\tfadeInOverlay.BackgroundTransparency = 1\n\tfadeInOverlay.BorderSizePixel = 0\n\tfadeInOverlay.ZIndex = 10\n\tfadeInOverlay.Parent = newFrame\n\t\n\tfor i = 1, 10 do\n\t\tfadeInOverlay.BackgroundTransparency = 1 - (i / 10)\n\t\ttask.wait(0.02)\n\tend\n\t\n\tfadeInOverlay:Destroy()\n\tcurrentTab = tabName\n\tupdateButtonStyles()\n\tisAnimating = false\nend\n\n-- Button click events\nplayerSettingsBtn.MouseButton1Click:Connect(function()\n\tswitchTab(\"PlayerSettings\")\nend)\n\ngameSettingsBtn.MouseButton1Click:Connect(function()\n\tswitchTab(\"GameSettings\")\nend)\n\n-- Initialize button styles\nupdateButtonStyles()\n\n-- Dragging functionaliteit\nlocal dragging = false\nlocal dragStart = nil\nlocal startPos = nil\nlocal UserInputService = game:GetService(\"UserInputService\")\n\ntitleBar.MouseButton1Down:Connect(function()\n\tdragging = true\n\tdragStart = UserInputService:GetMouseLocation()\n\tstartPos = mainFrame.Position\nend)\n\nUserInputService.InputChanged:Connect(function(input)\n\tif dragging and input.UserInputType == Enum.UserInputType.MouseMovement then\n\t\tlocal mousePos = UserInputService:GetMouseLocation()\n\t\tlocal delta = mousePos - dragStart\n\t\tmainFrame.Position = UDim2.new(\n\t\t\tstartPos.X.Scale,\n\t\t\tstartPos.X.Offset + delta.X,\n\t\t\tstartPos.Y.Scale,\n\t\t\tstartPos.Y.Offset + delta.Y\n\t\t)\n\tend\nend)\n\n-- Resize functionaliteit\nlocal resizing = false\nlocal resizeStart = nil\nlocal startSize = nil\n\nresizeButton.MouseButton1Down:Connect(function()\n\tresizing = true\n\tresizeStart = UserInputService:GetMouseLocation()\n\tstartSize = mainFrame.Size\nend)\n\n-- Resize tracking - werkt zolang muisknop is ingedrukt\nUserInputService.InputChanged:Connect(function(input)\n\tif resizing and input.UserInputType == Enum.UserInputType.MouseMovement then\n\t\tlocal mousePos = UserInputService:GetMouseLocation()\n\t\tlocal delta = mousePos - resizeStart\n\t\tlocal newSize = UDim2.new(\n\t\t\tstartSize.X.Scale,\n\t\t\tmath.max(200, startSize.X.Offset + delta.X),\n\t\t\tstartSize.Y.Scale,\n\t\t\tmath.max(150, startSize.Y.Offset + delta.Y)\n\t\t)\n\t\tmainFrame.Size = newSize\n\tend\nend)\n\n-- Reset resizing alleen als we aan het resizen waren\nUserInputService.InputEnded:Connect(function(input)\n\tif input.UserInputType == Enum.UserInputType.MouseButton1 then\n\t\tif resizing then\n\t\t\tresizing = false\n\t\tend\n\t\tif dragging then\n\t\t\tdragging = false\n\t\tend\n\tend\nend)\n\n-- Zorg dat de GUI interactief is\nscreenGui.IgnoreGuiInset = false",
+      "createdAt": "2026-12-18T11:57:19.015Z",
+      "updatedAt": "2026-12-23T05:34:32.097Z",
+      "categoryIds": [
+        "trending"
+      ],
+      "glyph": "car",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
+      "id": "scriptblox-6b2519aa0985e27d7cc9c083",
+      "slug": "Chop-a-Tree-and-Grow-an-Egg-Sphinx-OP-Script-NoKey-243946",
+      "source": "scriptblox",
+      "sourceLabel": "ScriptBlox",
+      "sourceUrl": "https://scriptblox.com/script/Chop-a-Tree-and-Grow-an-Egg-Sphinx-OP-Script-NoKey-243946",
+      "title": "*Sphinx* OP Script (NoKey)",
+      "game": "Chop a Tree and Grow an Egg [🎄]",
+      "gameImage": "https://scriptblox.com/images/sb/rbx-eb18083315bb73ba27feac30f776db66-6e277564f410.png",
+      "author": "Nexrift_Studio",
+      "authorVerified": false,
+      "verified": false,
+      "status": "working",
+      "premium": false,
+      "keyless": true,
+      "universal": false,
+      "tags": [
+        "Chop",
+        "Tree",
+        "egg"
+      ],
+      "views": 62,
+      "likes": 0,
+      "dislikes": 0,
+      "summary": "FEATURE 20+ [+] Auto Chop - Instant Spawn To Tree - Auto Zone / Manual Zone - Max Seconds Per Tree - Wanted Mutations Hunt - Chop Lower Zones For Mutations - Take Fruits From Higher Zones - Prefer Fruits From Higher Zones - Instant Spawn…",
+      "code": "loadstring(game:HttpGet(\"https://pastebin.com/raw/1BMCHFv1\"))()",
+      "createdAt": "2026-12-18T11:31:54.206Z",
+      "updatedAt": "2026-12-23T05:27:44.115Z",
+      "categoryIds": [
+        "trending"
+      ],
+      "glyph": "paw",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
+      "id": "scriptblox-6b2512a8e3097c430c2557f3",
+      "slug": "Anime-Pixel-Legends-Best-script-Keyless-or-Auto-Battle-Auto-Raid-Auto-summon-243943",
+      "source": "scriptblox",
+      "sourceLabel": "ScriptBlox",
+      "sourceUrl": "https://scriptblox.com/script/Anime-Pixel-Legends-Best-script-Keyless-or-Auto-Battle-Auto-Raid-Auto-summon-243943",
+      "title": "Best script Keyless | Auto Battle, Auto Raid, Auto summon",
+      "game": "Anime Pixel Legends",
+      "gameImage": "https://scriptblox.com/images/sb/rbx-77fbc13317bffbd53bca574d6e0ad42f-2ae56850c8bf.png",
+      "author": "CloutHub",
+      "authorVerified": false,
+      "verified": false,
+      "status": "working",
+      "premium": false,
+      "keyless": true,
+      "universal": false,
+      "tags": [
+        "anime pixel legend",
+        "anime pixel legends script",
+        "best script anime pixel legend"
+      ],
+      "views": 64,
+      "likes": 0,
+      "dislikes": 0,
+      "summary": "Script Includes + Auto Battle + Auto Summon + Auto Raid + Auto Arena + Auto Best Gear + Keyless & More!",
+      "code": "loadstring(game:HttpGet(\"https://raw.githubusercontent.com/ClouthubOnTop/Loader/main/main.lua\"))()\n-- yoy",
+      "createdAt": "2026-12-18T11:02:00.768Z",
+      "updatedAt": "2026-12-23T05:24:50.198Z",
+      "categoryIds": [
+        "trending"
+      ],
+      "glyph": "fruit",
       "colors": [
         "#00F0FF",
         "#0066FF"
@@ -869,7 +1124,7 @@
         "RobloxScripts",
         "RobloxExploits"
       ],
-      "views": 36,
+      "views": 40,
       "likes": 1,
       "dislikes": 0,
       "summary": "# 🟢 LAGOO UNIVERSAL | Aimbot + ESP + Movement + More! Introducing **Lagoo Universal** – an all-in-one Roblox script packed with powerful features, a clean custom GUI and plenty of customisation options. Whether you're looking for advanc…",
@@ -904,7 +1159,7 @@
       "tags": [
         "Script"
       ],
-      "views": 98,
+      "views": 99,
       "likes": 0,
       "dislikes": 0,
       "summary": "The best auto parry to exist.",
@@ -927,7 +1182,7 @@
       "sourceLabel": "ScriptBlox",
       "sourceUrl": "https://scriptblox.com/script/UPD-Volleyball-Legends-NEW-UPDATE-INFINITE-SPINS-243936",
       "title": "INFINITE SPINS - (MOBILE E PC)",
-      "game": "[UPD] Volleyball Legends",
+      "game": "Volleyball Legends",
       "gameImage": "https://scriptblox.com/images/sb/rbx-61719c7bc9473c816032cb1d3b48c189-e919e6509137.png",
       "author": "DGZINSCRIPTS",
       "authorVerified": false,
@@ -941,7 +1196,7 @@
         "Volleyball Legends Auto Serve",
         "Volleyball Legends Auto Spike"
       ],
-      "views": 44,
+      "views": 47,
       "likes": 0,
       "dislikes": 0,
       "summary": "Spike with power, dominate the court, and become the ultimate volleyball champion in Volleyball Legends with this powerful automation script! Automatically execute perfect serves, time your spikes with precision, improve your ball trajec…",
@@ -976,7 +1231,7 @@
       "tags": [
         "Script"
       ],
-      "views": 57,
+      "views": 60,
       "likes": 0,
       "dislikes": 0,
       "summary": "🔥 Anime Pixel Legends | Void scripts ⚡ Features: Auto Story & Kaitun Auto Raid, Boss Rush & Elemental Rush Auto World Boss & Secret Boss Auto Team Selection Auto Level, Star Up & Awaken Auto Gear Equip & Reforge Auto Crest Farming Auto…",
@@ -1048,7 +1303,7 @@
         "esp",
         "aimbot"
       ],
-      "views": 50,
+      "views": 53,
       "likes": 0,
       "dislikes": 0,
       "summary": "❄️ HATSUNE — VOXEL WARS ❄️ Silent Aim • Per-Weapon Ballistics • ESP • OP GUI A clean Voxel Wars script built around real per-weapon ballistics, full Drawing ESP for players, bots and vehicles, and a snow-themed interface. Everything you…",
@@ -1157,7 +1412,7 @@
       "tags": [
         "Universal"
       ],
-      "views": 33774,
+      "views": 33777,
       "likes": 47,
       "dislikes": 2,
       "rating": 4.8,
@@ -1195,7 +1450,7 @@
         "Latest",
         "Free"
       ],
-      "views": 4709,
+      "views": 4714,
       "likes": 3,
       "dislikes": 0,
       "rating": 5,
@@ -1233,7 +1488,7 @@
         "ESP",
         "Hitbox Expander"
       ],
-      "views": 3591,
+      "views": 3594,
       "likes": 6,
       "dislikes": 0,
       "rating": 5,
@@ -1271,7 +1526,7 @@
         "Keyless",
         "Fly"
       ],
-      "views": 5206,
+      "views": 5212,
       "likes": 11,
       "dislikes": 0,
       "rating": 5,
@@ -1309,7 +1564,7 @@
         "Roblox Eleons",
         "Eleons Script"
       ],
-      "views": 177,
+      "views": 184,
       "likes": 2,
       "dislikes": 0,
       "summary": "📌 Discord Server For Bugs/Suggestions And Updates : https://discord.gg/uC5e2NWFQX ⚡ AUTO FARM Full Auto Farm : ▸ Full Auto Farm ▸ Stop The Farm After (Minutes, 0 = Never) ▸ Stop The Farm After Catching (0 = Never) ▸ Stop The Farm When M…",
@@ -1347,7 +1602,7 @@
         "fly",
         "fling"
       ],
-      "views": 778,
+      "views": 782,
       "likes": 2,
       "dislikes": 0,
       "summary": "idk just some random script i wanted claude to make me so i figured id share it with you guys features - fly (normal/cframe) - speed (normal/cframe) - flinging stuff - esp im sure hteres more idk",
@@ -1384,7 +1639,7 @@
         "Saver",
         "Copier"
       ],
-      "views": 439,
+      "views": 440,
       "likes": 1,
       "dislikes": 0,
       "summary": "My Personal Tool/Project for Conquering and Exploring Varieties of Avatars or Outfits. • Experimental script, use at your own risk. • Disclaimer❗: This script keeps players UserIDs, Usernames, and DisplayName(stored locally or IS NOT sha…",
@@ -1419,7 +1674,7 @@
       "tags": [
         "Script"
       ],
-      "views": 308,
+      "views": 311,
       "likes": 1,
       "dislikes": 0,
       "summary": "Auto Tower, Auto Cursed World, Auto Boss, Auto PVP, Auto Buy Crates",
@@ -1456,7 +1711,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 8413,
+      "views": 8417,
       "likes": 13,
       "dislikes": 0,
       "rating": 5,
@@ -1494,7 +1749,7 @@
         "Divine Battlegrounds",
         "easy"
       ],
-      "views": 4739,
+      "views": 4740,
       "likes": 1,
       "dislikes": 0,
       "summary": "(THIS IS IN BETA) WARNING: THIS SCRIPT WILL ONLY LOG THE USERNAME, ID, GAME IT HAS BEEN EXECUTED IN AND LINK OF THE PERSON THAT USES THIS SCRIPT! YOU HAVE BEEN WARNED! JJSPLOIT SUPPORT HAS BEEN ADDED As of now only KJ support has been ad…",
@@ -1531,7 +1786,7 @@
         "ESP",
         "Wall Hack"
       ],
-      "views": 787745,
+      "views": 787762,
       "likes": 36,
       "dislikes": 14,
       "rating": 3.6,
@@ -1646,7 +1901,7 @@
         "autoparry",
         "humanizer"
       ],
-      "views": 781,
+      "views": 783,
       "likes": 2,
       "dislikes": 0,
       "summary": "This script works in more than one game. Pick a game below to see what it does there.",
@@ -1682,7 +1937,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 485,
+      "views": 486,
       "likes": 2,
       "dislikes": 0,
       "summary": "🥔 Potato Graphics Optimizer Make Roblox run smoother with Potato Graphics! 🚀 A lightweight client-side graphics optimizer designed to help reduce visual effects and improve performance, especially on lower-end devices. Features - ⚡ 5 g…",
@@ -1719,7 +1974,7 @@
         "mm",
         "keyless"
       ],
-      "views": 28177,
+      "views": 28187,
       "likes": 16,
       "dislikes": 0,
       "rating": 5,
@@ -1757,7 +2012,7 @@
         "keyless",
         "Ninja Civilization"
       ],
-      "views": 554,
+      "views": 561,
       "likes": 0,
       "dislikes": 0,
       "summary": "[+] Auto Block: raises your guard against punches and jutsu [+] Auto Jutsu and Auto Charge Chakra [+] Level Up Fast: one click, gathers and crafts for the most XP [+] Auto Farm trees, rocks, ore, cows and the meteor [+] Boss Farm: Kisame…",
@@ -1833,7 +2088,7 @@
         "Throw Food For Animals script",
         "Throw Food For Animals keyless"
       ],
-      "views": 44551,
+      "views": 44558,
       "likes": 23,
       "dislikes": 1,
       "rating": 4.8,
@@ -1871,7 +2126,7 @@
         "No Recoil",
         "Best"
       ],
-      "views": 417,
+      "views": 418,
       "likes": 0,
       "dislikes": 1,
       "summary": "- PROJECT ABYSS PRİSON LİFE * - auto shoot - no recoil - aimbot and wayyy more :3",
@@ -1909,7 +2164,7 @@
         "Universal",
         "Ai"
       ],
-      "views": 4066,
+      "views": 4068,
       "likes": 2,
       "dislikes": 0,
       "summary": "============================= PHANTOM ULTIMATE 8.9 — FEATURES LIST ============================= 🤖 AI ------ - Phantom AI Chat (Bot v1.3) 🏃 MOVEMENT ----------- - Enable Fly - Enable Vehicle Fly - Dash Forward (Press Q) - Speed Boost -…",
@@ -1926,254 +2181,35 @@
       ]
     },
     {
-      "id": "scriptblox-6b24d33da9af32dbdc65adc0",
-      "slug": "Backseat-Rally-OPFATALITYWTF-or-AUTODRIVE-AI-VEHICLE-MOD-and-ALOT-MORE-243920",
+      "id": "scriptblox-6b2b6a2895966a9721d7e24c",
+      "slug": "Volleyball-Legends-Axonic-Keyless-or-Auto-Play-244772",
       "source": "scriptblox",
       "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/Backseat-Rally-OPFATALITYWTF-or-AUTODRIVE-AI-VEHICLE-MOD-and-ALOT-MORE-243920",
-      "title": "*OP*FATALITY.WTF | AUTODRIVE (AI), VEHICLE MOD, & ALOT MORE!",
-      "game": "Backseat Rally",
-      "gameImage": "https://scriptblox.com/images/sb/rbx-ada05e70cc8f63bf593707f4fc3baa4b-4e3a64e830ab.png",
-      "author": "FatalityZyn",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": false,
-      "universal": false,
-      "tags": [
-        "Backseat",
-        "Rally",
-        "Backseat rally"
-      ],
-      "views": 178,
-      "likes": 0,
-      "dislikes": 0,
-      "summary": "Fatality.wtf | backseat Rally Alot of features which includes Auto Drive (AI presets like Max Verstappen!) Vehicle Speed, balance, And ALOT of modifications There's alot more *If there's any issue, bugs, or any suggestions you have, Plea…",
-      "code": "loadstring(game:HttpGet(\"https://flowauth.net/v1/loaders/CoreLoader.lua\"))()",
-      "createdAt": "2026-12-18T06:31:25.747Z",
-      "updatedAt": "2026-12-22T19:44:41.912Z",
-      "categoryIds": [
-        "trending"
-      ],
-      "glyph": "car",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "scriptblox-6b24d7b76a252e9cd98e2f48",
-      "slug": "NEW-CARSMidnight-Chasers-Highway-Racing-Best-OP-Auto-Highway-Auto-Solo-Race-Auto-Claim-Infinite-243923",
-      "source": "scriptblox",
-      "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/NEW-CARSMidnight-Chasers-Highway-Racing-Best-OP-Auto-Highway-Auto-Solo-Race-Auto-Claim-Infinite-243923",
-      "title": "Best *OP* Auto Highway Auto Solo Race Auto Claim Infinite",
-      "game": "[NEW CARS!]🚗Midnight Chasers: Highway Racing",
-      "gameImage": "https://scriptblox.com/images/sb/rbx-609915102178d30cc7b6f9222cde0f32-60205a4527bb.png",
-      "author": "Arsenic",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": false,
-      "universal": false,
-      "tags": [
-        "Script"
-      ],
-      "views": 200,
-      "likes": 1,
-      "dislikes": 0,
-      "summary": "Added: [ + ] Midnight Chasers script with Rayfield Gen2 UI (ArsenicTheme) [ + ] Live Status checker displaying current Cash, Map, Active Vehicle, and Speed (MPH) [ + ] Auto Highway Cruise with route selector (Loop 1+4, Loop 2+5, Loop 3+6…",
-      "code": "-- Please Join https://discord.gg/zgnVzfmcsh\nloadstring(game:HttpGet(\"https://arsenichub.cloud/loader/free\"))()",
-      "createdAt": "2026-12-18T06:50:31.291Z",
-      "updatedAt": "2026-12-22T19:43:11.106Z",
-      "categoryIds": [
-        "trending"
-      ],
-      "glyph": "crosshair",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "scriptblox-6b24862aceebd9658b3e31d2",
-      "slug": "BloxStrike-Expectionaldev-Legitbot-Ragebot-ESP-Skins-FREE-243898",
-      "source": "scriptblox",
-      "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/BloxStrike-Expectionaldev-Legitbot-Ragebot-ESP-Skins-FREE-243898",
-      "title": "Expectional.dev - Legitbot, Ragebot, ESP, Skins (FREE)",
-      "game": "[UPD ❄️] BloxStrike",
-      "gameImage": "https://scriptblox.com/images/sb/rbx-5de034057184c82666b530ef54e2898e-a4456a716291.png",
-      "author": "rolesionalUwU",
-      "authorVerified": false,
-      "verified": false,
+      "sourceUrl": "https://scriptblox.com/script/Volleyball-Legends-Axonic-Keyless-or-Auto-Play-244772",
+      "title": "Axonic Keyless | Auto Play",
+      "game": "Volleyball Legends",
+      "gameImage": "https://scriptblox.com/images/sb/rbx-61719c7bc9473c816032cb1d3b48c189-e919e6509137.png",
+      "author": "AxonicHub",
+      "authorVerified": true,
+      "verified": true,
       "status": "working",
       "premium": false,
       "keyless": true,
       "universal": false,
       "tags": [
-        "FOV",
-        "FOV Circle Color",
-        "Auto Shoot"
+        "Keyless"
       ],
-      "views": 688,
-      "likes": 1,
-      "dislikes": 0,
-      "summary": "Expectional is an script maden for Blox-Strike Semi-rage and Legit cheating. Keyless? Free. it includes: # Expectional Blox-Strike Features ## Legit - Aimbot (Always On / Toggle / Hold) - Team Check - FOV Circle & Color - Visible Check -…",
-      "code": "loadstring(game:HttpGet(\"https://expectional.dev/loadstring/Expectional.lua\"))()",
-      "createdAt": "2026-12-18T01:02:34.988Z",
-      "updatedAt": "2026-12-22T19:41:46.589Z",
-      "categoryIds": [
-        "trending"
-      ],
-      "glyph": "crosshair",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "scriptblox-6b24489d3f9b9cda708fc1d7",
-      "slug": "Formula-Apex-Racing-Nexora-Hub-or-Formula-Apex-Auto-Drive-or-Auto-Race-Pit-Stops-243880",
-      "source": "scriptblox",
-      "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/Formula-Apex-Racing-Nexora-Hub-or-Formula-Apex-Auto-Drive-or-Auto-Race-Pit-Stops-243880",
-      "title": "Nexora Hub | Formula Apex Auto Drive | Auto Race Pit Stops,",
-      "game": "Formula Apex Racing",
-      "gameImage": "https://scriptblox.com/images/sb/rbx-76eb40fde5d7d08dc1567f9994c44fac-29f5a92f1cac.png",
-      "author": "izzosimone11",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": false,
-      "universal": false,
-      "tags": [
-        "formula apex",
-        "auto drive",
-        "auto race"
-      ],
-      "views": 145,
+      "views": 12,
       "likes": 0,
       "dislikes": 0,
-      "summary": "Title Nexora Hub | Formula Apex Auto Drive, Auto Race, Pit Stops, 17 Circuits Description Nexora Hub for Formula Apex. The script detects the game on its own, shows the key screen, then opens the menu. What it does: Auto Drive: drives by…",
-      "code": "loadstring(game:HttpGet(\"https://raw.githubusercontent.com/SimoSimo200/Emergency-Hamburg-Hub/main/Nexora%20Hub%20Loader.lua\"))()",
-      "createdAt": "2026-12-17T20:39:57.562Z",
-      "updatedAt": "2026-12-22T19:40:57.317Z",
+      "summary": "Auto Play Silent AIm for Ball Redirecting Ball Aiming Esp Unlock all skins (FE)",
+      "code": "loadstring(game:HttpGet(\"https://raw.githubusercontent.com/Kenniel123/AxonicHubLoader/refs/heads/main/AxonicHubLoader\"))()",
+      "createdAt": "2026-12-23T06:28:56.937Z",
+      "updatedAt": "2026-12-23T06:28:56.825Z",
       "categoryIds": [
-        "trending"
+        "new"
       ],
-      "glyph": "car",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "scriptblox-6b242780bd33aa11d5485b17",
-      "slug": "RIVALS-300-FEATURES-or-OP-Silent-Aim-Aimbot-ESP-and-More-243865",
-      "source": "scriptblox",
-      "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/RIVALS-300-FEATURES-or-OP-Silent-Aim-Aimbot-ESP-and-More-243865",
-      "title": "300+ FEATURES | [OP] Silent Aim, Aimbot, ESP & More",
-      "game": "🎃 RIVALS",
-      "gameImage": "https://scriptblox.com/images/sb/rbx-815ea1f2e4fce870ba4e4ef8e8ac7c96-5419a135307f.png",
-      "author": "rytux77",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": false,
-      "universal": false,
-      "tags": [
-        "Script"
-      ],
-      "views": 348,
-      "likes": 1,
-      "dislikes": 0,
-      "summary": "Aimbot Silent Aim + 100 more",
-      "code": "script_key = \"paste_ur_key_here\"\nloadstring(game:HttpGet(\"https://flowauth.net/v1/loaders/295e3055561145dec5f60b6996cc165e.lua\"))()",
-      "createdAt": "2026-12-17T18:18:40.702Z",
-      "updatedAt": "2026-12-22T19:38:47.805Z",
-      "categoryIds": [
-        "trending"
-      ],
-      "glyph": "crosshair",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "scriptblox-6abaa9d6ea58b2acd989b589",
-      "slug": "CDR-and-DD-Your-Bizarre-Adventure-MonHub-or-Item-Autofarm-AutoSell-Auto-ServerHop-and-more!-230405",
-      "source": "scriptblox",
-      "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/CDR-and-DD-Your-Bizarre-Adventure-MonHub-or-Item-Autofarm-AutoSell-Auto-ServerHop-and-more!-230405",
-      "title": "MonHub | Item Autofarm ,AutoSell ,Auto ServerHop n more!",
-      "game": "🎄 [CONSOLE] Your Bizarre Adventure 🎄",
-      "gameImage": "https://scriptblox.com/images/sb/rbx-497cf1b5f26cbd00236888d673f7e4bc-c05b7cb55864.png",
-      "author": "Monter1",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": true,
-      "universal": false,
-      "tags": [
-        "AutoFarm",
-        "Free",
-        "YBa Autofarm"
-      ],
-      "views": 50920,
-      "likes": 34,
-      "dislikes": 1,
-      "rating": 4.9,
-      "summary": "MonHub Keyless - The best YBA Autofarm scripts existing rn. Fastest Item Farm, Auto Sell, Stand Farm, Auto Quest and way more features. List of Features: Item Farm * Auto Farm Items (Nearest, Most Valuable or Rarest first) * Pick up filt…",
-      "code": "loadstring(game:HttpGet(\"https://api.luarmor.net/files/v4/loaders/2369924a986b51d9163d927e3264dfde.lua\"))()",
-      "createdAt": "2026-09-28T17:54:31.088Z",
-      "updatedAt": "2026-12-22T19:38:18.973Z",
-      "categoryIds": [
-        "trending"
-      ],
-      "glyph": "dice",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "scriptblox-6b23a5191617722db33db8e5",
-      "slug": "Eat-the-World-Neptunelua-243801",
-      "source": "scriptblox",
-      "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/Eat-the-World-Neptunelua-243801",
-      "title": "Neptune.lua",
-      "game": "[🎄] Eat the World",
-      "gameImage": "https://scriptblox.com/images/sb/rbx-68a0db6146c20ea60c6e8d8f285f3838-948020465186.png",
-      "author": "KpacaB4uk_v_kedax666",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": false,
-      "universal": false,
-      "tags": [
-        "autofarm"
-      ],
-      "views": 146,
-      "likes": 0,
-      "dislikes": 0,
-      "summary": "🧊 Advanced Magnet System 🔹 Cube & Ornament Magnet: Automatically detects and pulls targeted items directly to your character. 🔹 Smart Collection: Uses optimized touch-interaction and proximity prompting to ensure no item is missed, ev…",
-      "code": "loadstring(game:HttpGet(\"https://api.jnkie.com/api/v1/luascripts/public/b3bb95a17d8012efb0b44736ba71d4071f7f45b046128956547e091e493f75d9/download\"))()",
-      "createdAt": "2026-12-17T09:02:17.956Z",
-      "updatedAt": "2026-12-22T19:35:55.074Z",
-      "categoryIds": [
-        "trending"
-      ],
-      "glyph": "dice",
+      "glyph": "ball",
       "colors": [
         "#00F0FF",
         "#0066FF"
@@ -2274,7 +2310,7 @@
         "undetected",
         "ro"
       ],
-      "views": 125,
+      "views": 126,
       "likes": 1,
       "dislikes": 0,
       "summary": "🎣 Overflow Perfect Fishing, Smart Jobs, Auto Needs & More 🎣 Automatic fishing with perfect catches 🧸 Toy Workshop production, wrapping and order delivery 💌 Automatic Santa letter shipping 💐 Florist flower and bouquet orders 🧹 Marke…",
@@ -2309,7 +2345,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 900,
+      "views": 903,
       "likes": 0,
       "dislikes": 0,
       "summary": "By purchasing, accessing, downloading, executing, or using any product, key, software, script, service, loader, website, API, or system provided by Rift Corporation (\"Rift\", \"we\", \"us\", or \"our\"), you agree to comply with these Terms of…",
@@ -2346,7 +2382,7 @@
         "adopt me script keyless",
         "auto pet farm"
       ],
-      "views": 286,
+      "views": 288,
       "likes": 1,
       "dislikes": 0,
       "summary": "By purchasing, accessing, downloading, executing, or using any product, key, software, script, service, loader, website, API, or system provided by Rift Corporation (\"Rift\", \"we\", \"us\", or \"our\"), you agree to comply with these Terms of…",
@@ -2381,7 +2417,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 539,
+      "views": 550,
       "likes": 1,
       "dislikes": 0,
       "summary": "• Auto Battle, Gear Abilities & Target • Auto Story, Infinite, Raids & Boss Rush • Auto Best Team & Summon • Auto Awakening, Grade & Training • Auto Gear Equip, Upgrade & Craft • Auto Reforge, Salvage & Crests • Auto Pet Hatch, Fusion &…",
@@ -2416,7 +2452,7 @@
       "tags": [
         "Universal"
       ],
-      "views": 1762,
+      "views": 1782,
       "likes": 2,
       "dislikes": 1,
       "rating": 3.3,
@@ -2452,7 +2488,7 @@
       "tags": [
         "Script"
       ],
-      "views": 67,
+      "views": 68,
       "likes": 0,
       "dislikes": 0,
       "summary": "Destroy Planets for Powers Script Auto Destroy Auto Upgrade Bonus Train Auto Rank Up",
@@ -2487,7 +2523,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 535,
+      "views": 539,
       "likes": 0,
       "dislikes": 1,
       "summary": "Auto Click Auto Win Rebirth Auto Rebirth Ascend Auto Ascend Hatch (1x, 3x) Auto Hatch (1x, 3x) Claim Playtime Reward Auto Claim Playtime Reward",
@@ -2668,7 +2704,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1083,
+      "views": 1087,
       "likes": 0,
       "dislikes": 0,
       "summary": "Farm: Auto Quest, mission enemy farm, Boss Farm with boss picker, retreat when low HP Level Up: Auto Stats, Auto Chakra Combat: Kill Aura, Hitbox Expander, Auto Jutsu Aim: Silent Aim for jutsus, camera Aimlock Defense: Auto Block, Auto D…",
@@ -2705,7 +2741,7 @@
         "Steal an Anime Pack Script",
         "Auto Steal"
       ],
-      "views": 68,
+      "views": 69,
       "likes": 0,
       "dislikes": 0,
       "summary": "Lightweight pack-stealing and farming utility built for rapid raids and effortless base management. Features instant pack grabbing, secret and mythic pack tracking, automated cash collection and upgrades, base protection alerts, and smoo…",
@@ -2779,7 +2815,7 @@
         "keyless",
         "Fisch"
       ],
-      "views": 5065,
+      "views": 5074,
       "likes": 1,
       "dislikes": 0,
       "summary": "[+] Auto Fish: equips, casts, shakes and reels by itself [+] Auto Sell with keep rules (rarity, fish, mutation, value) [+] Auto Appraise until your target mutation [+] Teleports to 116 zones, including the Northern update [+] World ESP:…",
@@ -2888,7 +2924,7 @@
       "tags": [
         "Script"
       ],
-      "views": 184,
+      "views": 187,
       "likes": 0,
       "dislikes": 0,
       "summary": "High Quality Script",
@@ -2925,7 +2961,7 @@
         "build an ai",
         "ragdoll prison"
       ],
-      "views": 760,
+      "views": 761,
       "likes": 2,
       "dislikes": 0,
       "summary": "Get Cash Remove Cash Custom Cash Amount Auto Complete Jobs Complete Jobs Now Auto Collect Cash Auto Claim Daily Claim Now Aim Assist Auto Fire Visible Only Aim Aim Circle Size Aim Range Aim Smoothing Aim At Head / Torso Target Group Filt…",
@@ -2962,7 +2998,7 @@
         "AKADMIN",
         "ESV"
       ],
-      "views": 1029,
+      "views": 1031,
       "likes": 3,
       "dislikes": 0,
       "rating": 5,
@@ -2970,6 +3006,44 @@
       "code": "loadstring(game:HttpGet(\"https://akadmin.net\"))()",
       "createdAt": "2026-12-20T16:54:53.577Z",
       "updatedAt": "2026-12-20T20:14:12.963Z",
+      "categoryIds": [
+        "new"
+      ],
+      "glyph": "dice",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
+      "id": "scriptblox-6b28052b2215fdf1b92a5a21",
+      "slug": "Universal-Script-OP-1800-SONGS-PIANO-AUTOPLAYER-FREE-and-UNIVERSAL-244391",
+      "source": "scriptblox",
+      "sourceLabel": "ScriptBlox",
+      "sourceUrl": "https://scriptblox.com/script/Universal-Script-OP-1800-SONGS-PIANO-AUTOPLAYER-FREE-and-UNIVERSAL-244391",
+      "title": "[OP] 1800+ SONGS PIANO AUTOPLAYER FREE & UNIVERSAL",
+      "game": "Universal Script 📌",
+      "gameImage": "https://scriptblox.com/images/sb/0-1797784875910.png",
+      "author": "DrakkonAudios",
+      "authorVerified": false,
+      "verified": false,
+      "status": "working",
+      "premium": false,
+      "keyless": false,
+      "universal": true,
+      "tags": [
+        "piano",
+        "autoplayer",
+        "midi"
+      ],
+      "views": 965,
+      "likes": 3,
+      "dislikes": 1,
+      "rating": 3.8,
+      "summary": "1,700+ Songs, the best auto play, import ANY MIDI FILE AND PLAY ANY SONG YOU CAN FIND ONLINE with this tool. This tool is new and the auto play is great, i'd still love feedback please join the discord and let me know what you think! Tir…",
+      "code": "loadstring(game:HttpGet(\"https://talented-api.talented-hub.workers.dev/loader.lua\"))()",
+      "createdAt": "2026-12-20T16:41:16.282Z",
+      "updatedAt": "2026-12-20T19:19:55.052Z",
       "categoryIds": [
         "new"
       ],
@@ -2998,7 +3072,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 2580,
+      "views": 2585,
       "likes": 0,
       "dislikes": 0,
       "summary": "**Shinobi Origins | Eze Hub** Farm: Auto Quest, mission enemy farm, Boss Farm with boss picker, retreat when low HP Level Up: Auto Stats, Auto Chakra Combat: Kill Aura, Hitbox Expander, Auto Jutsu Aim: Silent Aim for jutsus, camera Aimlo…",
@@ -3033,7 +3107,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1188,
+      "views": 1194,
       "likes": 0,
       "dislikes": 0,
       "summary": "## LOOPRIX — The Bleak (v1.0.0) **Key System:** Keyless **Menu Key:** `RightShift` **Target Place ID:** `127962920034579` ### Visuals & Alerts * **Player ESP:** Monster ESP, Survivor ESP, Highlight, Name/Distance labels, Dead/Ghost toggl…",
@@ -3106,7 +3180,7 @@
         "bullet drop",
         "explosives esp"
       ],
-      "views": 1334,
+      "views": 1336,
       "likes": 0,
       "dislikes": 0,
       "summary": "[Aim] - Aimbot - Bullet Drop Compensation - Triggerbot - No Recoil [Visuals / ESP] - Explosives ESP - Vehicle ESP - Info ESP [Alerts] - Sniper Alert - Airstrike Warning",
@@ -3217,7 +3291,7 @@
         "no spread",
         "last seen esp"
       ],
-      "views": 962,
+      "views": 963,
       "likes": 0,
       "dislikes": 0,
       "summary": "[Aim] - Aimbot - Triggerbot - No Recoil - No Spread [Visuals / ESP] - Last Seen ESP - Info ESP - C4 ESP [Utility] - Auto Buy - Anti Flash - No Smoke",
@@ -3291,7 +3365,7 @@
         "target lock",
         "auto escape"
       ],
-      "views": 1125,
+      "views": 1126,
       "likes": 1,
       "dislikes": 0,
       "summary": "[Combat / Attack] - Auto Farm Kills - Target Lock - Auto Combo Skills - Auto Ultimate - Auto Dash In [Combat / Defense] - Auto Punish - Auto Escape - Auto Block - Low HP Retreat [Visuals / ESP] - Attack Warning - Ultimate Meter ESP",
@@ -3328,7 +3402,7 @@
         "ubg",
         "arcane hub"
       ],
-      "views": 703,
+      "views": 704,
       "likes": 1,
       "dislikes": 1,
       "summary": "COMBAT > FIGHT Auto Fight Stamina Recovery Auto Equip Gloves COMBAT > OFFENSE Auto Light Combo Heavy Guard Break Auto Counter Whiff Punish Auto Special COMBAT > DEFENSE Auto Dodge Auto Block FIGHT INFO Opponent Marker Opponent Health HUD…",
@@ -3365,7 +3439,7 @@
         "ShinobiOriginsScript",
         "CryonixHub"
       ],
-      "views": 1208,
+      "views": 1210,
       "likes": 0,
       "dislikes": 0,
       "summary": "This script works in more than one game. Pick a game below to see what it does there.",
@@ -3551,7 +3625,7 @@
         "SCRIPT",
         "GOAT SCRIPT"
       ],
-      "views": 2579,
+      "views": 2583,
       "likes": 1,
       "dislikes": 0,
       "summary": "working on new update. Features: [-] Auto Get items [-] Auto Raid [-] Auto ALL BOSS [-] Auto PVP [-] Safe Farm [-] Update Auto [-] Kill Aura [-] Auto Rank [-] And More features!",
@@ -3586,7 +3660,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1337,
+      "views": 1338,
       "likes": 0,
       "dislikes": 0,
       "summary": "Autofarms bank and safe",
@@ -3621,7 +3695,7 @@
       "tags": [
         "Script"
       ],
-      "views": 182,
+      "views": 183,
       "likes": 1,
       "dislikes": 0,
       "summary": "Auto Solo Run (Normal) Fast Sleep At Night (8x) Stop At Day Train Autopilot Manual Train Drive Train Speed Clear Track Obstacle Auto Fight Auto-Equip Best Weapon Ignore Targets Behind Walls Chase Targets Fight Range Auto-Loot To Sack Aut…",
@@ -3692,7 +3766,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 420,
+      "views": 421,
       "likes": 0,
       "dislikes": 0,
       "summary": "Features: Keyless FTAP Version 1.0 Easy to use Super fling Custom GUI More soon lol",
@@ -3729,7 +3803,7 @@
         "NFL Universe Script",
         "NFL Universe Cheats"
       ],
-      "views": 255,
+      "views": 256,
       "likes": 0,
       "dislikes": 0,
       "summary": "GAME: NFL UNIVERSE FEATURES: - Magnets - Angle Enhancer - Auto Sack - Auto Rush HOW TO GET YOUR KEY Getting your key is super easy! Just follow these steps: 1. Join our Discord server. 2. Go to the panel in the Discord. 3. Verify with Jn…",
@@ -3766,7 +3840,7 @@
         "qb aimbot",
         "magnets"
       ],
-      "views": 317,
+      "views": 320,
       "likes": 1,
       "dislikes": 0,
       "summary": "[Throwing] - Quarterback Aimbot - Anti OOB - Ping Compensation - Lane Check - Auto Angle - Auto Throw Type - Auto Power - Smart Fit - Auto Get QB [Catching] - Football Magnets - Auto Catch - Mag Enhancers - Pull Vector [Defense] - Tackle…",
@@ -3984,7 +4058,7 @@
         "Steal an Anime Pack",
         "Auto Steal"
       ],
-      "views": 285,
+      "views": 288,
       "likes": 3,
       "dislikes": 0,
       "rating": 5,
@@ -3996,42 +4070,6 @@
         "new"
       ],
       "glyph": "fruit",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "scriptblox-6b259462aec6af7576d54884",
-      "slug": "RIVALS-IBISHUB-RIVALS-244020",
-      "source": "scriptblox",
-      "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/RIVALS-IBISHUB-RIVALS-244020",
-      "title": "IBISHUB RIVALS",
-      "game": "🎃 RIVALS",
-      "gameImage": "https://scriptblox.com/images/sb/rbx-815ea1f2e4fce870ba4e4ef8e8ac7c96-5419a135307f.png",
-      "author": "Rdibis",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": false,
-      "universal": false,
-      "tags": [
-        "RIVALS",
-        "SCRIPT"
-      ],
-      "views": 22,
-      "likes": 0,
-      "dislikes": 0,
-      "summary": "WORKS ON ALL EXECUTORS UNDETECTED + ANTIBAN 31 VERSIONS A LOT OF FEATURES (LATEST VER HAS 150+) ALSO WORKS ON MOST SHOOTERS key sistems - https://rekonise.com/ibishub-or-key-sistem-or-13-o16fr - https://loot-link.com/s?SPuXwkvc - https:/…",
-      "code": "loadstring(game:HttpGet(\"https://raw.githubusercontent.com/lunagarciaarrabal-lgtm/IBISHUB/refs/heads/main/obfuscated%20(2).luau\"))()",
-      "createdAt": "2026-12-18T20:15:30.509Z",
-      "updatedAt": "2026-12-23T06:11:50.812Z",
-      "categoryIds": [
-        "new"
-      ],
-      "glyph": "dice",
       "colors": [
         "#00F0FF",
         "#0066FF"
@@ -4058,7 +4096,7 @@
         "Aimbot",
         "Universal"
       ],
-      "views": 4500668,
+      "views": 4500823,
       "likes": 21,
       "dislikes": 7,
       "rating": 3.8,
@@ -4097,7 +4135,7 @@
         "bloxfruit",
         "blox fruit"
       ],
-      "views": 3247323,
+      "views": 3247333,
       "likes": 208,
       "dislikes": 31,
       "rating": 4.4,
@@ -4135,7 +4173,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 3158509,
+      "views": 3158513,
       "likes": 11,
       "dislikes": 1,
       "rating": 4.6,
@@ -4252,7 +4290,7 @@
         "complete",
         "stage"
       ],
-      "views": 2111671,
+      "views": 2111674,
       "likes": 6,
       "dislikes": 2,
       "rating": 3.8,
@@ -4372,7 +4410,7 @@
         "Nights in the Forest",
         "Forest"
       ],
-      "views": 2049783,
+      "views": 2049784,
       "likes": 84,
       "dislikes": 13,
       "rating": 4.3,
@@ -4412,7 +4450,7 @@
         "AutoFarmLevel",
         "Farm Devil Fruit Mastery"
       ],
-      "views": 2000554,
+      "views": 2000570,
       "likes": 148,
       "dislikes": 22,
       "rating": 4.4,
@@ -4451,7 +4489,7 @@
         "free",
         "easy"
       ],
-      "views": 1950581,
+      "views": 1950730,
       "likes": 1,
       "dislikes": 0,
       "summary": "⚡ EasyScript - All-in-One Roblox Script EasyScript is an all-in-one Roblox script with 22+ modules covering combat, visuals, movement, trolling, avatars, players and utilities. Everything you need in one clean client. ✨ Features 🎯 Aimbo…",
@@ -4488,7 +4526,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1929035,
+      "views": 1929036,
       "likes": 11,
       "dislikes": 2,
       "rating": 4.2,
@@ -4563,7 +4601,7 @@
         "Sander",
         "xy"
       ],
-      "views": 1914459,
+      "views": 1914462,
       "likes": 216,
       "dislikes": 38,
       "rating": 4.3,
@@ -4641,7 +4679,7 @@
         "universal script",
         "roblox"
       ],
-      "views": 1903019,
+      "views": 1903175,
       "likes": 54,
       "dislikes": 5,
       "rating": 4.6,
@@ -4719,7 +4757,7 @@
       "tags": [
         "Universal"
       ],
-      "views": 1848376,
+      "views": 1848377,
       "likes": 3,
       "dislikes": 0,
       "rating": 5,
@@ -4795,7 +4833,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1794089,
+      "views": 1794100,
       "likes": 25,
       "dislikes": 0,
       "rating": 5,
@@ -5061,7 +5099,7 @@
         "god mode",
         "infinite health"
       ],
-      "views": 1705572,
+      "views": 1705574,
       "likes": 16,
       "dislikes": 0,
       "rating": 5,
@@ -5100,7 +5138,7 @@
         "survival",
         "Nights in the Forest"
       ],
-      "views": 1697290,
+      "views": 1697303,
       "likes": 338,
       "dislikes": 45,
       "rating": 4.4,
@@ -5140,7 +5178,7 @@
         "Keyless",
         "keyless"
       ],
-      "views": 1685827,
+      "views": 1685830,
       "likes": 11,
       "dislikes": 0,
       "rating": 5,
@@ -5179,7 +5217,7 @@
         "tsb",
         "bf"
       ],
-      "views": 1681406,
+      "views": 1681408,
       "likes": 54,
       "dislikes": 9,
       "rating": 4.3,
@@ -5219,7 +5257,7 @@
         "nostalgia",
         "old roblox"
       ],
-      "views": 1680978,
+      "views": 1680981,
       "likes": 13,
       "dislikes": 1,
       "rating": 4.6,
@@ -5257,7 +5295,7 @@
       "tags": [
         "Universal"
       ],
-      "views": 1657440,
+      "views": 1657442,
       "likes": 91,
       "dislikes": 12,
       "rating": 4.4,
@@ -5297,7 +5335,7 @@
         "Blox Fruits",
         "Op script"
       ],
-      "views": 1622646,
+      "views": 1622655,
       "likes": 20,
       "dislikes": 7,
       "rating": 3.7,
@@ -5450,7 +5488,7 @@
         "Anime tower",
         "Keyless"
       ],
-      "views": 1530487,
+      "views": 1530488,
       "likes": 10,
       "dislikes": 2,
       "rating": 4.2,
@@ -5489,7 +5527,7 @@
         "mm",
         "esp"
       ],
-      "views": 1507607,
+      "views": 1507614,
       "likes": 90,
       "dislikes": 10,
       "rating": 4.5,
@@ -5568,7 +5606,7 @@
         "nescoroco",
         "sapnish hub"
       ],
-      "views": 1486166,
+      "views": 1486167,
       "likes": 8,
       "dislikes": 0,
       "rating": 5,
@@ -5606,7 +5644,7 @@
         "LKB",
         "Keyless"
       ],
-      "views": 1482657,
+      "views": 1482658,
       "likes": 1,
       "dislikes": 3,
       "rating": 1.3,
@@ -5686,7 +5724,7 @@
         "peely",
         "bf"
       ],
-      "views": 1430297,
+      "views": 1430300,
       "likes": 5,
       "dislikes": 4,
       "rating": 2.8,
@@ -5804,7 +5842,7 @@
         "invisible",
         "keyless OP"
       ],
-      "views": 1371392,
+      "views": 1371393,
       "likes": 22,
       "dislikes": 8,
       "rating": 3.7,
@@ -5843,7 +5881,7 @@
         "BF",
         "hub"
       ],
-      "views": 1369126,
+      "views": 1369129,
       "likes": 2,
       "dislikes": 1,
       "rating": 3.3,
@@ -5881,7 +5919,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1349778,
+      "views": 1349779,
       "likes": 179,
       "dislikes": 16,
       "rating": 4.6,
@@ -5919,7 +5957,7 @@
         "Axonic",
         "Free"
       ],
-      "views": 1343015,
+      "views": 1343162,
       "likes": 16,
       "dislikes": 1,
       "rating": 4.7,
@@ -5997,7 +6035,7 @@
         "blox",
         "hub"
       ],
-      "views": 1342197,
+      "views": 1342198,
       "likes": 1,
       "dislikes": 0,
       "summary": "Sub Hub v3 📜 10+ Features 🎀 Instant Updates 🌠 Auto-farm powered by Celestial AI © 🔥 FREE",
@@ -6036,7 +6074,7 @@
         "Godmode",
         "Free"
       ],
-      "views": 1339435,
+      "views": 1339437,
       "likes": 16,
       "dislikes": 17,
       "rating": 2.4,
@@ -6075,7 +6113,7 @@
         "Script Hub",
         "Roblox Script Hub"
       ],
-      "views": 1338232,
+      "views": 1338233,
       "likes": 13,
       "dislikes": 3,
       "rating": 4.1,
@@ -6115,7 +6153,7 @@
         "join in dc for more",
         "subscribe pls"
       ],
-      "views": 1331688,
+      "views": 1331690,
       "likes": 31,
       "dislikes": 1,
       "rating": 4.8,
@@ -6193,7 +6231,7 @@
         "grow a garden",
         "Universal"
       ],
-      "views": 1308276,
+      "views": 1308277,
       "likes": 18,
       "dislikes": 6,
       "rating": 3.8,
@@ -6233,7 +6271,7 @@
         "Hub",
         "BF"
       ],
-      "views": 1288432,
+      "views": 1288434,
       "likes": 20,
       "dislikes": 1,
       "rating": 4.8,
@@ -6383,7 +6421,7 @@
         "moondiety hub",
         "moondiety script"
       ],
-      "views": 1253206,
+      "views": 1253253,
       "likes": 26,
       "dislikes": 6,
       "rating": 4.1,
@@ -6684,7 +6722,7 @@
         "ftf",
         "Keyless"
       ],
-      "views": 1064779,
+      "views": 1064780,
       "likes": 23,
       "dislikes": 8,
       "rating": 3.7,
@@ -6839,7 +6877,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 997014,
+      "views": 997015,
       "likes": 26,
       "dislikes": 19,
       "rating": 2.9,
@@ -6952,7 +6990,7 @@
       "tags": [
         "Universal"
       ],
-      "views": 1056609,
+      "views": 1056611,
       "likes": 1,
       "dislikes": 2,
       "rating": 1.7,
@@ -7220,7 +7258,7 @@
         "Ugc emote",
         "Keyless"
       ],
-      "views": 855096,
+      "views": 855097,
       "likes": 11,
       "dislikes": 0,
       "rating": 5,
@@ -7410,7 +7448,7 @@
       "tags": [
         "Universal"
       ],
-      "views": 766526,
+      "views": 766527,
       "likes": 13,
       "dislikes": 2,
       "rating": 4.3,
@@ -7449,7 +7487,7 @@
         "fly gui",
         "fly mobile"
       ],
-      "views": 750086,
+      "views": 750093,
       "likes": 59,
       "dislikes": 4,
       "rating": 4.7,
@@ -7562,7 +7600,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 727477,
+      "views": 727478,
       "likes": 6,
       "dislikes": 1,
       "rating": 4.3,
@@ -7751,7 +7789,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 680487,
+      "views": 680677,
       "likes": 78,
       "dislikes": 7,
       "rating": 4.6,
@@ -7978,7 +8016,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 612664,
+      "views": 612665,
       "likes": 0,
       "dislikes": 3,
       "rating": 1,
@@ -8016,7 +8054,7 @@
         "Admin",
         "Fly"
       ],
-      "views": 612585,
+      "views": 612592,
       "likes": 24,
       "dislikes": 11,
       "rating": 3.4,
@@ -8164,7 +8202,7 @@
       "tags": [
         "Universal"
       ],
-      "views": 594846,
+      "views": 594848,
       "likes": 89,
       "dislikes": 5,
       "rating": 4.7,
@@ -8534,7 +8572,7 @@
         "free",
         "hub"
       ],
-      "views": 893227,
+      "views": 893229,
       "likes": 6,
       "dislikes": 4,
       "rating": 3,
@@ -8684,7 +8722,7 @@
         "phantom forces",
         "skywars"
       ],
-      "views": 858783,
+      "views": 858786,
       "likes": 182,
       "dislikes": 14,
       "rating": 4.6,
@@ -8722,7 +8760,7 @@
         "script",
         "roblox"
       ],
-      "views": 849693,
+      "views": 849697,
       "likes": 6,
       "dislikes": 23,
       "rating": 1,
@@ -8948,7 +8986,7 @@
         "Mana",
         "Open Source"
       ],
-      "views": 785137,
+      "views": 785139,
       "likes": 7,
       "dislikes": 0,
       "rating": 5,
@@ -9031,41 +9069,6 @@
         "patched"
       ],
       "glyph": "crosshair",
-      "colors": [
-        "#B33A3A",
-        "#4A0000"
-      ]
-    },
-    {
-      "id": "scriptblox-6b1d4618fa7f1c1538ffa484",
-      "slug": "Sword-Fight-on-the-Heights-Original-Speed-Fly-watcher-243209",
-      "source": "scriptblox",
-      "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/Sword-Fight-on-the-Heights-Original-Speed-Fly-watcher-243209",
-      "title": "Speed and Fly watcher",
-      "game": "Sword Fight on the Heights Original",
-      "gameImage": "https://scriptblox.com/images/sb/rbx-97b8c23e8b2940aa4bc297f6d75c55a2-1ac9d21a6f53.png",
-      "author": "EpicDamianX",
-      "authorVerified": false,
-      "verified": false,
-      "status": "patched",
-      "premium": false,
-      "keyless": false,
-      "universal": false,
-      "tags": [
-        "Script"
-      ],
-      "views": 33,
-      "likes": 0,
-      "dislikes": 0,
-      "summary": "Most authentic exploit detection script",
-      "code": "local Players = game:GetService(\"Players\")\nlocal RunService = game:GetService(\"RunService\")\nlocal UserInputService = game:GetService(\"UserInputService\")\n\nlocal MAX_ALLOWED_SPEED = 30\nlocal SPEED_BUFFER = 35\nlocal SPEED_STRIKES_REQUIRED = 6\nlocal FLY_HOVER_TIME_THRESHOLD = 2.4\nlocal FLY_UPWARD_SPEED_THRESHOLD = 140\nlocal PROXIMITY_RADIUS = 30\nlocal SWORD_TOOL_NAME = \"Sword\"\nlocal POST_KILL_CLIMB_STEP = 25\n\n-- Anti-fling settings\nlocal ANTI_FLING_DEFAULT = true\nlocal MAX_SAFE_ANGULAR_SPEED = 20\nlocal MAX_SAFE_LINEAR_SPEED = 110\nlocal FLING_IMPULSE_THRESHOLD = 150\n\n-- Friend protection setting\nlocal DONT_KILL_FRIEND_DEFAULT = true\n\nlocal localPlayer = Players.LocalPlayer\n\nlocal detectionEnabled = true\nlocal antiFlingEnabled = ANTI_FLING_DEFAULT\nlocal dontKillFriend = DONT_KILL_FRIEND_DEFAULT\nlocal lockedTargetPlayer: Player? = nil\nlocal lockedTargetName: string? = nil\n\nlocal postKillActive = false\nlocal postKillBasePos: Vector3? = nil\nlocal postKillExtraHeight = 0\n\nlocal prevMyRootPos: Vector3? = nil\n\nlocal activeConnection: RBXScriptConnection? = nil\nlocal trackedPlayers: { [Player]: { RBXScriptConnection } } = {}\nlocal hoverTimers: { [Player]: number } = {}\nlocal speedStrikes: { [Player]: number } = {}\nlocal lastPositions: { [Player]: Vector3 } = {}\nlocal friendCache: { [number]: boolean } = {}\n\nlocal detectButton: TextButton? = nil\nlocal antiFlingButton: TextButton? = nil\nlocal friendButton: TextButton? = nil\n\nlocal function isProtectedFriend(player: Player): boolean\n\tif not dontKillFriend or player == localPlayer then\n\t\treturn false\n\tend\n\n\tlocal cached = friendCache[player.UserId]\n\tif cached ~= nil then\n\t\treturn cached\n\tend\n\n\tlocal ok, result = pcall(function()\n\t\treturn player:IsFriendsWith(localPlayer.UserId)\n\tend)\n\tlocal isFriend = ok and (result == true)\n\tfriendCache[player.UserId] = isFriend\n\treturn isFriend\nend\n\nlocal function resetPostKillState()\n\tpostKillActive = false\n\tpostKillBasePos = nil\n\tpostKillExtraHeight = 0\nend\n\nlocal function refreshButtonVisuals()\n\tif detectButton then\n\t\tif detectionEnabled then\n\t\t\tdetectButton.BackgroundColor3 = Color3.fromRGB(40, 165, 75)\n\t\t\tif lockedTargetName then\n\t\t\t\tif postKillActive then\n\t\t\t\t\tdetectButton.Text = \"Detect Exploits: ON (\" .. lockedTargetName .. \" - Climbing)\"\n\t\t\t\telse\n\t\t\t\t\tdetectButton.Text = \"Detect Exploits: ON (\" .. lockedTargetName .. \")\"\n\t\t\t\tend\n\t\t\telse\n\t\t\t\tdetectButton.Text = \"Detect Exploits: ON\"\n\t\t\tend\n\t\telse\n\t\t\tdetectButton.BackgroundColor3 = Color3.fromRGB(180, 45, 45)\n\t\t\tdetectButton.Text = \"Detect Exploits: OFF\"\n\t\tend\n\tend\n\n\tif antiFlingButton then\n\t\tif antiFlingEnabled then\n\t\t\tantiFlingButton.BackgroundColor3 = Color3.fromRGB(42, 110, 175)\n\t\t\tantiFlingButton.Text = \"Anti-Fling: ON\"\n\t\telse\n\t\t\tantiFlingButton.BackgroundColor3 = Color3.fromRGB(120, 45, 45)\n\t\t\tantiFlingButton.Text = \"Anti-Fling: OFF\"\n\t\tend\n\tend\n\n\tif friendButton then\n\t\tif dontKillFriend then\n\t\t\tfriendButton.BackgroundColor3 = Color3.fromRGB(125, 75, 185)\n\t\t\tfriendButton.Text = \"Don't Kill Friend: ON\"\n\t\telse\n\t\t\tfriendButton.BackgroundColor3 = Color3.fromRGB(120, 45, 45)\n\t\t\tfriendButton.Text = \"Don't Kill Friend: OFF\"\n\t\tend\n\tend\nend\n\nlocal function stopLoop()\n\tif activeConnection then\n\t\tactiveConnection:Disconnect()\n\t\tactiveConnection = nil\n\tend\n\tlockedTargetPlayer = nil\n\tlockedTargetName = nil\n\tresetPostKillState()\n\trefreshButtonVisuals()\nend\n\nlocal function isFlingMover(obj: Instance): boolean\n\treturn obj:IsA(\"BodyVelocity\")\n\t\tor obj:IsA(\"BodyAngularVelocity\")\n\t\tor obj:IsA(\"BodyThrust\")\n\t\tor obj:IsA(\"LinearVelocity\")\n\t\tor obj:IsA(\"AngularVelocity\")\n\t\tor obj:IsA(\"VectorForce\")\nend\n\nlocal function applyAntiFling(myChar: Model, myRoot: BasePart, myHumanoid: Humanoid)\n\tif not antiFlingEnabled then\n\t\tprevMyRootPos = myRoot.Position\n\t\treturn\n\tend\n\n\tfor _, desc in ipairs(myChar:GetDescendants()) do\n\t\tif isFlingMover(desc) then\n\t\t\tpcall(function()\n\t\t\t\tdesc:Destroy()\n\t\t\tend)\n\t\tend\n\tend\n\n\tlocal angVel = myRoot.AssemblyAngularVelocity\n\tif angVel.Magnitude > MAX_SAFE_ANGULAR_SPEED then\n\t\tmyRoot.AssemblyAngularVelocity = Vector3.zero\n\tend\n\n\tlocal linVel = myRoot.AssemblyLinearVelocity\n\tlocal deltaFromPrev = prevMyRootPos and (myRoot.Position - prevMyRootPos).Magnitude or 0\n\tif linVel.Magnitude > FLING_IMPULSE_THRESHOLD or (deltaFromPrev > 120 and not lockedTargetPlayer) then\n\t\tmyRoot.AssemblyLinearVelocity = Vector3.zero\n\t\tmyRoot.AssemblyAngularVelocity = Vector3.zero\n\t\tif prevMyRootPos and not lockedTargetPlayer then\n\t\t\tmyRoot.CFrame = CFrame.new(prevMyRootPos)\n\t\tend\n\telseif linVel.Magnitude > MAX_SAFE_LINEAR_SPEED and not lockedTargetPlayer then\n\t\tmyRoot.AssemblyLinearVelocity = linVel.Unit * MAX_SAFE_LINEAR_SPEED\n\tend\n\n\tlocal state = myHumanoid:GetState()\n\tif state == Enum.HumanoidStateType.FallingDown or state == Enum.HumanoidStateType.Ragdoll then\n\t\tmyHumanoid:ChangeState(Enum.HumanoidStateType.GettingUp)\n\tend\n\n\tprevMyRootPos = myRoot.Position\nend\n\nlocal function findSword(): Tool?\n\tlocal char = localPlayer.Character\n\tif char then\n\t\tlocal equipped = char:FindFirstChild(SWORD_TOOL_NAME)\n\t\tif equipped and equipped:IsA(\"Tool\") then\n\t\t\treturn equipped\n\t\tend\n\tend\n\n\tlocal backpack = localPlayer:FindFirstChildOfClass(\"Backpack\")\n\tif backpack then\n\t\tlocal stored = backpack:FindFirstChild(SWORD_TOOL_NAME)\n\t\tif stored and stored:IsA(\"Tool\") then\n\t\t\treturn stored\n\t\tend\n\tend\n\n\treturn nil\nend\n\nlocal function autoEquipAndSwingSword(myChar: Model, myHumanoid: Humanoid)\n\tlocal sword = findSword()\n\tif not sword then\n\t\treturn\n\tend\n\n\tif sword.Parent ~= myChar then\n\t\tmyHumanoid:EquipTool(sword)\n\tend\n\n\tif sword.Parent == myChar then\n\t\tsword:Activate()\n\tend\nend\n\nlocal function styleButton(btn: TextButton)\n\tbtn.TextColor3 = Color3.fromRGB(255, 255, 255)\n\tbtn.Font = Enum.Font.GothamBold\n\tbtn.TextSize = 13\n\tbtn.TextWrapped = true\n\tbtn.BorderSizePixel = 0\n\n\tlocal corner = Instance.new(\"UICorner\")\n\tcorner.CornerRadius = UDim.new(0, 8)\n\tcorner.Parent = btn\n\n\tlocal stroke = Instance.new(\"UIStroke\")\n\tstroke.Thickness = 2\n\tstroke.Color = Color3.fromRGB(255, 255, 255)\n\tstroke.Transparency = 0.7\n\tstroke.Parent = btn\nend\n\nlocal function makeDraggable(dragHandle: GuiObject, targetFrame: GuiObject)\n\tlocal dragging = false\n\tlocal dragStart: Vector3? = nil\n\tlocal startPos: UDim2? = nil\n\n\tdragHandle.InputBegan:Connect(function(input: InputObject)\n\t\tif input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then\n\t\t\tdragging = true\n\t\t\tdragStart = input.Position\n\t\t\tstartPos = targetFrame.Position\n\t\tend\n\tend)\n\n\tUserInputService.InputChanged:Connect(function(input: InputObject)\n\t\tif dragging and dragStart and startPos then\n\t\t\tif input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then\n\t\t\t\tlocal delta = input.Position - dragStart\n\t\t\t\ttargetFrame.Position = UDim2.new(\n\t\t\t\t\tstartPos.X.Scale,\n\t\t\t\t\tstartPos.X.Offset + delta.X,\n\t\t\t\t\tstartPos.Y.Scale,\n\t\t\t\t\tstartPos.Y.Offset + delta.Y\n\t\t\t\t)\n\t\t\tend\n\t\tend\n\tend)\n\n\tUserInputService.InputEnded:Connect(function(input: InputObject)\n\t\tif input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then\n\t\t\tdragging = false\n\t\tend\n\tend)\nend\n\nlocal function createToggleGui()\n\tlocal playerGui = localPlayer:WaitForChild(\"PlayerGui\")\n\n\tlocal existingGui = playerGui:FindFirstChild(\"ExploitDetectorGui\")\n\tif existingGui then\n\t\texistingGui:Destroy()\n\tend\n\n\tlocal screenGui = Instance.new(\"ScreenGui\")\n\tscreenGui.Name = \"ExploitDetectorGui\"\n\tscreenGui.ResetOnSpawn = false\n\tscreenGui.Parent = playerGui\n\n\tlocal openButton = Instance.new(\"TextButton\")\n\topenButton.Name = \"OpenGuiButton\"\n\topenButton.Size = UDim2.new(0, 120, 0, 36)\n\topenButton.Position = UDim2.new(0, 20, 0.5, -18)\n\topenButton.BackgroundColor3 = Color3.fromRGB(35, 40, 52)\n\topenButton.Visible = false\n\topenButton.Parent = screenGui\n\tstyleButton(openButton)\n\topenButton.Text = \"Open GUI\"\n\n\tlocal container = Instance.new(\"Frame\")\n\tcontainer.Name = \"ToggleContainer\"\n\tcontainer.Size = UDim2.new(0, 250, 0, 174)\n\tcontainer.Position = UDim2.new(0, 20, 0.5, -87)\n\tcontainer.BackgroundColor3 = Color3.fromRGB(20, 22, 28)\n\tcontainer.BorderSizePixel = 0\n\tcontainer.Active = true\n\tcontainer.Parent = screenGui\n\n\tlocal containerCorner = Instance.new(\"UICorner\")\n\tcontainerCorner.CornerRadius = UDim.new(0, 10)\n\tcontainerCorner.Parent = container\n\n\tlocal containerStroke = Instance.new(\"UIStroke\")\n\tcontainerStroke.Thickness = 1.5\n\tcontainerStroke.Color = Color3.fromRGB(65, 72, 90)\n\tcontainerStroke.Parent = container\n\n\tlocal topBar = Instance.new(\"Frame\")\n\ttopBar.Name = \"TopBar\"\n\ttopBar.Size = UDim2.new(1, 0, 0, 26)\n\ttopBar.Position = UDim2.new(0, 0, 0, 0)\n\ttopBar.BackgroundColor3 = Color3.fromRGB(30, 34, 44)\n\ttopBar.BorderSizePixel = 0\n\ttopBar.Active = true\n\ttopBar.Parent = container\n\n\tlocal topBarCorner = Instance.new(\"UICorner\")\n\ttopBarCorner.CornerRadius = UDim.new(0, 10)\n\ttopBarCorner.Parent = topBar\n\n\tlocal titleLabel = Instance.new(\"TextLabel\")\n\ttitleLabel.Size = UDim2.new(1, -36, 1, 0)\n\ttitleLabel.Position = UDim2.new(0, 10, 0, 0)\n\ttitleLabel.BackgroundTransparency = 1\n\ttitleLabel.Text = \"Exploit Detector\"\n\ttitleLabel.TextColor3 = Color3.fromRGB(235, 240, 250)\n\ttitleLabel.Font = Enum.Font.GothamBold\n\ttitleLabel.TextSize = 12\n\ttitleLabel.TextXAlignment = Enum.TextXAlignment.Left\n\ttitleLabel.Parent = topBar\n\n\tlocal closeButton = Instance.new(\"TextButton\")\n\tcloseButton.Name = \"CloseGuiButton\"\n\tcloseButton.Size = UDim2.new(0, 22, 0, 22)\n\tcloseButton.Position = UDim2.new(1, -24, 0, 2)\n\tcloseButton.BackgroundColor3 = Color3.fromRGB(170, 45, 45)\n\tcloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)\n\tcloseButton.Font = Enum.Font.GothamBold\n\tcloseButton.TextSize = 12\n\tcloseButton.Text = \"X\"\n\tcloseButton.BorderSizePixel = 0\n\tcloseButton.Parent = topBar\n\n\tlocal closeCorner = Instance.new(\"UICorner\")\n\tcloseCorner.CornerRadius = UDim.new(0, 6)\n\tcloseCorner.Parent = closeButton\n\n\tlocal dBtn = Instance.new(\"TextButton\")\n\tdBtn.Name = \"DetectExploitsToggle\"\n\tdBtn.Size = UDim2.new(1, -16, 0, 42)\n\tdBtn.Position = UDim2.new(0, 8, 0, 32)\n\tdBtn.Parent = container\n\tstyleButton(dBtn)\n\n\tlocal fBtn = Instance.new(\"TextButton\")\n\tfBtn.Name = \"AntiFlingToggle\"\n\tfBtn.Size = UDim2.new(1, -16, 0, 40)\n\tfBtn.Position = UDim2.new(0, 8, 0, 80)\n\tfBtn.Parent = container\n\tstyleButton(fBtn)\n\n\tlocal frBtn = Instance.new(\"TextButton\")\n\tfrBtn.Name = \"DontKillFriendToggle\"\n\tfrBtn.Size = UDim2.new(1, -16, 0, 40)\n\tfrBtn.Position = UDim2.new(0, 8, 0, 126)\n\tfrBtn.Parent = container\n\tstyleButton(frBtn)\n\n\tmakeDraggable(topBar, container)\n\tmakeDraggable(openButton, openButton)\n\n\tcloseButton.MouseButton1Click:Connect(function()\n\t\topenButton.Position = container.Position\n\t\tcontainer.Visible = false\n\t\topenButton.Visible = true\n\tend)\n\n\topenButton.MouseButton1Click:Connect(function()\n\t\tcontainer.Position = openButton.Position\n\t\topenButton.Visible = false\n\t\tcontainer.Visible = true\n\tend)\n\n\tdetectButton = dBtn\n\tantiFlingButton = fBtn\n\tfriendButton = frBtn\n\trefreshButtonVisuals()\n\n\tdBtn.MouseButton1Click:Connect(function()\n\t\tdetectionEnabled = not detectionEnabled\n\n\t\tif not detectionEnabled then\n\t\t\tstopLoop()\n\t\t\ttable.clear(hoverTimers)\n\t\t\ttable.clear(speedStrikes)\n\t\telse\n\t\t\trefreshButtonVisuals()\n\t\tend\n\tend)\n\n\tfBtn.MouseButton1Click:Connect(function()\n\t\tantiFlingEnabled = not antiFlingEnabled\n\t\tif not antiFlingEnabled then\n\t\t\tprevMyRootPos = nil\n\t\tend\n\t\trefreshButtonVisuals()\n\tend)\n\n\tfrBtn.MouseButton1Click:Connect(function()\n\t\tdontKillFriend = not dontKillFriend\n\t\tif dontKillFriend and lockedTargetPlayer and isProtectedFriend(lockedTargetPlayer) then\n\t\t\tstopLoop()\n\t\telse\n\t\t\trefreshButtonVisuals()\n\t\tend\n\tend)\nend\n\nlocal function isOtherPlayerSpeedHacking(player: Player, character: Model, dt: number): boolean\n\tif isProtectedFriend(player) then\n\t\tspeedStrikes[player] = 0\n\t\tlastPositions[player] = nil\n\t\treturn false\n\tend\n\n\tlocal humanoid = character:FindFirstChildOfClass(\"Humanoid\")\n\tlocal rootPart = character:FindFirstChild(\"HumanoidRootPart\") :: BasePart?\n\tif not humanoid or not rootPart or humanoid.Health <= 0 or dt <= 0 or dt > 0.25 then\n\t\tspeedStrikes[player] = 0\n\t\tlastPositions[player] = rootPart and rootPart.Position or nil\n\t\treturn false\n\tend\n\n\tlocal currentPos = rootPart.Position\n\tlocal prevPos = lastPositions[player]\n\tlastPositions[player] = currentPos\n\n\tlocal threshold = MAX_ALLOWED_SPEED + SPEED_BUFFER\n\n\tif humanoid.WalkSpeed > threshold then\n\t\treturn true\n\tend\n\n\tif not prevPos then\n\t\treturn false\n\tend\n\n\tlocal horizontalDelta = Vector3.new(currentPos.X - prevPos.X, 0, currentPos.Z - prevPos.Z).Magnitude\n\tlocal horizontalSpeed = horizontalDelta / dt\n\tlocal vel = rootPart.AssemblyLinearVelocity\n\n\tif horizontalSpeed > threshold and horizontalSpeed < 300 and vel.Y > -35 then\n\t\tspeedStrikes[player] = (speedStrikes[player] or 0) + 1\n\t\tif speedStrikes[player] >= SPEED_STRIKES_REQUIRED then\n\t\t\treturn true\n\t\tend\n\telse\n\t\tspeedStrikes[player] = 0\n\tend\n\n\treturn false\nend\n\nlocal function isOtherPlayerFlyHacking(player: Player, character: Model, dt: number): boolean\n\tif isProtectedFriend(player) then\n\t\thoverTimers[player] = 0\n\t\treturn false\n\tend\n\n\tlocal humanoid = character:FindFirstChildOfClass(\"Humanoid\")\n\tlocal rootPart = character:FindFirstChild(\"HumanoidRootPart\") :: BasePart?\n\tif not humanoid or not rootPart or humanoid.Health <= 0 then\n\t\thoverTimers[player] = 0\n\t\treturn false\n\tend\n\n\tlocal state = humanoid:GetState()\n\tif state == Enum.HumanoidStateType.Seated\n\t\tor state == Enum.HumanoidStateType.Swimming\n\t\tor state == Enum.HumanoidStateType.Climbing\n\t\tor state == Enum.HumanoidStateType.Ragdoll\n\t\tor state == Enum.HumanoidStateType.FallingDown\n\tthen\n\t\thoverTimers[player] = 0\n\t\treturn false\n\tend\n\n\tif state == Enum.HumanoidStateType.Flying or state == Enum.HumanoidStateType.PlatformStanding then\n\t\treturn true\n\tend\n\n\tlocal grounded = humanoid.FloorMaterial ~= Enum.Material.Air and state ~= Enum.HumanoidStateType.Freefall\n\tif grounded then\n\t\thoverTimers[player] = 0\n\t\treturn false\n\tend\n\n\tlocal vel = rootPart.AssemblyLinearVelocity\n\n\tif vel.Y < -5 then\n\t\thoverTimers[player] = 0\n\t\treturn false\n\tend\n\n\tif vel.Y > FLY_UPWARD_SPEED_THRESHOLD then\n\t\treturn true\n\tend\n\n\tif math.abs(vel.Y) <= 2.5 then\n\t\thoverTimers[player] = (hoverTimers[player] or 0) + dt\n\t\tif hoverTimers[player] >= FLY_HOVER_TIME_THRESHOLD then\n\t\t\treturn true\n\t\tend\n\telse\n\t\thoverTimers[player] = 0\n\tend\n\n\treturn false\nend\n\nlocal function startTeleportLoop(targetPlayer: Player)\n\tif not detectionEnabled or isProtectedFriend(targetPlayer) then\n\t\treturn\n\tend\n\n\tif activeConnection and lockedTargetPlayer == targetPlayer then\n\t\treturn\n\tend\n\n\tstopLoop()\n\tlockedTargetPlayer = targetPlayer\n\tlockedTargetName = targetPlayer.Name\n\trefreshButtonVisuals()\n\n\tactiveConnection = RunService.Heartbeat:Connect(function()\n\t\tif not detectionEnabled or targetPlayer.Parent ~= Players or isProtectedFriend(targetPlayer) then\n\t\t\tstopLoop()\n\t\t\treturn\n\t\tend\n\n\t\tlocal myChar = localPlayer.Character\n\t\tif not myChar then\n\t\t\treturn\n\t\tend\n\n\t\tlocal myRoot = myChar:FindFirstChild(\"HumanoidRootPart\") :: BasePart?\n\t\tlocal myHumanoid = myChar:FindFirstChildOfClass(\"Humanoid\")\n\t\tif not myRoot or not myHumanoid or myHumanoid.Health <= 0 then\n\t\t\treturn\n\t\tend\n\n\t\tlocal targetChar = targetPlayer.Character\n\t\tlocal targetHum = targetChar and targetChar:FindFirstChildOfClass(\"Humanoid\")\n\t\tlocal targetRoot = targetChar and (targetChar:FindFirstChild(\"HumanoidRootPart\") :: BasePart?)\n\n\t\tif not targetChar or not targetHum or targetHum.Health <= 0 or not targetRoot then\n\t\t\tif not postKillActive then\n\t\t\t\tpostKillActive = true\n\t\t\t\tpostKillBasePos = (targetRoot and targetRoot.Position) or myRoot.Position\n\t\t\t\tpostKillExtraHeight = 0\n\t\t\t\trefreshButtonVisuals()\n\t\t\tend\n\n\t\t\tpostKillExtraHeight += POST_KILL_CLIMB_STEP\n\t\t\tlocal _, yRot, _ = myRoot.CFrame:ToOrientation()\n\t\t\tmyRoot.CFrame = CFrame.new(\n\t\t\t\tpostKillBasePos.X,\n\t\t\t\tpostKillBasePos.Y + postKillExtraHeight,\n\t\t\t\tpostKillBasePos.Z\n\t\t\t) * CFrame.Angles(0, yRot, 0)\n\t\t\treturn\n\t\tend\n\n\t\tif postKillActive then\n\t\t\tresetPostKillState()\n\t\t\trefreshButtonVisuals()\n\t\tend\n\n\t\tmyRoot.CFrame = targetRoot.CFrame * CFrame.new(0, 0, 3)\n\n\t\tlocal distance = (myRoot.Position - targetRoot.Position).Magnitude\n\t\tif distance <= PROXIMITY_RADIUS then\n\t\t\tautoEquipAndSwingSword(myChar, myHumanoid)\n\t\tend\n\tend)\nend\n\nlocal function clearPlayerConnections(player: Player)\n\thoverTimers[player] = nil\n\tspeedStrikes[player] = nil\n\tlastPositions[player] = nil\n\tfriendCache[player.UserId] = nil\n\n\tlocal conns = trackedPlayers[player]\n\tif conns then\n\t\tfor _, conn in ipairs(conns) do\n\t\t\tconn:Disconnect()\n\t\tend\n\t\ttrackedPlayers[player] = nil\n\tend\nend\n\nlocal function monitorPlayer(player: Player)\n\tif player == localPlayer then\n\t\treturn\n\tend\n\n\tclearPlayerConnections(player)\n\ttrackedPlayers[player] = {}\n\n\tlocal function watchCharacter(char: Model)\n\t\thoverTimers[player] = 0\n\t\tspeedStrikes[player] = 0\n\t\tlastPositions[player] = nil\n\n\t\tlocal conn = RunService.Heartbeat:Connect(function(dt: number)\n\t\t\tif not detectionEnabled or activeConnection or isProtectedFriend(player) then\n\t\t\t\treturn\n\t\t\tend\n\n\t\t\tif isOtherPlayerSpeedHacking(player, char, dt) or isOtherPlayerFlyHacking(player, char, dt) then\n\t\t\t\tstartTeleportLoop(player)\n\t\t\tend\n\t\tend)\n\t\ttable.insert(trackedPlayers[player], conn)\n\tend\n\n\tif player.Character then\n\t\twatchCharacter(player.Character)\n\tend\n\n\tlocal addedConn = player.CharacterAdded:Connect(watchCharacter)\n\ttable.insert(trackedPlayers[player], addedConn)\nend\n\nRunService.Heartbeat:Connect(function()\n\tlocal myChar = localPlayer.Character\n\tlocal myRoot = myChar and (myChar:FindFirstChild(\"HumanoidRootPart\") :: BasePart?)\n\tlocal myHumanoid = myChar and myChar:FindFirstChildOfClass(\"Humanoid\")\n\tif myChar and myRoot and myHumanoid and myHumanoid.Health > 0 then\n\t\tapplyAntiFling(myChar, myRoot, myHumanoid)\n\telse\n\t\tprevMyRootPos = nil\n\tend\nend)\n\ncreateToggleGui()\n\nfor _, player in ipairs(Players:GetPlayers()) do\n\tmonitorPlayer(player)\nend\n\nPlayers.PlayerAdded:Connect(monitorPlayer)\n\nPlayers.PlayerRemoving:Connect(function(player)\n\tclearPlayerConnections(player)\n\tif lockedTargetPlayer == player then\n\t\tstopLoop()\n\tend\nend)",
-      "createdAt": "2026-12-12T13:03:20.208Z",
-      "updatedAt": "2026-12-19T20:15:37.737Z",
-      "categoryIds": [
-        "patched"
-      ],
-      "glyph": "car",
       "colors": [
         "#B33A3A",
         "#4A0000"
@@ -9163,7 +9166,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 522957,
+      "views": 522968,
       "likes": 451,
       "dislikes": 118,
       "rating": 4,
@@ -9348,7 +9351,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 414614,
+      "views": 414618,
       "likes": 196,
       "dislikes": 35,
       "rating": 4.2,
@@ -9461,7 +9464,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 56543,
+      "views": 56544,
       "likes": 170,
       "dislikes": 78,
       "rating": 3.4,
@@ -9535,7 +9538,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 61774,
+      "views": 61775,
       "likes": 154,
       "dislikes": 40,
       "rating": 4,
@@ -9664,6 +9667,76 @@
       ]
     },
     {
+      "id": "rscripts-6b2b690e1d7cde538046ac77",
+      "slug": "bphub-or-smart-farm-auto-race-auto-hatch-auto-rebirth-w95J",
+      "source": "rscripts",
+      "sourceLabel": "Rscripts",
+      "sourceUrl": "https://rscripts.net/script/bphub-or-smart-farm-auto-race-auto-hatch-auto-rebirth-w95J",
+      "title": "BPHUB | Smart Farm + Auto Race + Auto Hatch + Auto Rebirth",
+      "game": "+1 Keyboard Go Kart Track",
+      "gameImage": "https://rscripts.net/assets/games/106909201685257-thumb-7ca1821baf710044.webp",
+      "author": "bypasshub",
+      "authorVerified": true,
+      "verified": true,
+      "status": "working",
+      "premium": false,
+      "keyless": true,
+      "universal": false,
+      "tags": [
+        "Keyless"
+      ],
+      "views": 4,
+      "likes": 0,
+      "dislikes": 0,
+      "summary": "FARM - Smart Auto Farm - Auto Train and Claim Pops - Auto Race with finish speed up to 1.8x UPGRADES - Auto Rebirth - Auto Buy Karts and Trails PETS - Auto Hatch with animation skip - Equip Best and Auto Delete Weak PLAYER - Auto rewards…",
+      "code": "--[[rscripts:analytics:start]]\n-- Script analytics (enabled by the creator on rscripts.net).\n-- Runs in its own thread and cannot affect the script below.\ntask.spawn(function()\n\tpcall(function()\n\t\tloadstring(game:HttpGet(\"https://rscripts.net/api/telemetry/v2/client.lua?s=6b2b690e1d7cde538046ac77\"))()\n\tend)\nend)\n--[[rscripts:analytics:end]]\n\nloadstring(game:HttpGet(\"https://api.luarmor.net/files/v4/loaders/467778b7e06d29cb032367938bfa7210.lua\"))()\r\n\r\n-- w script :) have fun brothers.",
+      "createdAt": "2026-12-23T06:24:14.617Z",
+      "updatedAt": "2026-12-23T06:24:14.617Z",
+      "categoryIds": [
+        "new"
+      ],
+      "glyph": "paw",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
+      "id": "rscripts-6b2b5a505de77532e5277279",
+      "slug": "working-flight-method-2026-12-23-UIOt",
+      "source": "rscripts",
+      "sourceLabel": "Rscripts",
+      "sourceUrl": "https://rscripts.net/script/working-flight-method-2026-12-23-UIOt",
+      "title": "working flight method 2026-12-23",
+      "game": "Criminal Simulator 💰 [ALPHA]",
+      "gameImage": "https://rscripts.net/assets/games/83048653078891-thumb-a12e19131fad1b4d.webp",
+      "author": "hacksense",
+      "authorVerified": false,
+      "verified": false,
+      "status": "working",
+      "premium": false,
+      "keyless": true,
+      "universal": false,
+      "tags": [
+        "Keyless"
+      ],
+      "views": 11,
+      "likes": 0,
+      "dislikes": 0,
+      "summary": "f6 to fly :P this is unpatched method ok yeah ok",
+      "code": "-- [[ Rscripts Risk Notice ]]\n-- This script is not verified by rscripts.net. Deal with caution.\n--\n-- Stay safe:\n--   • Never log in on unofficial Roblox sites or lookalike domains.\n--   • Real Roblox links use roblox.com (check the .com ending).\n--   • Treat fake Roblox login / \"claim reward\" pages as phishing.\n-- [[ End Rscripts Risk Notice ]]\n\n--[[rscripts:analytics:start]]\n-- Script analytics (enabled by the creator on rscripts.net).\n-- Runs in its own thread and cannot affect the script below.\ntask.spawn(function()\n\tpcall(function()\n\t\tloadstring(game:HttpGet(\"https://rscripts.net/api/telemetry/v2/client.lua?s=6b2b5a505de77532e5277279\"))()\n\tend)\nend)\n--[[rscripts:analytics:end]]\n\n-- Keybind-based Fly (LinearVelocity method) + crosshair keybind HUD\r\nlocal Players = game:GetService(\"Players\")\r\nlocal RunService = game:GetService(\"RunService\")\r\nlocal UserInputService = game:GetService(\"UserInputService\")\r\n\r\nlocal LocalPlayer = Players.LocalPlayer\r\nlocal camera = workspace.CurrentCamera\r\n\r\n-- Keybinds\r\nlocal TOGGLE_KEY = Enum.KeyCode.F6        -- toggle fly / land\r\nlocal SPEED_UP_KEY = Enum.KeyCode.Equals  -- = to increase speed\r\nlocal SPEED_DOWN_KEY = Enum.KeyCode.Minus -- - to decrease speed\r\n\r\n-- Flight constants\r\nlocal SPEED = 30\r\nlocal SPEED_STEP = 5\r\nlocal MIN_SPEED = 5\r\nlocal FAST_SPEED = 60\r\nlocal LAND_MAX_SPEED = 10\r\n\r\nlocal params = RaycastParams.new()\r\nparams.FilterType = Enum.RaycastFilterType.Exclude\r\n\r\nlocal state = nil\r\n\r\nlocal function groundBelow(ch, hrp)\r\n\tparams.FilterDescendantsInstances = { ch }\r\n\tlocal hit = workspace:Raycast(hrp.Position, Vector3.new(0, -300, 0), params)\r\n\treturn hit and hit.Position.Y or nil\r\nend\r\n\r\nlocal function stop()\r\n\tlocal s = state\r\n\tif not s then return end\r\n\tstate = nil\r\n\tif s.conn then s.conn:Disconnect() end\r\n\tif s.lv then s.lv:Destroy() end\r\n\tif s.att then s.att:Destroy() end\r\nend\r\n\r\nlocal function start()\r\n\tlocal ch = LocalPlayer.Character\r\n\tlocal hrp = ch and ch:FindFirstChild(\"HumanoidRootPart\")\r\n\tlocal humanoid = ch and ch:FindFirstChildOfClass(\"Humanoid\")\r\n\tif not (ch and hrp and humanoid and humanoid.Health > 0) then return end\r\n\tif state then stop() end\r\n\r\n\tlocal att = Instance.new(\"Attachment\")\r\n\tatt.Name = \"FlyExampleAtt\"\r\n\tatt.Parent = hrp\r\n\r\n\tlocal lv = Instance.new(\"LinearVelocity\")\r\n\tlv.Name = \"FlyExampleVel\"\r\n\tlv.Attachment0 = att\r\n\tlv.RelativeTo = Enum.ActuatorRelativeTo.World\r\n\tlv.MaxForce = math.huge\r\n\tlv.VectorVelocity = Vector3.zero\r\n\tlv.Parent = hrp\r\n\r\n\tstate = { att = att, lv = lv, hrp = hrp, humanoid = humanoid, character = ch, landing = false }\r\n\r\n\tstate.conn = RunService.RenderStepped:Connect(function(dt)\r\n\t\tlocal s = state\r\n\t\tif not s or s.hrp.Parent ~= s.character or s.humanoid.Health <= 0 then\r\n\t\t\tstop()\r\n\t\t\treturn\r\n\t\tend\r\n\r\n\t\tif s.landing then -- gentle landing\r\n\t\t\tif s.humanoid.FloorMaterial ~= Enum.Material.Air then\r\n\t\t\t\tstop()\r\n\t\t\t\treturn\r\n\t\t\tend\r\n\t\t\tlocal gy = groundBelow(s.character, s.hrp)\r\n\t\t\tlocal above = gy and math.max(0, s.hrp.Position.Y - gy) or 0\r\n\t\t\ts.lv.VectorVelocity = Vector3.new(0, -math.clamp(above * 1.5, 4, LAND_MAX_SPEED), 0)\r\n\t\t\treturn\r\n\t\tend\r\n\r\n\t\tlocal cf = camera.CFrame\r\n\t\tlocal look = Vector3.new(cf.LookVector.X, 0, cf.LookVector.Z)\r\n\t\tlook = look.Magnitude > 0.01 and look.Unit or Vector3.new(0, 0, -1)\r\n\t\tlocal right = look:Cross(Vector3.yAxis)\r\n\r\n\t\tlocal move = s.humanoid.MoveDirection\r\n\t\tlocal wish = look * move:Dot(look) + right * move:Dot(right)\r\n\r\n\t\tif not UserInputService:GetFocusedTextBox() then\r\n\t\t\tif UserInputService:IsKeyDown(Enum.KeyCode.Space) then wish += Vector3.yAxis end\r\n\t\t\tif UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then wish -= Vector3.yAxis end\r\n\t\tend\r\n\r\n\t\tif wish.Magnitude > 1 then wish = wish.Unit end\r\n\t\tlocal spd = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) and FAST_SPEED or SPEED\r\n\t\ts.lv.VectorVelocity = s.lv.VectorVelocity:Lerp(wish * spd, math.min(1, dt * 8))\r\n\tend)\r\nend\r\n\r\nlocal function toggle()\r\n\tif state and not state.landing then\r\n\t\tstate.landing = true\r\n\telseif state and state.landing then\r\n\t\tstate.landing = false\r\n\telse\r\n\t\tstart()\r\n\tend\r\nend\r\n\r\n-- ===== Crosshair keybind HUD =====\r\nlocal hud = Instance.new(\"ScreenGui\")\r\nhud.Name = \"FlyKeybindHUD\"\r\nhud.Parent = LocalPlayer:WaitForChild(\"PlayerGui\")\r\nhud.ResetOnSpawn = false\r\nhud.ZIndexBehavior = Enum.ZIndexBehavior.Sibling\r\n\r\n-- Container anchored just below the crosshair (center of screen)\r\nlocal container = Instance.new(\"Frame\")\r\ncontainer.Parent = hud\r\ncontainer.AnchorPoint = Vector2.new(0.5, 0)\r\ncontainer.Position = UDim2.new(0.5, 0, 0.5, 40) -- 40px below center/crosshair\r\ncontainer.Size = UDim2.new(0, 240, 0, 0)\r\ncontainer.AutomaticSize = Enum.AutomaticSize.Y\r\ncontainer.BackgroundTransparency = 1\r\ncontainer.BorderSizePixel = 0\r\n\r\nlocal layout = Instance.new(\"UIListLayout\")\r\nlayout.Parent = container\r\nlayout.SortOrder = Enum.SortOrder.LayoutOrder\r\nlayout.HorizontalAlignment = Enum.HorizontalAlignment.Center\r\nlayout.Padding = UDim.new(0, 2)\r\n\r\nlocal function makeLine(text, order, color)\r\n\tlocal label = Instance.new(\"TextLabel\")\r\n\tlabel.Parent = container\r\n\tlabel.LayoutOrder = order\r\n\tlabel.BackgroundColor3 = Color3.fromRGB(0, 0, 0)\r\n\tlabel.BackgroundTransparency = 0.55\r\n\tlabel.BorderSizePixel = 0\r\n\tlabel.Size = UDim2.new(0, 0, 0, 18)\r\n\tlabel.AutomaticSize = Enum.AutomaticSize.X\r\n\tlabel.Font = Enum.Font.SourceSansBold\r\n\tlabel.TextSize = 13\r\n\tlabel.TextColor3 = color or Color3.fromRGB(255, 255, 255)\r\n\tlabel.Text = text\r\n\tlabel.TextXAlignment = Enum.TextXAlignment.Center\r\n\tlabel.RichText = true\r\n\r\n\t-- small padding via UIPadding\r\n\tlocal pad = Instance.new(\"UIPadding\")\r\n\tpad.Parent = label\r\n\tpad.PaddingLeft = UDim.new(0, 6)\r\n\tpad.PaddingRight = UDim.new(0, 6)\r\n\treturn label\r\nend\r\n\r\nlocal statusLine = makeLine(\"Fly: OFF\", 1, Color3.fromRGB(255, 255, 255))\r\nlocal toggleLine = makeLine(\"F6 — Toggle Fly / Land\", 2)\r\nlocal speedLine  = makeLine(\"= / -  — Speed Up / Down\", 3)\r\nlocal moveLine   = makeLine(\"WASD — Move  |  Space / Ctrl — Up / Down\", 4)\r\nlocal fastLine   = makeLine(\"LeftShift — Fast (60)\", 5)\r\n\r\nlocal function updateHUD()\r\n\tif not statusLine or not statusLine.Parent then return end\r\n\tlocal stateText, col\r\n\tif not state then\r\n\t\tstateText, col = \"OFF\", Color3.fromRGB(255, 90, 90)\r\n\telseif state.landing then\r\n\t\tstateText, col = \"LANDING\", Color3.fromRGB(255, 220, 90)\r\n\telse\r\n\t\tstateText, col = \"ON\", Color3.fromRGB(120, 255, 120)\r\n\tend\r\n\tstatusLine.Text = string.format(\"Fly: %s   |   Speed: %d\", stateText, SPEED)\r\n\tstatusLine.TextColor3 = col\r\nend\r\n\r\n-- ===== Input =====\r\nUserInputService.InputBegan:Connect(function(input, processed)\r\n\tif processed then return end\r\n\r\n\tif input.KeyCode == TOGGLE_KEY then\r\n\t\ttoggle()\r\n\t\tupdateHUD()\r\n\r\n\telseif input.KeyCode == SPEED_UP_KEY then\r\n\t\tSPEED = SPEED + SPEED_STEP\r\n\t\tupdateHUD()\r\n\r\n\telseif input.KeyCode == SPEED_DOWN_KEY then\r\n\t\tif SPEED - SPEED_STEP >= MIN_SPEED then\r\n\t\t\tSPEED = SPEED - SPEED_STEP\r\n\t\tend\r\n\t\tupdateHUD()\r\n\tend\r\nend)\r\n\r\nLocalPlayer.CharacterAdded:Connect(function()\r\n\tif state then stop() end\r\n\tupdateHUD()\r\nend)\r\n\r\nupdateHUD()\r\ngetgenv().FlyToggle = toggle",
+      "createdAt": "2026-12-23T06:23:40.265Z",
+      "updatedAt": "2026-12-23T05:21:20.222Z",
+      "categoryIds": [
+        "new"
+      ],
+      "glyph": "tower",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
       "id": "rscripts-6b2b67ae1d7cde538046a986",
       "slug": "auto-trhow-auto-farm-player-and-more-IPZj",
       "source": "rscripts",
@@ -9682,7 +9755,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 2,
+      "views": 5,
       "likes": 1,
       "dislikes": 0,
       "summary": "Auto trhow, auto farm, player and more not made by me",
@@ -9717,7 +9790,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 4,
+      "views": 9,
       "likes": 0,
       "dislikes": 0,
       "summary": "Automated destruction and power-farming utility built for rapid planet breaking and effortless progression. Features continuous planet destruction, instant energy and drop collection, automated power rolling and rebirths, rare planet tra…",
@@ -9752,7 +9825,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 6,
+      "views": 8,
       "likes": 0,
       "dislikes": 0,
       "summary": "High-speed stealing and farming utility built for effortless divine egg grabs and rapid base income. Features instant egg stealing, divine and mythic egg ESP, automated cash collection and hatching, base lock alerts, and smooth teleports…",
@@ -9787,7 +9860,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 21,
+      "views": 29,
       "likes": 0,
       "dislikes": 1,
       "summary": "[+] Silent Aim | Aim Part, Wall Check, Bullet Prediction, Aim Circle [+] Aimbot | Lock When [+] Auto Shoot | All Around, Triggerbot, Auto Punch [+] Gun Mods | No Recoil, No Spread, No Camera Shake, Auto Reload [+] Targets | Players, Gang…",
@@ -9822,7 +9895,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 10,
+      "views": 11,
       "likes": 0,
       "dislikes": 0,
       "summary": "🙈 BLIND BUT DANGEROUS - FINWARE BLINDFOLD HELPER FinWare is a helper for Blind but Dangerous. Reads the live client state to show what the blindfold hides, with aim and utility tools through the game's own remotes. Features: Player ESP…",
@@ -9857,7 +9930,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 11,
+      "views": 15,
       "likes": 1,
       "dislikes": 0,
       "summary": "Best script for Murderers VS Sheriffs it have everything that you want",
@@ -9892,7 +9965,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 6,
+      "views": 8,
       "likes": 0,
       "dislikes": 0,
       "summary": "MAIN Auto Punch Planets Select Planet Auto Use Skills Select Skill Auto Train 2X Auto Ship Cannon &amp; Turret Auto Raid Smart Best Planet Smart Train/Punch Cycle Auto Infinite Mode Auto Claim Rewards Auto Claim Quests UPGRADES Auto Rebi…",
@@ -9927,7 +10000,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 8,
+      "views": 10,
       "likes": 0,
       "dislikes": 0,
       "summary": "SARHUB | NOOB INCREMENTAL Automate almost everything in Noob Incremental: noobs, upgrades, trees, resets, runes, tycoons, rolls and rewards. 75+ features on the clean SAR UI, with a Legit / Blatant switch that sets every speed and telepo…",
@@ -9962,7 +10035,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 11,
+      "views": 12,
       "likes": 0,
       "dislikes": 0,
       "summary": "[+] Silent Aim | Auto Shoot, Shoot Through Walls [+] No Spread, Full Auto, Rapid Fire, No Draw Time [+] Knife Aura, Knife Reach, Knife Through Walls, Auto Knife [+] Autofarm | Pathfinding, Circle, Dodge, Noclip, Target Priority [+] Aimbo…",
@@ -9997,7 +10070,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 19,
+      "views": 21,
       "likes": 0,
       "dislikes": 0,
       "summary": "[+] Engine | Speed, Top Speed, More Power, Nitro, Auto Gas [+] Protection | No Crash, Ghost Traffic, Auto Recover, No Death Screen, No Camera Shake [+] Custom Handling | Grip, Brakes, Lean Angle, Turn In Speed [+] Bike Fly [+] Stunts | W…",
@@ -10032,7 +10105,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 40,
+      "views": 42,
       "likes": 0,
       "dislikes": 0,
       "summary": "Auto grab, auto rip, esp monster, esp player/bots, auto giftboxes, auto juke e.t.c",
@@ -10067,7 +10140,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 18,
+      "views": 19,
       "likes": 1,
       "dislikes": 0,
       "summary": "WleoHub MOUSE — Chapter 2: Endgame Tools Lanjutan Chapter 1. Kontrol penuh atas kucing, remote, dan server. Hide-and-seek jadi permainan lo. Fitur: Cat Control · Cat Freeze — anchor semua kucing, enggak bisa gerak · Cat Fling — lempar ku…",
@@ -10102,7 +10175,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 35,
+      "views": 36,
       "likes": 0,
       "dislikes": 0,
       "summary": "Supra Hub is a free, keyless Roblox script hub built to keep things simple. This release is for Fish Evolve. Join the Supra Hub Discord for updates, support, and the full Supra Hub community. Why Supra Hub? - 100% free, no key system - M…",
@@ -10137,7 +10210,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 16,
+      "views": 17,
       "likes": 0,
       "dislikes": 0,
       "summary": "- AutoChop - AutoTrain - Auto tap training boosts - AutoFeed Eggs - AutoUpgrade pen - AutoPlant a Fruit - AutoTake eggs - Auto Place Eggs - Auto Hatch - Auto Sell - AutoBuy best trail - AutoBuy Mount - AutoMount - Also chop lower zones f…",
@@ -10148,76 +10221,6 @@
         "new"
       ],
       "glyph": "paw",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "rscripts-6b2b3f0b330e1cac1346fe6d",
-      "slug": "check-desc-or-keyless-or-n0bdhub-M0QA",
-      "source": "rscripts",
-      "sourceLabel": "Rscripts",
-      "sourceUrl": "https://rscripts.net/script/check-desc-or-keyless-or-n0bdhub-M0QA",
-      "title": "check desc | Keyless | n0bd.hub",
-      "game": "Road to Area 51",
-      "gameImage": "https://rscripts.net/assets/games/115862955981341-thumb-f708a56293c56261.webp",
-      "author": "n0bd",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": true,
-      "universal": false,
-      "tags": [
-        "Keyless"
-      ],
-      "views": 29,
-      "likes": 0,
-      "dislikes": 0,
-      "summary": "This is the Release Log, Functions may be changed a bit after updates, ever update is on Discord Auto Run - Full Auto: turns on the recommended set with one switch - Creates a party and starts the run for you, with party size, friends on…",
-      "code": "-- [[ Rscripts Risk Notice ]]\n-- This script is not verified by rscripts.net. Deal with caution.\n--\n-- Stay safe:\n--   • Never log in on unofficial Roblox sites or lookalike domains.\n--   • Real Roblox links use roblox.com (check the .com ending).\n--   • Treat fake Roblox login / \"claim reward\" pages as phishing.\n-- [[ End Rscripts Risk Notice ]]\n\nloadstring(game:HttpGet(\"https://cdn.luaprotect.dev/p/b70bf7/n0bdhub\"))()",
-      "createdAt": "2026-12-23T04:37:10.695Z",
-      "updatedAt": "2026-12-23T03:24:59.392Z",
-      "categoryIds": [
-        "new"
-      ],
-      "glyph": "dice",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "rscripts-6b2b4ff486dbd942538f5116",
-      "slug": "rift-or-keyless-auto-buy-restock-and-sell-MWhU",
-      "source": "rscripts",
-      "sourceLabel": "Rscripts",
-      "sourceUrl": "https://rscripts.net/script/rift-or-keyless-auto-buy-restock-and-sell-MWhU",
-      "title": "Rift | *KEYLESS* Auto Buy, Restock and Sell",
-      "game": "Thrift Off!",
-      "gameImage": "https://rscripts.net/assets/games/111608858745844-thumb-8a182f512a2bb0bb.webp",
-      "author": "synlol",
-      "authorVerified": true,
-      "verified": true,
-      "status": "working",
-      "premium": false,
-      "keyless": true,
-      "universal": false,
-      "tags": [
-        "Keyless"
-      ],
-      "views": 25,
-      "likes": 0,
-      "dislikes": 0,
-      "summary": "By purchasing, accessing, downloading, executing, or using any product, key, software, script, service, loader, website, API, or system provided by Rift Corporation (\"Rift\", \"we\", \"us\", or \"our\"), you agree to comply with these Terms of…",
-      "code": "--[[rscripts:analytics:start]]\n-- Script analytics (enabled by the creator on rscripts.net).\n-- Runs in its own thread and cannot affect the script below.\ntask.spawn(function()\n\tpcall(function()\n\t\tloadstring(game:HttpGet(\"https://rscripts.net/api/telemetry/v2/client.lua?s=6b2b4ff486dbd942538f5116\"))()\n\tend)\nend)\n--[[rscripts:analytics:end]]\n\nloadstring(game:HttpGet(\"https://rifton.top/loader.lua\"))()",
-      "createdAt": "2026-12-23T04:37:08.701Z",
-      "updatedAt": "2026-12-23T04:37:08.701Z",
-      "categoryIds": [
-        "new"
-      ],
-      "glyph": "dice",
       "colors": [
         "#00F0FF",
         "#0066FF"
@@ -10387,7 +10390,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 232868,
+      "views": 232869,
       "likes": 63,
       "dislikes": 9,
       "rating": 4.4,
@@ -10571,7 +10574,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 145037,
+      "views": 145038,
       "likes": 123,
       "dislikes": 13,
       "rating": 4.5,
@@ -10716,7 +10719,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 86381,
+      "views": 86383,
       "likes": 113,
       "dislikes": 28,
       "rating": 4,
