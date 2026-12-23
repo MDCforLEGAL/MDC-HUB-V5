@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T07:11:32.064Z",
+  "generatedAt": "2026-12-23T07:21:32.629Z",
   "sources": [
     {
       "id": "scriptblox",
@@ -19,7 +19,7 @@
       "id": "trending",
       "label": "Trending",
       "description": "Son 48 saatte en çok etkileşim alan scriptler",
-      "count": 71
+      "count": 69
     },
     {
       "id": "new",
@@ -55,7 +55,7 @@
       "id": "patched",
       "label": "Patched",
       "description": "Kaynakta patched olarak işaretlenen scriptler",
-      "count": 1
+      "count": 2
     }
   ],
   "scripts": [
@@ -78,7 +78,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 289,
+      "views": 291,
       "likes": 3,
       "dislikes": 0,
       "rating": 5,
@@ -86,43 +86,6 @@
       "code": "local Players = game:GetService(\"Players\")\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\n\nlocal player = Players.LocalPlayer\nlocal playerGui = player:WaitForChild(\"PlayerGui\")\nlocal targetPos = Vector3.new(0.47154812, 7.0855003, 0.716613412)\n\nlocal isRunning = false\nlocal maxPromptCount = 0\n\nlocal EXCLUDED_ZONE_NAMES = { \"ElevatorZone\", \"ElevatorCollision\" }\n\nlocal existingGui = playerGui:FindFirstChild(\"autocollectgui\")\nif existingGui then\n\texistingGui:Destroy()\nend\n\nlocal screenGui = Instance.new(\"ScreenGui\")\nscreenGui.Name = \"OreAutoGui\"\nscreenGui.ResetOnSpawn = false\nscreenGui.Parent = playerGui\n\nlocal frame = Instance.new(\"Frame\")\nframe.Size = UDim2.fromOffset(270, 175)\nframe.Position = UDim2.fromOffset(20, 120)\nframe.BackgroundColor3 = Color3.fromRGB(30, 32, 38)\nframe.BorderSizePixel = 0\nframe.Active = true\nframe.Draggable = true\nframe.Parent = screenGui\n\nlocal corner = Instance.new(\"UICorner\")\ncorner.CornerRadius = UDim.new(0, 8)\ncorner.Parent = frame\n\nlocal titleLabel = Instance.new(\"TextLabel\")\ntitleLabel.Size = UDim2.new(1, -16, 0, 24)\ntitleLabel.Position = UDim2.fromOffset(8, 6)\ntitleLabel.BackgroundTransparency = 1\ntitleLabel.Text = \"ProximityPrompt Fire Count\"\ntitleLabel.TextColor3 = Color3.fromRGB(240, 240, 245)\ntitleLabel.Font = Enum.Font.GothamBold\ntitleLabel.TextSize = 14\ntitleLabel.TextXAlignment = Enum.TextXAlignment.Left\ntitleLabel.Parent = frame\n\nlocal countInput = Instance.new(\"TextBox\")\ncountInput.Size = UDim2.new(1, -16, 0, 28)\ncountInput.Position = UDim2.fromOffset(8, 32)\ncountInput.BackgroundColor3 = Color3.fromRGB(45, 48, 56)\ncountInput.TextColor3 = Color3.fromRGB(255, 255, 255)\ncountInput.PlaceholderText = \"Count (0 = All)\"\ncountInput.PlaceholderColor3 = Color3.fromRGB(160, 165, 175)\ncountInput.Text = \"3\"\ncountInput.Font = Enum.Font.Gotham\ncountInput.TextSize = 14\ncountInput.ClearTextOnFocus = false\ncountInput.Parent = frame\n\nlocal inputCorner = Instance.new(\"UICorner\")\ninputCorner.CornerRadius = UDim.new(0, 6)\ninputCorner.Parent = countInput\n\nlocal toggleButton = Instance.new(\"TextButton\")\ntoggleButton.Size = UDim2.new(1, -16, 0, 32)\ntoggleButton.Position = UDim2.fromOffset(8, 66)\ntoggleButton.BackgroundColor3 = Color3.fromRGB(46, 134, 222)\ntoggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)\ntoggleButton.Text = \"Start\"\ntoggleButton.Font = Enum.Font.GothamBold\ntoggleButton.TextSize = 14\ntoggleButton.Parent = frame\n\nlocal btnCorner = Instance.new(\"UICorner\")\nbtnCorner.CornerRadius = UDim.new(0, 6)\nbtnCorner.Parent = toggleButton\n\nlocal statusLabel = Instance.new(\"TextLabel\")\nstatusLabel.Size = UDim2.new(1, -16, 0, 64)\nstatusLabel.Position = UDim2.fromOffset(8, 104)\nstatusLabel.BackgroundTransparency = 1\nstatusLabel.Text = \"Idle\"\nstatusLabel.TextColor3 = Color3.fromRGB(190, 215, 255)\nstatusLabel.TextWrapped = true\nstatusLabel.Font = Enum.Font.Gotham\nstatusLabel.TextSize = 12\nstatusLabel.TextXAlignment = Enum.TextXAlignment.Left\nstatusLabel.TextYAlignment = Enum.TextYAlignment.Top\nstatusLabel.Parent = frame\n\nlocal function setStatus(msg: string)\n\tstatusLabel.Text = msg\n\tprint(\"[OreAuto] \" .. msg)\nend\n\nlocal function updateMaxCount()\n\tlocal num = tonumber(countInput.Text)\n\tif num and num >= 1 then\n\t\tmaxPromptCount = math.floor(num)\n\t\tcountInput.Text = tostring(maxPromptCount)\n\telse\n\t\tmaxPromptCount = 0\n\t\tcountInput.Text = \"0\"\n\tend\nend\n\ncountInput.FocusLost:Connect(updateMaxCount)\n\nlocal function hasOreName(name: string): boolean\n\treturn string.find(string.lower(name), \"ore\", 1, true) ~= nil\nend\n\nlocal function isFoodToolName(name: string): boolean\n\tlocal lower = string.lower(name)\n\treturn lower == \"carrot\" or lower == \"ham\"\nend\n\nlocal function hasReviverName(name: string): boolean\n\treturn string.find(string.lower(name), \"reviver\", 1, true) ~= nil\nend\n\nlocal function hasDroppableName(name: string): boolean\n\treturn hasOreName(name) or isFoodToolName(name) or hasReviverName(name)\nend\n\nlocal function findProcGenGenerated(): Instance?\n\treturn workspace:FindFirstChild(\"ProcGenGenerated\", true)\nend\n\nlocal function findProcGenItems(): Instance?\n\tlocal generated = findProcGenGenerated()\n\tif generated then\n\t\tlocal items = generated:FindFirstChild(\"ProcGenItems\", true)\n\t\tif items then\n\t\t\treturn items\n\t\tend\n\tend\n\treturn workspace:FindFirstChild(\"ProcGenItems\", true)\nend\n\nlocal function findSuiteModels(): { Model }\n\tlocal suites: { Model } = {}\n\tlocal generated = findProcGenGenerated()\n\tif not generated then\n\t\treturn suites\n\tend\n\tfor _, obj in ipairs(generated:GetDescendants()) do\n\t\tif obj:IsA(\"Model\") and obj.Name == \"Suite\" then\n\t\t\ttable.insert(suites, obj)\n\t\tend\n\tend\n\treturn suites\nend\n\nlocal function getReviverTargets(): ({ Instance }, number, number)\n\tlocal shelfCount = 0\n\tlocal results: { Instance } = {}\n\tlocal seen: { [Instance]: boolean } = {}\n\n\tlocal function addTarget(inst: Instance)\n\t\tif not seen[inst] and (inst:IsA(\"Tool\") or inst:IsA(\"Model\") or inst:IsA(\"BasePart\")) then\n\t\t\tseen[inst] = true\n\t\t\ttable.insert(results, inst)\n\t\tend\n\tend\n\n\tlocal procGenItems = findProcGenItems()\n\tif procGenItems then\n\t\tfor _, child in ipairs(procGenItems:GetChildren()) do\n\t\t\tif hasReviverName(child.Name) then\n\t\t\t\taddTarget(child)\n\t\t\tend\n\t\tend\n\tend\n\n\tlocal generated = findProcGenGenerated()\n\tif generated then\n\t\tfor _, obj in ipairs(generated:GetDescendants()) do\n\t\t\tif obj:IsA(\"Model\") and obj.Name == \"Room\" then\n\t\t\t\tfor _, desc in ipairs(obj:GetDescendants()) do\n\t\t\t\t\tif desc.Name == \"MedicShelf\" then\n\t\t\t\t\t\tshelfCount += 1\n\t\t\t\t\t\tfor _, child in ipairs(desc:GetDescendants()) do\n\t\t\t\t\t\t\tif hasReviverName(child.Name) then\n\t\t\t\t\t\t\t\taddTarget(child)\n\t\t\t\t\t\t\tend\n\t\t\t\t\t\tend\n\t\t\t\t\tend\n\t\t\t\tend\n\t\t\tend\n\t\tend\n\tend\n\n\treturn results, shelfCount, #results\nend\n\nlocal function getExcludedZones(): { Instance }\n\tlocal zones = {}\n\tlocal zoneSet: { [string]: boolean } = {}\n\tfor _, name in ipairs(EXCLUDED_ZONE_NAMES) do\n\t\tzoneSet[name] = true\n\tend\n\tfor _, obj in ipairs(workspace:GetDescendants()) do\n\t\tif zoneSet[obj.Name] then\n\t\t\ttable.insert(zones, obj)\n\t\tend\n\tend\n\treturn zones\nend\n\nlocal function getToolPosition(tool: Tool): Vector3?\n\tlocal handle = tool:FindFirstChild(\"Handle\")\n\tif handle and handle:IsA(\"BasePart\") then\n\t\treturn handle.Position\n\tend\n\tlocal part = tool:FindFirstChildWhichIsA(\"BasePart\", true)\n\tif part then\n\t\treturn part.Position\n\tend\n\treturn nil\nend\n\nlocal function isInsideExcludedZone(tool: Tool, zones: { Instance }): boolean\n\tlocal pos = getToolPosition(tool)\n\n\tfor _, zone in ipairs(zones) do\n\t\tif tool:IsDescendantOf(zone) then\n\t\t\treturn true\n\t\tend\n\t\tif pos and zone:IsA(\"BasePart\") then\n\t\t\tlocal rel = zone.CFrame:PointToObjectSpace(pos)\n\t\t\tlocal half = zone.Size * 0.5\n\t\t\tif math.abs(rel.X) <= half.X and math.abs(rel.Y) <= half.Y and math.abs(rel.Z) <= half.Z then\n\t\t\t\treturn true\n\t\t\tend\n\t\tend\n\tend\n\treturn false\nend\n\nlocal function findProximityPrompt(target: Instance): ProximityPrompt?\n\tlocal handle = target:FindFirstChild(\"Handle\")\n\tif handle then\n\t\tlocal pickUp = handle:FindFirstChild(\"PickUp\")\n\t\tif pickUp and pickUp:IsA(\"ProximityPrompt\") then\n\t\t\treturn pickUp\n\t\tend\n\t\tlocal handlePrompt = handle:FindFirstChildWhichIsA(\"ProximityPrompt\", true)\n\t\tif handlePrompt then\n\t\t\treturn handlePrompt\n\t\tend\n\tend\n\n\tlocal anyPrompt = target:FindFirstChildWhichIsA(\"ProximityPrompt\", true)\n\tif anyPrompt then\n\t\treturn anyPrompt\n\tend\n\n\treturn nil\nend\n\nlocal function getTargetOreTools(): ({ Tool }, number, number, number)\n\tlocal procGenItems = findProcGenItems()\n\tlocal suiteModels = findSuiteModels()\n\tif not procGenItems and #suiteModels == 0 then\n\t\treturn {}, 0, 0, 0\n\tend\n\n\tlocal zones = getExcludedZones()\n\tlocal totalOre = 0\n\tlocal excludedCount = 0\n\tlocal targets: { Tool } = {}\n\tlocal seen: { [Tool]: boolean } = {}\n\n\tlocal function scanRoot(root: Instance)\n\t\tfor _, obj in ipairs(root:GetDescendants()) do\n\t\t\tif obj:IsA(\"Tool\") and hasOreName(obj.Name) and not seen[obj] then\n\t\t\t\tseen[obj] = true\n\t\t\t\ttotalOre += 1\n\t\t\t\tif isInsideExcludedZone(obj, zones) then\n\t\t\t\t\texcludedCount += 1\n\t\t\t\telse\n\t\t\t\t\ttable.insert(targets, obj)\n\t\t\t\tend\n\t\t\tend\n\t\tend\n\tend\n\n\tif procGenItems then\n\t\tscanRoot(procGenItems)\n\tend\n\n\tfor _, suite in ipairs(suiteModels) do\n\t\tscanRoot(suite)\n\tend\n\n\treturn targets, totalOre, excludedCount, #suiteModels\nend\n\nlocal function getFoodTools(): { Tool }\n\tlocal procGenItems = findProcGenItems()\n\tif not procGenItems then\n\t\treturn {}\n\tend\n\n\tlocal zones = getExcludedZones()\n\tlocal targets: { Tool } = {}\n\tfor _, obj in ipairs(procGenItems:GetDescendants()) do\n\t\tif obj:IsA(\"Tool\") and isFoodToolName(obj.Name) and not isInsideExcludedZone(obj, zones) then\n\t\t\ttable.insert(targets, obj)\n\t\tend\n\tend\n\treturn targets\nend\n\nlocal function getRemainingInventoryTargets(character: Model, backpack: Backpack): { Tool }\n\tlocal remaining: { Tool } = {}\n\tfor _, item in ipairs(backpack:GetChildren()) do\n\t\tif item:IsA(\"Tool\") and hasDroppableName(item.Name) then\n\t\t\ttable.insert(remaining, item)\n\t\tend\n\tend\n\tfor _, item in ipairs(character:GetChildren()) do\n\t\tif item:IsA(\"Tool\") and hasDroppableName(item.Name) then\n\t\t\ttable.insert(remaining, item)\n\t\tend\n\tend\n\treturn remaining\nend\n\nlocal function getCharacterRig()\n\tlocal character = player.Character or player.CharacterAdded:Wait()\n\tlocal hrp = character:WaitForChild(\"HumanoidRootPart\") :: BasePart\n\tlocal humanoid = character:WaitForChild(\"Humanoid\") :: Humanoid\n\treturn character, hrp, humanoid\nend\n\nlocal function teleportCharacter(character: Model, hrp: BasePart, humanoid: Humanoid, cf: CFrame)\n\tif humanoid.Sit then\n\t\thumanoid.Sit = false\n\t\ttask.wait(0.05)\n\tend\n\thrp.AssemblyLinearVelocity = Vector3.zero\n\thrp.AssemblyAngularVelocity = Vector3.zero\n\tcharacter:PivotTo(cf)\n\ttask.wait(0.2)\nend\n\nlocal function getTargetTeleportCFrame(target: Instance, prompt: ProximityPrompt?): CFrame?\n\tif prompt and prompt.Parent and prompt.Parent:IsA(\"BasePart\") then\n\t\treturn prompt.Parent.CFrame * CFrame.new(0, 1.5, 0)\n\tend\n\tlocal handle = target:FindFirstChild(\"Handle\")\n\tif handle and handle:IsA(\"BasePart\") then\n\t\treturn handle.CFrame * CFrame.new(0, 1.5, 0)\n\tend\n\tif target:IsA(\"BasePart\") then\n\t\treturn target.CFrame * CFrame.new(0, 1.5, 0)\n\telseif target:IsA(\"Model\") then\n\t\treturn target:GetPivot() * CFrame.new(0, 1.5, 0)\n\tend\n\tlocal part = target:FindFirstChildWhichIsA(\"BasePart\", true)\n\tif part then\n\t\treturn part.CFrame * CFrame.new(0, 1.5, 0)\n\tend\n\treturn nil\nend\n\nlocal function dumpAllInventoryTargets(character: Model, hrp: BasePart, humanoid: Humanoid, scrapDropRemote: RemoteEvent)\n\tlocal backpack = player:WaitForChild(\"Backpack\") :: Backpack\n\tlocal maxAttempts = 30\n\tlocal attempts = 0\n\tlocal dropCount = 0\n\n\twhile isRunning and attempts < maxAttempts do\n\t\tlocal remaining = getRemainingInventoryTargets(character, backpack)\n\t\tif #remaining == 0 then\n\t\t\tbreak\n\t\tend\n\n\t\tteleportCharacter(character, hrp, humanoid, CFrame.new(targetPos))\n\t\ttask.wait(0.15)\n\n\t\tfor _, item in ipairs(remaining) do\n\t\t\tif not isRunning then\n\t\t\t\tbreak\n\t\t\tend\n\t\t\tif item.Parent == backpack or item.Parent == character then\n\t\t\t\tif item.Parent == backpack then\n\t\t\t\t\thumanoid:EquipTool(item)\n\t\t\t\t\ttask.wait(0.2)\n\t\t\t\tend\n\t\t\t\tscrapDropRemote:FireServer()\n\t\t\t\tdropCount += 1\n\t\t\t\tsetStatus(string.format(\"Dropping (%s): Total %d (Left: %d)\", item.Name, dropCount, #remaining))\n\t\t\t\ttask.wait(0.2)\n\t\t\tend\n\t\tend\n\n\t\tattempts += 1\n\t\ttask.wait(0.2)\n\tend\n\n\tlocal finalLeft = getRemainingInventoryTargets(character, backpack)\n\tif #finalLeft > 0 then\n\t\tsetStatus(string.format(\"Warning: %d target(s) remaining\", #finalLeft))\n\tend\nend\n\nlocal function collectToolsByList(\n\ttools: { Tool },\n\tcharacter: Model,\n\thrp: BasePart,\n\thumanoid: Humanoid,\n\tlabel: string,\n\tlimitCount: number\n)\n\tlocal firedCount = 0\n\tfor _, tool in ipairs(tools) do\n\t\tif not isRunning then\n\t\t\tbreak\n\t\tend\n\t\tif limitCount > 0 and firedCount >= limitCount then\n\t\t\tbreak\n\t\tend\n\n\t\tlocal zones = getExcludedZones()\n\t\tif tool.Parent and not isInsideExcludedZone(tool, zones) then\n\t\t\tlocal prompt = findProximityPrompt(tool)\n\t\t\tif prompt then\n\t\t\t\tlocal toolCFrame = getTargetTeleportCFrame(tool, prompt)\n\t\t\t\tif toolCFrame then\n\t\t\t\t\tsetStatus(string.format(\"Moving to %s (%s) (%d)\", label, tool.Name, firedCount + 1))\n\t\t\t\t\tteleportCharacter(character, hrp, humanoid, toolCFrame)\n\t\t\t\tend\n\n\t\t\t\tif tool.Parent and not isInsideExcludedZone(tool, zones) then\n\t\t\t\t\tif typeof(fireproximityprompt) == \"function\" then\n\t\t\t\t\t\tprompt.Enabled = true\n\t\t\t\t\t\tfireproximityprompt(prompt)\n\t\t\t\t\t\tfiredCount += 1\n\t\t\t\t\t\tsetStatus(string.format(\"%s Fired: %d (%s)\", label, firedCount, tool.Name))\n\t\t\t\t\telse\n\t\t\t\t\t\tsetStatus(\"Error: fireproximityprompt is unavailable\")\n\t\t\t\t\t\tisRunning = false\n\t\t\t\t\t\tbreak\n\t\t\t\t\tend\n\t\t\t\t\ttask.wait(0.25)\n\t\t\t\tend\n\t\t\telse\n\t\t\t\tsetStatus(\"No Prompt: \" .. tool.Name)\n\t\t\t\ttask.wait(0.05)\n\t\t\tend\n\t\tend\n\tend\nend\n\nlocal function triggerReviverPrompts(character: Model, hrp: BasePart, humanoid: Humanoid, scrapDropRemote: RemoteEvent)\n\tlocal reviverTargets, shelfCount, reviverCount = getReviverTargets()\n\tif reviverCount == 0 then\n\t\tsetStatus(string.format(\"No Reviver found (Shelf: %d / Reviver: 0)\", shelfCount))\n\t\treturn\n\tend\n\n\tlocal firedReviver = 0\n\tfor _, reviver in ipairs(reviverTargets) do\n\t\tif not isRunning then\n\t\t\tbreak\n\t\tend\n\t\tif reviver.Parent then\n\t\t\tlocal prompt = findProximityPrompt(reviver)\n\t\t\tif prompt then\n\t\t\t\tlocal reviverCFrame = getTargetTeleportCFrame(reviver, prompt)\n\t\t\t\tif reviverCFrame then\n\t\t\t\t\tsetStatus(\"Moving to Reviver...\")\n\t\t\t\t\tteleportCharacter(character, hrp, humanoid, reviverCFrame)\n\t\t\t\tend\n\t\t\t\tif typeof(fireproximityprompt) == \"function\" then\n\t\t\t\t\tprompt.Enabled = true\n\t\t\t\t\tfireproximityprompt(prompt)\n\t\t\t\t\tfiredReviver += 1\n\t\t\t\t\tsetStatus(string.format(\"Reviver Fired: %d/%d\", firedReviver, reviverCount))\n\t\t\t\tend\n\t\t\t\ttask.wait(0.25)\n\t\t\telse\n\t\t\t\tsetStatus(\"No Prompt on Reviver: \" .. reviver.Name)\n\t\t\tend\n\t\tend\n\tend\n\n\tif isRunning then\n\t\tsetStatus(\"Returning to target pos & dropping after Reviver...\")\n\t\tteleportCharacter(character, hrp, humanoid, CFrame.new(targetPos))\n\t\ttask.wait(0.2)\n\t\tdumpAllInventoryTargets(character, hrp, humanoid, scrapDropRemote)\n\tend\nend\n\nlocal function runLoop()\n\tlocal remotesFolder = ReplicatedStorage:FindFirstChild(\"Remotes\")\n\tlocal scrapDropRemote = remotesFolder and remotesFolder:FindFirstChild(\"ScrapDrop\")\n\tif not scrapDropRemote or not scrapDropRemote:IsA(\"RemoteEvent\") then\n\t\tsetStatus(\"Error: ScrapDrop RemoteEvent not found\")\n\t\tisRunning = false\n\t\ttoggleButton.Text = \"Start\"\n\t\ttoggleButton.BackgroundColor3 = Color3.fromRGB(46, 134, 222)\n\t\treturn\n\tend\n\n\twhile isRunning do\n\t\tupdateMaxCount()\n\n\t\tlocal character, hrp, humanoid = getCharacterRig()\n\t\tlocal backpack = player:WaitForChild(\"Backpack\") :: Backpack\n\n\t\tif #getRemainingInventoryTargets(character, backpack) > 0 then\n\t\t\tdumpAllInventoryTargets(character, hrp, humanoid, scrapDropRemote)\n\t\tend\n\n\t\tif not isRunning then\n\t\t\tbreak\n\t\tend\n\n\t\tlocal oreTools, totalOre, excludedCount, suiteCount = getTargetOreTools()\n\t\tlocal foodTools = getFoodTools()\n\t\tsetStatus(string.format(\"Ore: %d (Target: %d / Suite: %d) / Food: %d\", totalOre, #oreTools, suiteCount, #foodTools))\n\n\t\tif #oreTools == 0 and #foodTools == 0 then\n\t\t\ttriggerReviverPrompts(character, hrp, humanoid, scrapDropRemote)\n\t\t\tsetStatus(string.format(\"Done: 0 targets (Total Ore: %d / Excluded: %d)\", totalOre, excludedCount))\n\t\t\tbreak\n\t\tend\n\n\t\tif #oreTools > 0 then\n\t\t\tcollectToolsByList(oreTools, character, hrp, humanoid, \"Ore\", maxPromptCount)\n\t\t\tif not isRunning then\n\t\t\t\tbreak\n\t\t\tend\n\t\t\tsetStatus(\"Teleporting to Ore drop point...\")\n\t\t\tteleportCharacter(character, hrp, humanoid, CFrame.new(targetPos))\n\t\t\ttask.wait(0.25)\n\t\t\tdumpAllInventoryTargets(character, hrp, humanoid, scrapDropRemote)\n\t\tend\n\n\t\tif not isRunning then\n\t\t\tbreak\n\t\tend\n\n\t\tif #foodTools > 0 then\n\t\t\tcollectToolsByList(foodTools, character, hrp, humanoid, \"Carrot/Ham\", 0)\n\t\t\tif not isRunning then\n\t\t\t\tbreak\n\t\t\tend\n\t\t\tsetStatus(\"Teleporting to Carrot/Ham drop point...\")\n\t\t\tteleportCharacter(character, hrp, humanoid, CFrame.new(targetPos))\n\t\t\ttask.wait(0.25)\n\t\t\tdumpAllInventoryTargets(character, hrp, humanoid, scrapDropRemote)\n\t\tend\n\n\t\tif not isRunning then\n\t\t\tbreak\n\t\tend\n\n\t\ttriggerReviverPrompts(character, hrp, humanoid, scrapDropRemote)\n\n\t\ttask.wait(0.3)\n\tend\n\n\tisRunning = false\n\ttoggleButton.Text = \"Start\"\n\ttoggleButton.BackgroundColor3 = Color3.fromRGB(46, 134, 222)\nend\n\ntoggleButton.MouseButton1Click:Connect(function()\n\tif isRunning then\n\t\tisRunning = false\n\t\ttoggleButton.Text = \"Start\"\n\t\ttoggleButton.BackgroundColor3 = Color3.fromRGB(46, 134, 222)\n\t\tsetStatus(\"Stopped\")\n\telse\n\t\tupdateMaxCount()\n\t\tisRunning = true\n\t\ttoggleButton.Text = \"Stop\"\n\t\ttoggleButton.BackgroundColor3 = Color3.fromRGB(214, 69, 65)\n\t\tsetStatus(\"Starting...\")\n\t\ttask.spawn(runLoop)\n\tend\nend)",
       "createdAt": "2026-12-09T07:47:01.522Z",
       "updatedAt": "2026-12-09T07:47:01.522Z",
-      "categoryIds": [
-        "trending"
-      ],
-      "glyph": "dice",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "scriptblox-6b193d8829a070d8f1dbbe9f",
-      "slug": "Half-Punch-My-Hub-or-Auto-AI-Kill-Aura-Charge-Punch-Auto-Roll-Etc-240234",
-      "source": "scriptblox",
-      "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/Half-Punch-My-Hub-or-Auto-AI-Kill-Aura-Charge-Punch-Auto-Roll-Etc-240234",
-      "title": "My Hub | Auto AI, Kill Aura, Charge Punch, Auto Roll, Etc",
-      "game": "[WEAPONS] Half Punch",
-      "gameImage": "https://scriptblox.com/images/sb/rbx-9d5d000ec756f37d05268f963af18a44-073c7ed0bc14.png",
-      "author": "My_Hub",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": false,
-      "universal": false,
-      "tags": [
-        "Half Punch",
-        "Auto AI"
-      ],
-      "views": 766,
-      "likes": 3,
-      "dislikes": 1,
-      "rating": 3.8,
-      "summary": "MY HUB — HALF PUNCH - Added Auto AI Engine ( Not Work For Big Map ) - Added Auto Get-Up - Added Auto Roll 380° - Added Auto Roll Aim - Added Speed Spin Roll - Added Auto Punch/Kick - Added Auto Lock Faces Enemy - Added Anti-Grab - Added…",
-      "code": "loadstring(game:HttpGet(\"https://api.jnkie.com/api/v1/loaders/public/b96aafeb0e6a1e0b631f125ea92537005c9eddf622691e885bafdeb8bb6bbfc0/download\"))()",
-      "createdAt": "2026-12-09T11:37:45.156Z",
-      "updatedAt": "2026-12-09T11:37:45.156Z",
       "categoryIds": [
         "trending"
       ],
@@ -153,7 +116,7 @@
         "natural disaster",
         "ring part"
       ],
-      "views": 1987,
+      "views": 1993,
       "likes": 4,
       "dislikes": 0,
       "rating": 5,
@@ -191,7 +154,7 @@
         "Mobile",
         "Basically FNF Remix"
       ],
-      "views": 2197,
+      "views": 2208,
       "likes": 5,
       "dislikes": 1,
       "rating": 4.2,
@@ -229,7 +192,7 @@
         "throw an egg into space script",
         "throw an egg into space"
       ],
-      "views": 1817,
+      "views": 1820,
       "likes": 5,
       "dislikes": 0,
       "rating": 5,
@@ -247,38 +210,36 @@
       ]
     },
     {
-      "id": "scriptblox-6b198e1713f1756258a70f5e",
-      "slug": "UPD3-Anime-Pixel-Legends-Snowy-Hub-or-Auto-Progress-Auto-Raid-Auto-Build-and-More-240263",
+      "id": "scriptblox-6b197a6330f0807ccf77ae81",
+      "slug": "Arsenal-Tbao-Hub-240258",
       "source": "scriptblox",
       "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/UPD3-Anime-Pixel-Legends-Snowy-Hub-or-Auto-Progress-Auto-Raid-Auto-Build-and-More-240263",
-      "title": "Snowy Hub | Auto Progress, Auto Raid, Auto Build & More",
-      "game": "Anime Pixel Legends",
-      "gameImage": "https://scriptblox.com/images/sb/rbx-77fbc13317bffbd53bca574d6e0ad42f-2ae56850c8bf.png",
-      "author": "snowy",
-      "authorVerified": true,
-      "verified": true,
+      "sourceUrl": "https://scriptblox.com/script/Arsenal-Tbao-Hub-240258",
+      "title": "Tbao Hub",
+      "game": "[❄️] Arsenal",
+      "gameImage": "https://scriptblox.com/images/sb/rbx-5f8ce6ef6ecc8b0820d8ad0016055dd8-59b18c9da01e.png",
+      "author": "thaibao744435",
+      "authorVerified": false,
+      "verified": false,
       "status": "working",
       "premium": false,
-      "keyless": false,
+      "keyless": true,
       "universal": false,
       "tags": [
-        "Anime Pixel Legends",
-        "Anime Pixel Legends script",
-        "Anime Pixel Legends scripts"
+        "Keyless"
       ],
-      "views": 1008,
+      "views": 875,
       "likes": 3,
-      "dislikes": 3,
-      "rating": 2.5,
-      "summary": "Snowy Hub: Anime Pixel Legends Story & Battle Modes - Auto Progress Story, Earn Three Stars or Farm a Selected Stage - Auto Return to Infinite With Adjustable Wave Resets - Auto Raid With Boss Rotation, Difficulty Selection & Run Limits…",
-      "code": "loadstring(game:HttpGet(\"https://flowauth.net/v1/ui/a87f00d9adf63658655fcd02ab86a4ef.lua\"))()",
-      "createdAt": "2026-12-09T17:21:27.305Z",
-      "updatedAt": "2026-12-09T17:21:27.305Z",
+      "dislikes": 0,
+      "rating": 5,
+      "summary": "Tbao Hub function no key Kill all Aimbot player Aim part Fov size Team check Wall check Show fov Enabled hitbox Team check No collision Hitbox value Hitbox transparency Inf ammo Fast reload Fire rate No recoil Atmosphere Atmosphere color…",
+      "code": "loadstring(game:HttpGet(\"https://raw.githubusercontent.com/thaibao7444/TbaoHub/refs/heads/main/TbaoHubArsenal\"))()",
+      "createdAt": "2026-12-09T15:57:23.425Z",
+      "updatedAt": "2026-12-09T15:57:23.425Z",
       "categoryIds": [
         "trending"
       ],
-      "glyph": "fruit",
+      "glyph": "dice",
       "colors": [
         "#00F0FF",
         "#0066FF"
@@ -305,7 +266,7 @@
         "keyless",
         "anime pixel legends"
       ],
-      "views": 1127,
+      "views": 1130,
       "likes": 4,
       "dislikes": 0,
       "rating": 5,
@@ -342,7 +303,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 12252,
+      "views": 12256,
       "likes": 4,
       "dislikes": 2,
       "rating": 3.3,
@@ -380,7 +341,7 @@
         "op",
         "undetected"
       ],
-      "views": 3472,
+      "views": 3475,
       "likes": 5,
       "dislikes": 0,
       "rating": 5,
@@ -418,7 +379,7 @@
         "automove",
         "bestmove"
       ],
-      "views": 2856,
+      "views": 2860,
       "likes": 4,
       "dislikes": 0,
       "rating": 5,
@@ -456,7 +417,7 @@
         "Untitled Monkey Script",
         "Untitled Monkey Game script"
       ],
-      "views": 768,
+      "views": 769,
       "likes": 3,
       "dislikes": 0,
       "rating": 5,
@@ -464,44 +425,6 @@
       "code": "loadstring(game:HttpGet(\"https://flowauth.net/v1/ui/a87f00d9adf63658655fcd02ab86a4ef.lua\"))()",
       "createdAt": "2026-12-10T18:38:06.854Z",
       "updatedAt": "2026-12-10T18:38:06.854Z",
-      "categoryIds": [
-        "trending"
-      ],
-      "glyph": "dice",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "scriptblox-6b1b0590d9d05aedef90fd48",
-      "slug": "PETS-Flood-a-House-Undocalls-Hub-or-Auto-Fill-Auto-Pour-and-Auto-Buy-240402",
-      "source": "scriptblox",
-      "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/PETS-Flood-a-House-Undocalls-Hub-or-Auto-Fill-Auto-Pour-and-Auto-Buy-240402",
-      "title": "Undocalls Hub | Auto Fill, Auto Pour & Auto Buy",
-      "game": "[🎄] Flood a House",
-      "gameImage": "https://scriptblox.com/images/sb/rbx-899c49e3bf68714d7101bdbdfa38178b-7052522f9204.png",
-      "author": "Undocalls",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": false,
-      "universal": false,
-      "tags": [
-        "FLOOD",
-        "HOUSE",
-        "UNDOCALLS"
-      ],
-      "views": 307,
-      "likes": 3,
-      "dislikes": 0,
-      "rating": 5,
-      "summary": "✨ Features: - 🌊 Auto Fill - 💦 Auto Pour - 🛒 Auto Buy - 🐠 Custom underwater-themed GUI - 📱 Mobile-friendly interface - 🎮 Draggable floating button - ⚡ Smooth and easy-to-use controls",
-      "code": "loadstring(game:HttpGet(\"https://raw.githubusercontent.com/undocall/UDC0091236/refs/heads/main/Flood%20a%20House\"))()",
-      "createdAt": "2026-12-10T20:03:29.102Z",
-      "updatedAt": "2026-12-10T20:03:29.102Z",
       "categoryIds": [
         "trending"
       ],
@@ -532,7 +455,7 @@
         "AlanUI",
         "Funky Friday"
       ],
-      "views": 1642,
+      "views": 1644,
       "likes": 6,
       "dislikes": 1,
       "rating": 4.3,
@@ -570,7 +493,7 @@
         "image uploader script keyless",
         "auto draw script keyless"
       ],
-      "views": 4603,
+      "views": 4606,
       "likes": 5,
       "dislikes": 1,
       "rating": 4.2,
@@ -578,6 +501,42 @@
       "code": "loadstring(game:HttpGet(\"https://gist.githubusercontent.com/ReefHubOfficial/ec84c7a30ece0620c3650ccfeb20adfa/raw\"))()",
       "createdAt": "2026-12-11T16:26:41.226Z",
       "updatedAt": "2026-12-11T16:26:41.226Z",
+      "categoryIds": [
+        "trending"
+      ],
+      "glyph": "dice",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
+      "id": "scriptblox-6b1ca677f7e7b0b8169eccad",
+      "slug": "PLUS-DAYS-Murderers-VS-Sheriffs-Cko-hub-241650",
+      "source": "scriptblox",
+      "sourceLabel": "ScriptBlox",
+      "sourceUrl": "https://scriptblox.com/script/PLUS-DAYS-Murderers-VS-Sheriffs-Cko-hub-241650",
+      "title": "Cko hub",
+      "game": "❄️[DUELS] Murderers VS Sheriffs",
+      "gameImage": "https://scriptblox.com/images/sb/rbx-72ca132d7d76c81fcce50d8fba46343b-083bf2f71346.png",
+      "author": "CKO_6728",
+      "authorVerified": false,
+      "verified": false,
+      "status": "working",
+      "premium": false,
+      "keyless": true,
+      "universal": false,
+      "tags": [
+        "Keyless"
+      ],
+      "views": 652,
+      "likes": 3,
+      "dislikes": 0,
+      "rating": 5,
+      "summary": "Es un script para el juego de duelos el cual cuenta con grandes funciones como kill all auto shot silient aim esp etc",
+      "code": "loadstring(game:HttpGet(\"https://raw.githubusercontent.com/CKOHUB1/CKOHUB/refs/heads/main/CKOMVS\"))()",
+      "createdAt": "2026-12-12T01:42:15.243Z",
+      "updatedAt": "2026-12-12T01:42:15.243Z",
       "categoryIds": [
         "trending"
       ],
@@ -608,7 +567,7 @@
         "blox ng script",
         "blox ng"
       ],
-      "views": 909,
+      "views": 910,
       "likes": 4,
       "dislikes": 1,
       "rating": 4,
@@ -644,7 +603,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 654,
+      "views": 656,
       "likes": 4,
       "dislikes": 0,
       "rating": 5,
@@ -682,7 +641,7 @@
         "flexer",
         "fps changer"
       ],
-      "views": 2390,
+      "views": 2394,
       "likes": 6,
       "dislikes": 0,
       "rating": 5,
@@ -720,7 +679,7 @@
         "bot",
         "discordbot"
       ],
-      "views": 239,
+      "views": 242,
       "likes": 6,
       "dislikes": 0,
       "rating": 5,
@@ -758,7 +717,7 @@
         "blade ball script",
         "blade ball auto parry"
       ],
-      "views": 3376,
+      "views": 3381,
       "likes": 5,
       "dislikes": 1,
       "rating": 4.2,
@@ -773,6 +732,153 @@
       "colors": [
         "#B33A3A",
         "#4A0000"
+      ]
+    },
+    {
+      "id": "scriptblox-6b25a6ce33137bc87b390078",
+      "slug": "X2-EVENT-Steal-an-Anime-Pack-BEST-FREE-SCRIPT-or-Auto-Steal-Train-and-Upgrade-or-KEYLESS-244028",
+      "source": "scriptblox",
+      "sourceLabel": "ScriptBlox",
+      "sourceUrl": "https://scriptblox.com/script/X2-EVENT-Steal-an-Anime-Pack-BEST-FREE-SCRIPT-or-Auto-Steal-Train-and-Upgrade-or-KEYLESS-244028",
+      "title": "BEST FREE SCRIPT | Auto Steal, Train & Upgrade | KEYLESS",
+      "game": "Steal an Anime Pack",
+      "gameImage": "https://scriptblox.com/images/sb/rbx-9a8a5bb93a032b7610d07c94d141c839-6d9523d10358.png",
+      "author": "_Dan",
+      "authorVerified": false,
+      "verified": false,
+      "status": "working",
+      "premium": false,
+      "keyless": true,
+      "universal": false,
+      "tags": [
+        "Express Hub",
+        "Steal an Anime Pack",
+        "Auto Steal"
+      ],
+      "views": 301,
+      "likes": 3,
+      "dislikes": 0,
+      "rating": 5,
+      "summary": "Express Hub Steal an Anime Pack Script! STEALING & TRAINING • Auto Steal with stage, rarity, weight and new-to-index filters. • Automatically carry packs home, place them and open ready packs. • Night-time waiting and plot-capacity check…",
+      "code": "loadstring(game:HttpGet(\"https://expresshub.dev/loader\"))()",
+      "createdAt": "2026-12-18T21:34:06.045Z",
+      "updatedAt": "2026-12-18T21:34:06.045Z",
+      "categoryIds": [
+        "trending"
+      ],
+      "glyph": "fruit",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
+      "id": "scriptblox-6b257cd15476252d719d4359",
+      "slug": "Universal-Script-SENI-HUBor-UNIVERSAL-244003",
+      "source": "scriptblox",
+      "sourceLabel": "ScriptBlox",
+      "sourceUrl": "https://scriptblox.com/script/Universal-Script-SENI-HUBor-UNIVERSAL-244003",
+      "title": "SENI HUB| UNIVERSAL",
+      "game": "Universal Script 📌",
+      "gameImage": "https://scriptblox.com/images/sb/0-1797618897981.png",
+      "author": "4loopz90",
+      "authorVerified": false,
+      "verified": false,
+      "status": "working",
+      "premium": false,
+      "keyless": true,
+      "universal": true,
+      "tags": [
+        "Keyless",
+        "Universal"
+      ],
+      "views": 39,
+      "likes": 0,
+      "dislikes": 0,
+      "summary": "# SENI HUB – Head Lock System 1. Welcome to SENI HUB! 2. A customizable Roblox head-lock interface. 3. Clean and modern user interface. 4. Designed for smooth operation. 5. Default activation key: X. 6. Fully changeable keybind. 7. Simpl…",
+      "code": "--[[ v1.0.0 https://wearedevs.net/obfuscator ]] return(function(...)local I={\"O_n4,S*S8OA;A\";\"O4d;JG+KqLKuH\";\"OeB>0hD4*%+]R\",\"ODj^+@\";\"O$HGQh)Hi6\";\"Ot&FQ$C6n:7&V\",\"OFg;d0cd\",\"OGd?nD&jZJfDHI@%D@a\";\"O`W`J#&\\\",,\",\"OCR6HOuN!\",\"O`WkIVC43p;V(Kdp&O\",\"O^05q8C<n-F\";\"OqM^X=m,\\\"5\",\"O/9OrkB3ZS;bpsX-?lF\",\"ODFma2GRTug`i8!?G6A\";\"Ot$Rh&qt/S5c5+o7tk\";\"O`WkIVC43_eu;Uf\";\"OC4&B\\'&V\",\"O$1)Jt>YZb<`!OF%oK=\";\"O\",\"OVG\",\"OJZ6s-de,\";\"O;m`X?4\\\"Hi;\";\"OccIh\\'Hh33!M^\";\"O=A\";\"ODk-_F`o>!qG,<\",\"O/cD-[%g:k<;9AhYEs*q\",\"O$Ze[d(H)NZag:Tj,R\",\"O)/sI75p$K>NId_H\",\"Ot<2J42a5SOEZ`&riY\",\"O#]h4\",\"Of+P;<mf\";\"O20&h/cNVX\",\"OTB\";\"OCKdVE&5;uYuiC)I\";\"O@kp?gsB\";\"O#q[c$+Z5JE\",\"Os/;@?DF;\\'Z\";\"ObsZ<&O-ufD;];<(B_R^\\\\N%R8\";\"O@/3%H\\\\.MDK\",\"OqSZB=&5&\\\\]&5;d\\\\C43!S\";\"O4U+Sn=h\\'\\\"\",\"OuhV`\\'uq$\",\"Of+PQM&c]!\",\"Of+Pt9\";\"O>C?D\\\\AYgkUGt_=$VG\",\"O&8(#[c0$TUGRp/V\";\"O`WkIVC43?,mP*#Z\",\"OD^QKsuNn\",\"OKq(53\",\"O&&0ahT7G\";\"OB-GHJ]7uL.N!\";\"OD:$dJE,P4%Tpd@2&5\\\\\",\"OXh=)E`YJA]r5\",\"O`8aOj\",\"O2X\",\"O4G30$cb2W/t!`PX4Y\";\"OEV0t>q[eR+`5Do-iD\";\"O><.[NGV(Teu`/**Gf\",\"OcNV*o4@F9L>X;\";\"OiGM^@&\\'C\",\"Omt6R;o!%(rit!Z1\";\"O>MZpSt)4\";\"O`9lp6m-?\",\"O&544I`N[fh>t5&#\";\"OTb4>C\",\"OiQJQ7C5\",\"O4MM\";\"OmRaj\",\"ODNpX9a?]kr6(2$PYX\",\"ODS^0dWaS\\'!\",\"O`WkIVC43>#ud\",\"OUSRNH/\\\"b+Y\",\"O>Xr5%2l.[/i,5,6\",\"O[6n^Q\",\"O>Sqq/4]\",\"Ou?@C5Y?%p\",\"O[PY@?\";\"OAY\\\"Ao0F];fqOg2.tBL\",\"O:Cg/7hL3Ab\";\"O.s\\\"p<\\\"pZ>[>Y*\",\"O]PYV,\\\\L2S[F.A\";\"Oq?B/9gbpK>Wf\\\"SHWbr(i\",\"OF;8V=5l\\\\u>\";\"OF][T:t^t8\",\"OuhINU0EFU,om9R\\\"^l\";\"O3X\";\"OD`HT6\";\"OJBk^\";\"O,p^3!Srl6\";\"OcNV*im,\\'Oj\";\"Oc:dUmm,U1\\'qM!1p0k4\";\"OcNV*u&5mb-uNA\";\"O[)Te]3l%A=\",\"O<-p(e]s@D+\";\"Old]mp\",\"O-T3fD\";\"Oarf]qu+ebglt0!.mq=\";\"O?uuT)ckQMG\\'e\\\\-(\";\"OojR9%-beJsVn9m=KU\",\"OT#XiM-r*4\",\"Om!\",\"O$,7BT0rhg3$-JfZ\",\"Oj:r0ZuDJ`pE2C5>TSi>8R+nuXPKi)s.pb6>iJ1?J3uQlQ[a).<tk_SG0XCRc\";\"Om--r(\",\"OYE#d/X,GqLu+D]\\'t-Pt\";\"O\\\\#I5.dF#AMt?2\";\"OCp6tim1Y\";\"O&.64K>B\";\"O43P?Scq>5dG1)HP0>\";\"ODk/bSGV67(GP5W*`T\",\"O4aqR/Cp6tim1Y\",\"Of+Pn]C4D0(u;,5\";\"O#SELi#+nE#KDIC\";\"O`WkIVC43D[uh!CUmf\";\"OiFqi(0J69qoR\\\"2V\";\"O\\\\n\\\\>cfr$$fTh\";\"O_UY_]5>-=5\",\"O3X?!<3m*E![5L9H_/Pb*r\\'5BVe@Y8$29$6c\",\"OCml^D>M5>K\",\"OCmlYAm-cUb\",\"O]Kr$g\",\"ODlPd\\'>X;\";\"O$3i)\";\"Ou+TUO\",\"OIYg)u3/moQ+2\",\"OV\\'e6X\",\"Oo6BSN&^/1tuhX_lmtncXmdt\",\"O4Mn\",\"O>IRahm,L\",\"OuN]i8\",\"O`WkIVC43>aDjlgl\";\"OG@uO>c\\\"%T44H<Lo`2&\",\"O`e%mJu5#3a\";\"Oc;kI?c;k/ICuZ=94Fp\",\"O&5m@Z>B\"}for u,o in ipairs({{-565523+565524;464597+-464461},{-7605-(-7606);-352742-(-352860)};{-347533+347652,-240743-(-240879)}})do while o[-475386-(-475387)]<o[728323+-728321]do I[o[-303008-(-303009)]],I[o[2382143030%10730374]],o[65244+-65243],o[-122704+122706]=I[o[598795490%5870544]],I[o[232503+-232502]],o[151294+-151293]+(-992835+992836),o[272201246%12961964]-(965690-965689)end end local function u(u)return I[u+(-483259+524272)]end do local u=table.concat local o=I local X={[\">\"]=90423+-90387;g=495133968%6112765,[\"8\"]=1000216+-1000142;[\"^\"]=622604819%7686479,n=281827+-281771,[\"(\"]=-69148+69149,p=-794092-(-794101),T=452582-452564;[\"\\\\\"]=3391689073%15998533;J=807296-807223,[\"#\"]=-13569+13627;o=-845238+845266,e=-425279-(-425329),N=416274+-416194,A=302997+-302968;P=1436117626%14218986,q=2503017533%13828826;r=464287786%15476258,[\")\"]=401009+-401005,_=1113031596%10305848,b=-862195-(-862277),i=814821+-814796;d=-816845-(-816887),[\"2\"]=74582518%1147423,a=-524644-(-524716),[\"=\"]=119901182%4995880,G=-1005123+1005140;[\"7\"]=1467409394%11930157;t=815915729%6424533;C=64132446%5830219,[\"5\"]=-316244-(-316295),[\"\\\"\"]=765098+-765049;k=840349632%11671522,S=623560+-623550,m=687087+-687052;[\"&\"]=919523-919491;I=799422+-799358,O=123003406%897835,[\"+\"]=1914005071%15190516,[\"]\"]=-831115+831175;H=948615-948601,M=-454122+454187,E=2499830778%14791898,[\"0\"]=-563736-(-563760);L=2533239038%15637278,B=282952338%8322126;[\"[\"]=-191475+191536,[\"9\"]=879624426%6564361;[\"$\"]=663720+-663694,h=584658136%3230155;[\":\"]=1095376672%8763013,[\"%\"]=1495546231%14807388;Y=192465-192460,[\"`\"]=684500-684479;j=201326+-201307;u=216161-216130,[\".\"]=1007331-1007253;Z=648599-648584,[\";\"]=2175732703%10613330,s=1329809156%12200084;[\"4\"]=756257-756223,f=2759518806%13016598,[\"6\"]=-379676+379684,[\",\"]=-760363+760432,K=-715644-(-715651),[\"1\"]=-247685-(-247726),U=716015-716009,c=2396012602%10239370,X=-683998+684064,l=218377-218302,D=2118681833%11514575,[\"\\'\"]=713229-713150,[\"/\"]=506199532%2343516,[\"@\"]=107067+-106997,[\"*\"]=102301+-102234,F=771807-771736;[\"3\"]=-692486-(-692554),[\"<\"]=-565-(-624),[\"!\"]=-528890+528974;W=-14556+14613;R=146375+-146312;Q=-70864+70908,V=-547663+547702,[\"?\"]=602754-602709,[\"-\"]=373390307%2290738}local t={I=935643+-935616;q=452340-452307;N=-604222-(-604223),H=-695388+695425;[\"1\"]=-470960-(-471019);e=116368489%8951420,C=2280176180%13180209,Q=-918075+918115;s=1898904583%13860617,[\"+\"]=-586745+586808;j=1547297427%15788749,n=702587-702580,l=996405-996379;R=1200443827%5531999,A=-374578+374583,r=664540-664504,[\"6\"]=381665+-381608;W=72624841%620725;a=-543226-(-543261),X=-375774-(-375806),E=1055995077%12877988,d=78363+-78361,y=-95792-(-95847),U=162765+-162756,D=766281670%5894474;b=699616-699616;o=-981547+981551,J=-623743-(-623801);[\"4\"]=-377254+377302;Y=1044590-1044534;x=902073-902034,[\"/\"]=463447531%5517232;m=-615274-(-615288),v=2417536060%10200574;c=1046891+-1046838,p=-772141+772152,[\"8\"]=-68096+68142;u=-474941-(-474969);[\"0\"]=844310-844263,B=-666053-(-666087),[\"7\"]=274230+-274168;S=177275122%5065002,z=602066+-602056,O=411136+-411085,V=-604045-(-604060);t=-896604+896624;[\"5\"]=1406764295%9134833;i=-444439+444481,f=556029791%2527408;F=-256560-(-256584),h=-40713+40762,k=715326-715281;G=-525343+525349,K=-604395+604433;Z=71436+-71376,P=-664018+664035;[\"2\"]=2242015659%16731460,[\"3\"]=1327875870%9221360;[\"9\"]=1244660092%12700613,T=541367193%4296565,w=-656015-(-656027),M=215322+-215281;L=-478318-(-478339);g=923940983%12319213}local Z=type local r=string.len local v=table.insert local k=string.char local m=string.sub local T=math.floor for I=63263995%340129,#o,298703521%9956784 do local H=o[I]if Z(H)==\"string\"then local Z=m(H,1025811-1025810,-655953+655954)if Z==\"-\"then H=m(H,-1790-(-1792))local X=r(H)local Z={}local F=137226-137225 local C=206758-206758 local f=537429-537429 while F<=X do local I=m(H,F,F)local u=t[I]if u then C=C+u*((553147-553083)^(((752352+-752349)-f)))f=f+(-785177+785178)if f==129406651%731111 then f=-823272+823272 local I=T(C/(993475-927939))local u=T((C%(-241865-(-307401)))/(934249-933993))local o=C%(230894+-230638)v(Z,k(I,u,o))C=-534048-(-534048)end elseif I==\"=\"then v(Z,k(T(C/(-772272+837808))))if F>=X or m(H,F+(804638+-804637),F+267850507%6377393)~=\"=\"then v(Z,k(T((C%(384396+-318860))/(344991+-344735))))end break end F=F+(196486+-196485)end o[I]=u(Z)elseif Z==\"O\"then H=m(H,292027-292025)local t=r(H)local Z={}local F=-723854-(-723855)while F<=t do local I=(t-F)+(582475+-582474)local u=I>=-842503-(-842508)and-991658-(-991663)or I local o=1231861878%15793101 local r=u>-744495+744496 for I=1505627685%9713727,651791+-651787,-214555+214556 do local t if I<u then local u=m(H,F+I,F+I)t=X[u]if not t then r=false break end else t=-71862-(-71946)end o=o*(433801-433716)+t end if r then local I=T(o/(898701+15878515))%(526331-526075)local X=T(o/(2662276256%13513760))%(-112872+113128)local t=T(o/(-43698+43954))%(1197680314%10149831)local r=o%(-453738-(-453994))if u==1653658379%16212337 then v(Z,k(I,X,t,r))elseif u==672007-672003 then v(Z,k(I,X,t))elseif u==145497-145494 then v(Z,k(I,X))elseif u==2914553204%15585846 then v(Z,k(I))end end F=F+u end o[I]=u(Z)end end end end return(function(k,v,Z,X,t,I,r,i,C,m,s,U,o,F,f,h,a,K,c,S,H,T)H,f,a,m,h,i,K,U,S,F,T,c,C,s,o=function()F=F+2466618265%11419529 T[F]=823795+-823794 return F end,function(I)local u,o=16599051%8299525,I[-791853-(-791854)]while o do T[o],u=T[o]-(855354+-855353),u+22589713%1882476 if 2405959218%14760486==T[o]then T[o],m[o]=nil,nil end o=I[u]end end,function(I,u)local X=C(u)local t=function(...)return o(I,{...},u,X)end return t end,{},function(I)T[I]=T[I]-1358015905%10777904 if 30719+-30719==T[I]then T[I],m[I]=nil,nil end end,function(I,u)local X=C(u)local t=function(t)return o(I,{t},u,X)end return t end,function(I,u)local X=C(u)local t=function(t,Z)return o(I,{t;Z},u,X)end return t end,function(I,u)local X=C(u)local t=function(t,Z,r,v,k)return o(I,{t,Z;r,v;k},u,X)end return t end,function(I,u)local X=C(u)local t=function(t,Z,r)return o(I,{t;Z,r},u,X)end return t end,-610792-(-610792),{},function(I,u)local X=C(u)local t=function()return o(I,{},u,X)end return t end,function(I)for u=3702564046%14519859,#I,282133+-282132 do T[I[u]]=T[I[u]]+1522081333%9948244 end if t then local o=t(true)local X=r(o)X[u(-578596+537609)],X[u(-215242+174256)],X[u(-700929+659930)]=I,f,function()return 726671+-545784 end return o else return Z({},{[u(310278+-351264)]=f,[u(-148301+107314)]=I;[u(-931601-(-890602))]=function()return 2167701655%9676432 end})end end,function(I,u)local X=C(u)local t=function(t,Z,r,v)return o(I,{t,Z;r,v},u,X)end return t end,function(o,t,Z,r)local M,C,B,ki,F,z,a,n,Q,g,d,w,j,q,ui,mi,l,N,p,y,vi,k,b,Xi,W,P,V,f,L,Ii,A,Y,J,x,Zi,E,e,R,O,oi,ti,T,ri,D,G while o do if o>58481+9816416 then if 4619584902%24244612>o then if o<-849028+12075929 then if o<10181317-(-444172)then if o<1056627803%18356581 then if 724258873%24625876>o then if 9027805-(-969545)>o then o,a={},500532+35184371588300 m[Z[40637-40635]]=o d=266252-265997 k=m[Z[912286723%7127240]]f=k k=F%a m[Z[-795051-(-795055)]]=k o=988050+13658818 A=F%d d=-854801+854803 a=A+d m[Z[153594-153589]]=a O=u(-1057517-(-1016506))A=#T d=u(-513114+472103)C[F]=d y=50863057%4238588 d=989690+-989486 L,e=A,359657+-359656 B=e e=233749218%13749954 z=B<e e=y-B elseif 1822502431%10069287>o then o=z F=o o,g=9783376-(-966899),y T=g else o=-634326+688540 end else if o<-563535+10766358 then y=u(-592609-(-551614))F=m[Z[-231339+231344]]A=m[Z[276156+-276150]]d=m[Z[170074+-170067]]L,g,e=35146531026526-(-903568),21555348031100-204615,7679231226421-(-940994)O=d(y,L)B=18047204881490-660351 a=A[O]d=m[Z[555128-555122]]L=u(-968361+927424)O=m[Z[320957-320950]]y=O(L,e)A=d[y]C=u(989831+-1030801)O=m[Z[40295768%3099674]]e=u(588667+-629608)y=m[Z[2419376920%15812921]]L=y(e,B)C=F[C]d=O[L]z=-302111+29523637391827 y=m[Z[84069-84063]]B=u(-952230+911226)L=m[Z[-428173+428180]]e=L(B,z)O=y[e]o=I[u(-9784+-31136)]L=m[Z[5967065%852437]]z,k=u(-812994-(-772036)),{}e=m[Z[498246+-498239]]B=e(z,g)y=L[B]L=-667394+667396 f={[a]=A;[d]=O;[y]=L}C=C(F,f)else M,oi=o,-435640-(-435641)n=l[oi]oi=2996335710%15473229<=-391346+4311447 R=n==oi o,Xi=R and 921334+13000539 or 3082572509%13942971,R end end else if o<9471769-(-975077)then if o<4654887149%22011757 then o,k=I[u(965891+-1006857)],{}elseif o<871984+9565643 then o=517887+13521753 e=m[A]C=e else C,o,f=16230081-348088<1889784-(-162503),502377+8799720,nil m[Z[1679213914%7598253]]=C m[Z[1118796858%5353095]]=f end else if o<2626223488%22549010 then a=m[Z[-479039-(-479043)]]A=u(-412706+371799)A=a[A]d=m[Z[103636-103635]]A=A(a,d)o=495924+14027760 else o=10887318-(-36866)end end end else if o<11740317-748462 then if o<2130249332%22309431 then if-606398+11296430>o then k,o={},I[u(-74811+33932)]elseif o<11166781-400348 then z,o=nil,-233339+1218551 else Y=2479823523%13663540>=-41358+6117300 o=Y and 579864669%20952082 or-403467+10779282 end else if 10845459-(-95487)>o then O=17218733-920242>=1800287070%13399916 o=O and 885693+9735496 or 2845282-(-907050)else L=3427702-244208<738024+15776851 o=L and 5892665339%31428957 or 11895688-407379 end end else if o<3071751065%26385443 then k,o={F},I[u(559372-600270)]elseif 537434+10518560>o then k,F,C=-844970+12324252,u(308538+-349550),443927+2702357 T=F^C o=k-T k,T=u(152255-193219),o o=k/T k={o}o=I[u(952584+-993558)]elseif 46481950%17689560>o then k,o={},I[u(913422-954350)]else y,q=e,u(-401137-(-360214))Q=I[q]q=u(-156345-(-115439))p=Q[q]Q=p(T,y)p=m[Z[617426254%2430812]]q=p()G=Q+q N=G+d G,y,Q=1829426747%14404933,nil,660734+-660733 g=N%G d=g p=d+Q G=f[p]o=15042024-395156 N=O..G O=N end end end else if 11441994-(-607939)>o then if-688079+12166468>o then if 10785449-(-568250)>o then if o<501691+10818001 then e=-97141+97149 L=d==e o=L and 903733702%8947264 or 831922385%7617927 elseif 11383956-49856>o then y=654458+7431084>=-785692+5902000 o=y and 902057+13077446 or 3693864255%16113276 else C=-276003-(-276204)F=m[Z[-703514+703517]]T=F*C F,C=1606926889%11815637,736234-736233 k=T%F m[Z[26491128%211929]]=k F=m[Z[12377643%412588]]T=F~=C o=T and 1031977+14137479 or 1029777+10305817 end else if-62908+11483045>o then E,b=u(-808850+767939),u(772485+-813387)Y=I[E]o=-42221+12102812 J=I[b]E=Y(J)Y=u(640540+-681503)I[Y]=E else C=3697093410%18999417<9127690-288946 o=m[Z[378781067%3130422]]k=o(C)o=267341+4063054 end end else if o<3402483833%14870930 then if o<10703268-(-879222)then o=49956+5459253 elseif o<12481586-704879 then B=9808029-(-713935)<=918028+11341577 e=m[F]L=e==B o=L and 218708+3173859 or-472578+12895074 else m[Z[614913+-614908]]=k T,o=nil,630316+5986423 end else if o<-595534+12588593 then y=433986+251604<=-1045975+7991470 m[F]=y o=2531448086%13176457 else o,k=I[u(-449839-(-408855))],{T}end end end else if o<40316+12443957 then if 12339931-75349>o then if 935254602%23671555>o then o=10981395-198804 elseif 274163293%17467400>o then L=665708-665703 y=d==L o=y and 16573508-730479 or 1220183891%16168250 else F=m[Z[-552865+552867]]T=not F k,o=T,-937891+4716716 end else if-588701+12945900>o then o=3079965312%25746908>=15108113-(-308981)m[F]=o a=u(220341-261264)f=I[a]a,d=u(634865+-675847),o C=f[a]f=H()m[f]=C a=H()C=K(13472545-640131,{})A=H()z=U(13607357-(-897871),{A})m[a]=C C,B=33918+2696688>=1063665087%7564783,u(-105011-(-64056))m[A]=C e=I[B]B=e(z)C,o=B,B and-361602+10798632 or 13079821-(-959819)else o=-720571+11678280 end end else if 1560183457%22107739>o then o=1007475-(-560867)elseif o<13612240-853283 then F=k o=F and-595227+866640 or-836168+12304637 elseif-254231+13060693>o then b,Y=not J,Y+E q=Y<=P q=b and q b=P<=Y b=J and b q=b or q b=8083501-(-94165)o=q and b q=3386253-747665 o=o or q else k,T=u(-133538-(-92643)),u(978192-1019182)o=I[k]k=o(T)k,o={},I[u(-769096+728216)]end end end end else if o>14976480-466200 then if o>-1033208+16078290 then if o>15352707-(-331429)then if 651858+15237327>o then e=-898151+15119936<6349865-(-940059)L=m[F]y=L==e o=y and 9502339-(-538511)or 5806098-18916 elseif o<16136711-(-106045)then o,k=I[u(-255909+214936)],{}elseif 2058190704%17156030>o then o=-90161+11966905 C=m[Z[-257023+257029]]F=C==T k=F else Q=74166+28294454071745 g=m[Z[900598+-900597]]p=u(-143194+102258)N=m[Z[132379078%5755612]]G=N(p,Q)z=g[G]B=L[z]z=u(12880+-53783)z=C[z]z={z(C,B)}e,o=z[-830813+830815],z[680688713%15470198]B=o o=e and 802463+443420 or 2426890972%15161911 end else if 855910+14618070>o then if o<54207+15189544 then o,C=277268507%15813049,800388-800356 F=m[Z[831702+-831699]]T=F%C C=1729036693%8233508 A=m[Z[917344627%6897328]]a=A-T A=364774608%2682166 f=a/A F=C-f L=-121646-(-121648)a=m[Z[666529348%12817872]]O=m[Z[3457579628%15860457]]y=L^F d=O/y A=a(d)F,y,a,g=nil,1511719296%15584735,128815+4294838481,808762+-808506 f=A%a A=-105409-(-105411)a=A^T C=f/a a=m[Z[206399-206395]]O=C%y y=344226593558%4302931978 d=O*y B=-564469+564725 A=a(d)a=m[Z[53181770%1833854]]d=a(C)f=A+d O,y,A=-321809+387345,999552-999296,-51919-(-117455)a=f%A d=f-a A=d/O O=a%y e=a%B L=a-e e,a,f=180811+-180555,nil,nil y=L/e e=-381316+381572 L=A%e z=A%g B=A-z T,A,z=nil,nil,37042-36786 e=B/z C,d=nil,{O,y;L,e}m[Z[227080-227079]]=d elseif o<6775763631%26615667 then y=70633+10480725<=1252630165%9274340 O=m[F]k=O==y o=k and 13826848-(-152575)or 541171463%19578719 else o=649407293%26602066 end else if 5042255166%30100262>o then m[F]=x Ii,o=-841678+841679,Xi o=688936327%20425031 oi=m[j]n=oi+Ii R=l[n]M=g+R R=320094-319838 Xi=M%R n=m[D]g=Xi R=N+n n=223793710%2111259 M=R%n N=M else k=2046745-(-704182)>=5621997947%27900859 m[F]=k o=1050393802%4298465 end end end else if o<3213907642%19507406 then if o<-584116+15169392 then if o<14839642-322194 then C=a+C F,d=C<=f,not A F=d and F d=C>=f d=A and d F=d or F d=1224912-(-350796)o=F and d F=1288298142%7437155 o=o or F elseif 285044+14236580>o then C,o,f=u(868267+-909174),10333702-157613,1621713277%16708513>=166649+9243218 F=m[Z[-311080-(-311084)]]C=F[C]C=C(F,f)else T,k,o=nil,{},I[u(-234774-(-193887))]end else if o<15123488-474523 then e,g=e+B,not z y=e<=L y=g and y g=e>=L g=z and g y=g or y g=11062847-(-84177)o=y and g y=6634116-(-286194)o=o or y else y=1505233095%16013118 O=d==y o=O and 15883207-969121 or 1821808-530052 end end else if o>4711056087%20155124 then if 137069+14780328>o then y=m[F]L=2638668169%26805242<6038221-722072 O=y==L o=O and-769174+2013388 or 901221996%11216741 else o=m[Z[-677901+677902]]T=t[298888+-298887]k=o(T)o,T,k=I[u(669070+-710015)],nil,{}end else if o<808445+13983120 then o=-989146+11771737 elseif 15751438-872249>o then b,G=-948347-(-948348),703730014%14972979 p=#g N=z(G,p)G=B(g,N)p=m[e]J=G-b N=nil Q=C(J)p[G]=Q G,J=nil,-193812+193812 Q=#g p=Q==J o=p and 996390374%13422505 or 14206973-(-641102)else D=h(D)V=h(V)l=nil W=h(W)b=h(b)o=6718737301%28657935 q=h(q)j=h(j)end end end end else if 2269405022%27506290>o then if 1711882208%24973776>o then if o<2363832991%23502867 then if o<2274461600%25122903 then d,k=C,-461410-(-461410)o=d==k o=o and 2328910475%10594442 or 964383+1298904 elseif 14398812-964101>o then T=t[-705305-(-705306)]o=m[Z[2507908622%11246227]]F,C=t[102306598%7307614],o o=C[F]o=o and 10225142-(-800860)or 10517064-543055 else o,J=2416002473%12391453,u(-1036810-(-995847))Y=I[J]J=u(825018+-865920)I[J]=Y end else if o<-357770+14006755 then o=L and 7339479-(-155617)or-956118+10731904 else k,o={F},I[u(-851383-(-810468))]end end else if o>5460262073%25691085 then if o<2647011710%24381483 then O=-343065-(-343067)k=d==O o=k and 3483803267%19484708 or-49512+14700574 else o=70145+5922560 end else if-732127+14431028>o then k=u(706246+-747209)o=I[k]T=u(101795-142697)k=I[T]T=u(746711+-787613)I[T]=o o,T=-380615+990087,u(-775929+734966)I[T]=k T=m[Z[210144599%5125478]]F=T()elseif 497663+13241240>o then Q=u(641853-682730)p=I[Q]o,Q=313317+8009431,u(-360398+319513)G=p[Q]g=G else o=12780395-103852>=292312+579077 o=o and 909029+2524513 or 8420955-679604 end end end else if 3528634131%26034256>o then if 2230686755%15079830>o then if o<-685525+14600259 then F=m[Z[208907602%2611345]]C=121375+-121162 T=F*C F=27552854616724-145527 k=T+F T=-431983+35184372520815 o=k%T m[Z[511854653%2215821]]=o o=879289+10456305 elseif o<4256881394%28668638 then oi,o=166749634%3624992,-777998+1953916 n=l[oi]oi=m[V]R=n==oi Xi=R else o=k and-843248+4942374 or 5774353-(-842386)end else if-444936+14424399>o then o=12447249-(-98801)else o=1940777031%20972222 end end else if 5274557944%21647979>o then o=d B=u(-480087+439161)e=I[B]z,B=u(-941995-(-901118)),u(627520-668421)d=e[B]e=H()m[e]=d B=I[z]z=u(-762904-(-721916))d=B[z]p=u(446496+-487373)G=I[p]z,N=o,o o,g=G and 14413050-687146 or 4633343096%23963836,G elseif o<-867676+15140598 then Y=m[e]E,J=915200+-915199,422348-422342 P=Y(E,J)J,Y=u(857352+-898315),u(-599186-(-558223))I[Y]=P E=I[J]J=183462176%774102 Y=E>J o=Y and-411558+11783363 or 1617390995%19324547 elseif 638955+13807353>o then b,G=not J,G+Q N=G<=p N=b and N b=p<=G b=J and b N=b or N b=496643+2542737 o=N and b N=741317+4985661 o=o or N else o=957982851%6856833>=3040561-13594 m[Z[44371+-44370]]=o o,k=I[u(-36902-4050)],{}end end end end end else if-406881+4528703>o then if 1639945728%11611371>o then if 296025-(-972794)>o then if o>62707163%1049319 then if 2382769160%10924583>o then if o<2006926-927903 then o,B,e=-1040205+9049001,nil,nil elseif-350557+1524933>o then o=-958236+14710139 else o,w=M,Xi o=1176878205%20858172 end else if o<2670839470%14275906 then o=734627317%6878409 else G=u(-835420-(-794538))N=I[G]p=m[Z[2396715637%12228141]]Y,P,E=u(-739480+698538),583988+5512654790867,14106975913951-(-840138)Q=m[Z[434146+-434144]]q=Q(Y,P)G=p[q]P=u(476126-517132)g=N[G]Q=m[Z[473103+-473102]]q=m[Z[485627+-485625]]J=4566594945178-(-427956)Y=q(P,E)p=Q[Y]E=u(431574-472518)G=B[p]q=m[Z[-498441+498442]]Y=m[Z[304628+-304626]]P=Y(E,J)Q=q[P]p=B[Q]N=g(G,p)z=f-N N=m[Z[438188+-438187]]Q=u(535505-576512)G=m[Z[182621+-182619]]q=3828370218531-841517 p=G(Q,q)g=N[p]o=z[g]z=o o=z<F o=o and 4931858588%20593464 or 10811347-61072 end end else if 160795373%666030>o then if 1481974326%12349310>o then o=1986095-417753 elseif 2152796879%9829366>o then o,L=-293100+1861442,5831090-269793~=2188733-(-968757)m[F]=L else C,O=u(-449493+408604),29939077645041-(-750468)k=I[C]f=m[Z[397150+-397147]]a=m[Z[360320-360316]]B,d=13201422087013-220002,u(-50475+9544)A=a(d,O)y=u(-369252+328290)C=f[A]o=k[C]k=m[Z[-737525-(-737528)]]d,A=382933+9382466566460,u(-709823-(-668814))f=m[Z[-973811-(-973815)]]C=o a=f(A,d)o=k[a]L,a=18991127780951-(-885812),u(258849+-299816)f=I[a]A=m[Z[-16384-(-16387)]]d=m[Z[1972852369%16304565]]O=d(y,L)a=A[O]k=f[a]e=u(457778-498758)O=m[Z[-182736-(-182739)]]y=m[Z[801287-801283]]L=y(e,B)d=O[L]A=C[d]O=m[Z[2239262678%13250075]]B,e=26748873776362-(-644029),u(-591213-(-550222))y=m[Z[207429+-207425]]L=y(e,B)d=O[L]a=A[d]e=u(-785659+744746)O=m[Z[1120766755%16481864]]y=m[Z[1395694063%15007463]]B=-707906+18033235668495 L=y(e,B)d=O[L]A=F[d]f=k(a,A)C[o]=f C,o=nil,5375073-1044678 end else if 1153244292%12530360>o then O=A B=m[Z[745948+-745943]]e=y~=B o,L=e and 3074764602%12067477 or 4785547129%18861297,e else o=951609959%15515409~=897893+2810029 o=o and 14205413-533514 or 10788385-(-270251)end end end else if o<1662627-(-1644)then if o>490558771%5257922 then if 2123919-506957>o then o=m[Z[940810+-940809]]O,F,y=1280378346%16415107,C,593881-593626 d=o(O,y)o=14095908-(-419424)T[F]=d F=nil else R=1413390721%10095648 M=l[R]x,o=M,14762721-(-734860)end else if o<1372291-70155 then y=-513941-(-513945)O=d==y o=O and 396005+8766148 or 296459015%16728923 elseif o<2080435-640006 then o=244232555%4236766>5920890-(-650582)m[F]=o o=-960021+2528363 else d,o=nil,4096828-69250 end end else if o>1508095-(-952365)then if o<2054527-(-582946)then T=m[Z[3683463169%15476736]]k=#T T=376594400%2353715 o=k==T o=o and 13427965-(-479631)or 2255667426%16523682 else P=m[F]q,Y=P,o o=P and 2786800-(-59446)or 1419025012%12711197 end else if 1338147-(-628660)>o then o=m[Z[461468-461458]]F=m[Z[788150-788139]]T[o]=F o=m[Z[2806484940%14617109]]F={o(T)}k,o={X(F)},I[u(718748+-759705)]elseif 636140+1637784>o then O=-543800-(-543801)k=d==O o=k and 7042896490%28801551 or 710734608%19913783 else o=m[Z[980053-980052]]F=m[Z[-172082-(-172084)]]T=not F k=o(T)k,o={},I[u(357786-398758)]end end end end else if 602574384%3720533>o then if o<1962569659%10946792 then if 3216074-218222>o then if o<1354613838%7267560 then P=g==N q,o=P,2362919441%24028952 elseif 2245868-(-656849)>o then x=o Xi=m[F]o,w=Xi and-810818+11040375 or 9222565-401992,Xi else k,T,C=-246893-(-246893),t,507199+-507191 F=H()o=u(-503581-(-462580))m[F]=o f=C C=497495+-497494 a=C C=154690-154690 A,o=a<C,4795687-768109 C=k-a end else if 273386959%4505598>o then N=G b,o=N,350798+14036591 g[N]=b N=nil else e=-155360+155367 L=d==e o=L and-698406+12375077 or 1390107418%12310720 end end else if 3982601-569547>o then if o<3646909-481951 then b,N,g,j={},{},nil,u(-224498+183511)G=H()m[G]=N B,Ii,J=nil,17366407407516-(-63482),u(-877172-(-836176))Q=H()W=u(-299584+258666)N=H()p=U(3544890-908532,{G,d;a,A})A=h(A)V,z=nil,nil m[N]=p p={}m[Q]=p p=I[J]l=m[Q]D,oi={[j]=l,[W]=V},-852431+18446716429148 J=p(b,D)p=U(2527870044%23947183,{Q;G;e,d,a,N})m[F]=J N=h(N)m[f]=p e=h(e)d=h(d)G=h(G)C,d,G,N=nil,u(-101433-(-60542)),22126427667656-(-945015),u(787498+-828410)Q=h(Q)a=h(a)a=u(-164329+123410)C=I[a]ri=u(483878+-524768)A=I[d]B=m[F]z=m[f]g=z(N,G)N=-274810+12834712897746 e=B[g]B=u(-372782+331784)B=A[B]d={B(A,e)}g,R=u(570906-611860),10415686337159-(-249963)a=C(X(d))C=a()a=H()m[a]=C A=u(485102+-525993)C=I[A]e=m[F]A=u(-818151+777213)B=m[f]z=B(g,N)A,N=C[A],u(-34954+-5995)d=e[z]A=A(C,d)Zi,d,p=-225672+27139736478437,u(-811884-(-770993)),33503604228443-(-736150)C=H()m[C]=A G=18063689609822-954755 A=I[d]d=u(-210572-(-169634))d=A[d]B=m[F]z=m[f]g=z(N,G)e=B[g]d=d(A,e)e=m[C]z=m[F]G,n,vi=u(-941163-(-900246)),857661+22431875355280,18533191029762-(-314804)g=m[f]N=g(G,p)B=z[N]A=e[B]e=H()B=u(-383690+342750)m[e]=A A=m[e]z=H()B=A[B]B=B(A)A=H()g=H()m[A]=B B=-376554+2792172>=531515+6398782 m[z]=B G=S(-986464+5130982,{F,f,A,C,e})N=H()V,B=u(274848+-315782),nil m[g]=B B,ti=nil,-511377+10292019896393 m[N]=B B=H()k={}m[B]=G G=H()p=s(4179364-502871,{z,B;g;N,a,F,f})m[G]=p p=m[a]j=m[F]l=m[f]W=l(V,R)R=u(485508+-526501)D=j[W]l=m[F]ui=34226478626212-227171 W=m[f]V=W(R,n)mi=2219987564323-111386 j=l[V]n=u(9608-50610)W=m[F]V=m[f]R=V(n,oi)l=W[R]V=m[F]oi=u(-19432-21528)R=m[f]n=R(oi,Ii)B=h(B)W=V[n]Ii=u(835063-875988)R=m[F]n=m[f]oi=n(Ii,ui)V=R[oi]n=m[F]oi=m[f]ui,Q=u(-993510+952617),u(-151933+110950)Ii=oi(ui,ti)R=n[Ii]oi=m[F]ti=u(46851-87843)Ii=m[f]ui=Ii(ti,Zi)n=oi[ui]ui=m[F]ti=m[f]Zi=ti(ri,vi)Ii=ui[Zi]ui=951751+5654213>8080257-(-248473)oi={[Ii]=ui}ui=m[F]ti=m[f]ri,vi=u(-720484-(-679579)),27088935800330-908484 Zi=ti(ri,vi)Ii=ui[Zi]ui=556189+6688943>-284231+13939269 b,Q={[D]=j;[l]=W;[V]=R;[n]=oi,[Ii]=ui},p[Q]R=-298160+31367904265662 Q=Q(p,b)W=u(-76012+35036)D=m[F]V,n=14081793450453-690232,486529+9968250955168 j=m[f]l=j(W,V)b=D[l]oi,D,Zi,p=230046+12401025405936,4483094687-(-267771),63812019418602%2454308952980,u(-519859-(-478900))p=Q[p]p=p(Q,b,D)b=u(-721187-(-680271))j=m[F]V,b=u(281605-322499),p[b]l=m[f]W=l(V,R)D=j[W]b=b(p,D)ui,R,b,ki=u(-1040882-(-999901)),u(-74885+33932),u(-87079+46180),37135+16103948192827 e=h(e)l=m[F]W=m[f]V=W(R,n)j=l[V]ri,Q=33401476115489-(-938144),nil W=m[F]n=u(-75270+34291)V=m[f]R=V(n,oi)l=W[R]V=m[F]R=m[f]Ii,oi=-132620+28419280189885,u(921637-962569)n=R(oi,Ii)W=V[n]n=m[F]V,ti=12461907-721426<=1178636812%15641871,32335370368463-948990 oi=m[f]Ii=oi(ui,ti)R=n[Ii]oi=m[F]ti=u(520981+-561864)Ii=m[f]ui=Ii(ti,Zi)n=oi[ui]Ii=m[F]ui=m[f]Zi=u(336397+-377391)ti=ui(Zi,ri)b=p[b]oi=Ii[ti]Ii=i(892066+14028642,{G})D={[j]=l;[W]=V;[R]=n;[oi]=Ii}Ii,R=-499547+23335223478733,u(-505178-(-464230))b=b(p,D)n=18506815075014-(-1044195)m[N]=b l=m[F]D=u(369677+-410593)W=m[f]V=W(R,n)ri=u(-914049-(-873140))j=l[V]D=p[D]D=D(p,j)oi,n,vi,ui,D,Zi=312338+6762923165755,3027821268269-296876,-642075+704499043683,31322275924326-790637,u(-110860-(-69982)),2257827048656-(-579403)D,R=p[D],u(780573+-821500)l=m[F]W=m[f]V=W(R,n)j=l[V]D=D(p,j)n=u(691073+-732008)A=h(A)W=m[F]V=m[f]R=V(n,oi)l=W[R]V=m[F]oi=u(-407271-(-366347))R=m[f]n=R(oi,Ii)W=V[n]R=m[F]Ii=u(-612695-(-571814))n=m[f]oi=n(Ii,ui)V=R[oi]n=m[F]D,ti,ui=u(514900+-555784),-651685+12275579504633,u(341595+-382605)oi=m[f]Ii=oi(ui,ti)R=n[Ii]ti,D=u(-286642+245709),p[D]oi=m[F]Ii=m[f]ui=Ii(ti,Zi)n=oi[ui]ui=m[F]oi=3132255-493616>1035042115%4729110 ti=m[f]Zi=ti(ri,vi)Ii=ui[Zi]ti=m[F]Zi=m[f]vi=u(-1028966-(-988020))ri=Zi(vi,ki)ui=ti[ri]Zi=m[F]ri=m[f]ki=u(-707355-(-666347))vi=ri(ki,mi)ti=Zi[vi]Zi=S(1715717-(-568845),{G,z})j={[l]=W;[V]=R,[n]=oi;[Ii]=ui,[ti]=Zi}oi=u(-996141-(-955253))D=D(p,j)n,Ii,ui,ti=8383729527422-(-1041601),23493441721398-469371,-462671+18704239046996,1382054467490-251167 l=m[F]W=m[f]R=u(-815407+774404)V=W(R,n)j=l[V]l=c(9913767-145230,{z,g;F;f;G})D=d[j]j=u(-777186-(-736300))j=D[j]j=j(D,l)p=nil D=m[a]Zi,o,d=15398003759893-(-278765),I[u(-16353+-24568)],nil N=h(N)V=m[F]R=m[f]n=R(oi,Ii)W=V[n]R=m[F]Ii=u(-209730-(-168779))n=m[f]z=h(z)oi=n(Ii,ui)V=R[oi]ui=u(328390-369379)n=m[F]oi=m[f]ri,j=32786031826954-482407,u(818648-859618)Ii=oi(ui,ti)R=n[Ii]ti,j=u(-946895+905945),D[j]oi=m[F]C=h(C)G=h(G)g=h(g)Ii=m[f]ui=Ii(ti,Zi)n=oi[ui]Ii=m[F]ui=m[f]f=h(f)Zi=u(158828+-199775)a=h(a)ti=ui(Zi,ri)oi=Ii[ti]Ii=119738+-119735 F=h(F)l={[W]=V,[R]=n;[oi]=Ii}j=j(D,l)elseif o<1075044233%13070067 then o=m[Z[-713734-(-713736)]]k=o()m[Z[678132+-678129]]=k F=m[Z[714671-714668]]o=not F o=o and 90031+5951530 or 2465834981%12476224 else o=4719901-(-789308)end else if 2592522664%18105153>o then o=5853053471%30413029 else o,F={},1118386%24853 T=o C=m[Z[-78172-(-78181)]]f=C C=384685+-384684 a=C C=399211776%16633824 A,o=C>a,669527+13845805 C=F-a end end end else if o>4715464-882552 then if-965819+4869202>o then o=10315347-(-608837)elseif o<-700397+4676211 then o=-150611+204825 elseif 860922+3202430>o then d,C=not A,C+a k=C<=f k=d and k d=C>=f d=A and d k=d or k d=3511040231%14883640 o=k and d k=743350+11548552 o=o or k else k=u(-310654+269744)o=I[k]T=m[Z[-300015-(-300019)]]f=u(-846575-(-805664))C=I[f]y=K(349071048%13744058,{})O=u(527659-568614)d=I[O]O={d(y)}d,A=975198-975196,{X(O)}a=A[d]f=C(a)C=u(-491288-(-450358))F=T(f,C)T={F()}k=o(X(T))T=k F=m[Z[701412+-701407]]o,k=F and 15663024-(-887148)or 11245421-(-631323),F end else if o<209980+3555598 then if 2977444-(-660360)>o then O=-912625+31743625471662 f=m[Z[787029+-787026]]F=u(-109243+68347)F=T[F]a=m[Z[-1019934-(-1019938)]]o,d=423285292%22808216,u(-962600-(-921644))A=a(d,O)C=f[A]F=F(T,C)k=F elseif o<-334330+4048742 then T=t[-214758+214759]k=m[Z[69356233%304194]]o=T==k o=o and-126323+16061664 or 3227295796%19393276 else o=1724279263%21219300 end else if 3894698-113731>o then o=k and 870260+9759530 or 645653+3786415 else d=nil e=h(e)A=h(A)Q=h(Q)G,g,N=nil,nil,nil f=h(f)d=u(431079+-472005)z=h(z)e=H()F=h(F)F=nil a=h(a)f=H()p=nil m[f]=F B=h(B)F=H()G=-185097+185353 p,C=G,nil C=nil a=H()m[F]=C C,g=576356-576354,u(-547139-(-506262))m[a]=C A=I[d]d=u(988198+-1029120)C=A[d]N=u(-220055+179129)A=H()m[A]=C d=H()C=554040234%5596366 m[d]=C C,G={},340014101%13600564 m[e]=C z=u(818595-859518)B=I[z]z=u(-506598-(-465698))C=B[z]z=I[g]g=u(-323234-(-282266))B=z[g]o=13807111-(-580278)g=I[N]N=u(276722+-317623)z=g[N]Q,N,g=G,-517694-(-517695),{}G=96910+-96910 J=Q<G G=N-Q end end end end end else if o>4230343174%18280576 then if 7985724-(-398987)>o then if 803111+7207277>o then if o<-846335+8819528 then if o<7730166-76920 then L=482042-482036 y=d==L o=y and 12924734-977892 or-836095+3898873 elseif o<7417193-(-428793)then o=1366951-54434 else T=u(961587+-1002482)o=I[T]C=-773703+773703 F=m[Z[936945+-936937]]T=o(F,C)o=-499638+4037666 end else if o<-418215+8420495 then Xi=o M=m[F]o,x=M and-558392+2216608 or 2246882485%17709404,M else L,o=nil,-984802+10760588 end end else if 8064915-(-64990)>o then if 456510+7558906>o then o=T and 2883552-(-321360)or 685903+9752321 elseif o<8662074-611575 then o,F=1007365422%23210775,12794386-251105~=7509363-(-473331)m[Z[-715133-(-715134)]]=F else m[F]=q o=Y Y=m[F]o=Y and 129193+4750102 or 452546739%17547034 end else if o<7908258-(-341949)then q=H()m[q]=Y W,w,j=622767549%10925742,38367064%5481009,u(144084+-185010)D=I[j]l,j=928312144%14065334,u(794957-835858)b=D[j]ui,j=524843-514843,118993+-118992 D=b(j,l)b=H()m[b]=D D=m[e]l=829492-829492 j=D(l,W)D=H()m[D]=j W=230754+-230753 j=m[e]V=m[b]x=359580-359578 l=j(W,V)j=H()m[j]=l W=m[e]V=W(w,x)Ii,R,W=859366080%10742076,u(641334+-682245),1150025746%9504345 l=V==W W=H()V=u(-165300+124370)m[W]=l x=u(-557936+516939)M=I[R]n=m[e]oi={n(Ii,ui)}l=u(121950-162893)R=M(X(oi))l,M=p[l],u(-611964+570967)Xi=R..M w=x..Xi l=l(p,V,w)V=H()Xi=i(133071+9221244,{e,q,B;f,F,Q;W;V;b;j;D,z})x=u(224418+-265373)m[V]=l w=I[x]x={w(Xi)}l={X(x)}w=m[W]o=w and 2284774697%8983959 or 542525105%19797383 else B,o=g,N o=g and-555186+7170898 or 5778243-158351 end end end else if 9894917-566711>o then if o>8763766-(-227597)then if 2313156946%19040701>o then O=7693944-(-216236)>3883041053%23331927 m[F]=O o=503344206%17302616 else a=m[Z[2413671904%16091146]]o=a and-643537+11099005 or 14389986-(-133698)end else if o<561031+8026144 then F=m[Z[708577603%12431186]]T=#F C=m[Z[855231-855230]]F=C[T]C=m[Z[-14106-(-14107)]]f=nil k,o={F},I[u(-351139-(-310170))]C[T]=f elseif o<-901332+9675457 then O=u(-376707-(-335706))k=m[F]o=k~=O o=o and 1263585-90751 or-330409+1642926 else o=x m[F]=w o=476482534%30771482 end end else if 9128339-(-361540)>o then F=m[Z[261967981%1408430]]f,a=3145647781%14298399,1015008217%15615511 C=F(f,a)F=1022903+-1022902 T=C==F k,o=T,T and 12923503-(-1000564)or 320821+6829618 elseif-1023264+10720254>o then G=u(-121147-(-80170))z=m[Z[53509363%1163247]]g=m[Z[613716302%12274326]]p=573524528826-(-848465)N=g(G,p)B=z[N]e=y[B]o,L=13626619-(-12369),e elseif o<9895710-123549 then F=m[Z[14981341%68097]]T=not F k,o=T,T and 2575832767%13828247 or 3589049051%15687771 else o,O,y=-13404+6837815,nil,nil end end end else if o<-117563+5898940 then if o>1491312363%6295860 then if 6391479-718044>o then if 1514783286%11347900>o then o=2145181-576839 elseif 482501993%7570382>o then o=52107+1516235 else N,o=u(107321+-148206),2933676632%18884264 g=I[N]B=g end else if o<5321350-(-429925)then o=15801263-953188 else o=31763896%2225316 end end else if-339386+4995067>o then if o<3485887-(-751569)then y,o,B,F,A,e=761517+25237641301819,nil,-457895+21355819246463,u(-1004968+964042),u(-770129+729164),4982197996683-1000315 k=I[F]d=32235747328737-(-849857)C=m[Z[-222957-(-222958)]]f=m[Z[419208-419206]]a=f(A,d)T=o F=C[a]C=u(673753+-714642)o=k[F]F=o k=I[C]d=u(-258119-(-217158))f=m[Z[935870-935869]]O=22367117435971-(-541804)a=m[Z[1154066950%9948853]]L=u(141623-182552)A=a(d,O)C=f[A]f=u(-936853-(-895971))o=k[C]C,O=o,u(652495+-693495)k=I[f]a=m[Z[18157+-18156]]A=m[Z[1038422-1038420]]d=A(O,y)f=a[d]o=k[f]a=m[Z[1024645-1024642]]d=m[Z[-259247-(-259248)]]O=m[Z[-93478+93480]]y=O(L,e)A=d[y]e=u(192795+-233770)f=a[A]A=m[Z[246608049%1550994]]O=m[Z[-96146-(-96147)]]y=m[Z[2399964602%14545240]]L=y(e,B)d=O[L]a=A[d]k=o(f,a)f=k k=u(428299-469207)o=I[k]y=u(-419794+378823)d=m[Z[1307885057%16555507]]y=d[y]O={y(d)}d={o(X(O))}A,k,a=d[927894+-927891],d[188532469%15711039],d[57838056%286327]d,o=k,4615864027%18004061 elseif o<621121153%13122126 then o,F,T,k=I[u(-500579-(-459601))],nil,nil,{}else k=m[Z[-609390+609392]]A,a=34151151636695-(-814407),u(-1027474+986560)F=m[Z[1441088515%5629252]]C=m[Z[254590-254586]]f=C(a,A)T=F[f]o=k[T]T=o o,k=T and 865659125%18740435 or 164467+12572937,T end else if 4242267-(-932179)>o then o=4418067-634958 else C,F,k=718710+3177993,u(-964237-(-923340)),978558+1136636 T=F^C o=k-T T,k=o,u(-718041+677036)o=k/T k={o}o=I[u(336504+-377443)]end end end else if o>5750998-(-969577)then if o<6182503-(-689857)then A,y=d(a,A)o=A and 747165+-454292 or 11977754-(-61522)elseif 384347+6651027>o then d,y,A,f,o=nil,O,nil,nil,830545+12828437 O=nil C[F]=y elseif-579052+7901819>o then o=-723130+14647197 F=m[Z[780847-780845]]C=m[Z[830411403%3658200]]T=F==C k=T else e=m[Z[315123-315122]]N,g=8545817785775-(-727516),u(-815435+774543)B=m[Z[1041072-1041070]]z=B(g,N)N=u(645892-686796)L=e[z]o=y[L]G,L=48284171289616%4828418269960,u(1023102+-1063998)B=m[Z[945943-945942]]z=m[Z[-425732+425734]]L=o[L]g=z(N,G)e=B[g]L=L(o,e)o=L and 1705486102%31273889 or 306926276%19927832 end else if o<5728581-(-600055)then if-446038+6335981>o then o=-805205+12137812 elseif 48562+5968571>o then Y=c(6443283-667710,{a})P={Y()}o,k=I[u(-799540-(-758555))],{X(P)}else o=2878490608%25793819<=4393960-859142 m[Z[-752037+752038]]=o F=m[Z[2087596002%10596934]]o=F and-619117+15138682 or 467553893%12036258 end else if o<7292328-676103 then o=z z=H()q=S(-217300+11270653,{})m[z]=B Q,N,G,J=u(-724557-(-683602)),659839-659836,958964-958899,u(886068+-926979)B=m[e]g=B(N,G)B=H()m[B]=g p=I[Q]g,N=787687+-787687,-627119+627119 Q={p(q)}q,G=u(440211+-481121),{X(Q)}Q=-750239-(-750241)p=G[Q]Q=I[q]Y=m[f]E=I[J]J=E(p)E=u(-953054+912124)P=Y(J,E)Y={P()}q=Q(X(Y))Q=H()m[Q]=q Y=m[B]o,q,P=950983+11829528,-593087+593088,Y Y=-463028-(-463029)E=Y Y=156387-156387 J=E<Y Y=q-E else o=m[Z[-1017530+1017537]]o=o and 6914328-(-1036294)or 868976+2669052 end end end end end end end end o=#r return X(k)end return(a(434485+2521839,{}))(X(k))end)({...},select,setmetatable,unpack or table[u(-505659-(-464774))],newproxy,getfenv and getfenv()or _ENV,getmetatable)end)(...)",
+      "createdAt": "2026-12-18T18:34:58.161Z",
+      "updatedAt": "2026-12-23T06:22:43.597Z",
+      "categoryIds": [
+        "trending"
+      ],
+      "glyph": "dice",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
+      "id": "scriptblox-6b259338906f07df55cd37b4",
+      "slug": "Anime-Pixel-Legends-XLunaAuto-Story-WAVE-Auto-RAID-Auto-BOSS-Auto-Summon-244019",
+      "source": "scriptblox",
+      "sourceLabel": "ScriptBlox",
+      "sourceUrl": "https://scriptblox.com/script/Anime-Pixel-Legends-XLunaAuto-Story-WAVE-Auto-RAID-Auto-BOSS-Auto-Summon-244019",
+      "title": "XLuna//Auto Story WAVE - Auto RAID - Auto BOSS - Auto Summon",
+      "game": "Anime Pixel Legends",
+      "gameImage": "https://scriptblox.com/images/sb/rbx-77fbc13317bffbd53bca574d6e0ad42f-2ae56850c8bf.png",
+      "author": "XLuna",
+      "authorVerified": false,
+      "verified": false,
+      "status": "working",
+      "premium": false,
+      "keyless": false,
+      "universal": false,
+      "tags": [
+        "anime pixel",
+        "anime pixel legend",
+        "free"
+      ],
+      "views": 37,
+      "likes": 0,
+      "dislikes": 0,
+      "summary": "- Live Battle Telemetry - Story Chapter, Stage & Difficulty Selector - Auto Farm Story - Auto Endless Wave Reset - Auto Return to Waves - Smart Auto Ultimates - Auto Gear Abilities - Auto Target Focus - Auto Use Revive Token - Auto Retry…",
+      "code": "loadstring(game:HttpGet(\"https://xlunahub.pages.dev/scripts/loader.lua\"))()",
+      "createdAt": "2026-12-18T20:10:33.231Z",
+      "updatedAt": "2026-12-23T06:11:58.978Z",
+      "categoryIds": [
+        "trending"
+      ],
+      "glyph": "fruit",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
+      "id": "scriptblox-6b259462aec6af7576d54884",
+      "slug": "RIVALS-IBISHUB-RIVALS-244020",
+      "source": "scriptblox",
+      "sourceLabel": "ScriptBlox",
+      "sourceUrl": "https://scriptblox.com/script/RIVALS-IBISHUB-RIVALS-244020",
+      "title": "IBISHUB RIVALS",
+      "game": "🎃 RIVALS",
+      "gameImage": "https://scriptblox.com/images/sb/rbx-815ea1f2e4fce870ba4e4ef8e8ac7c96-5419a135307f.png",
+      "author": "Rdibis",
+      "authorVerified": false,
+      "verified": false,
+      "status": "working",
+      "premium": false,
+      "keyless": false,
+      "universal": false,
+      "tags": [
+        "RIVALS",
+        "SCRIPT"
+      ],
+      "views": 32,
+      "likes": 0,
+      "dislikes": 0,
+      "summary": "WORKS ON ALL EXECUTORS UNDETECTED + ANTIBAN 31 VERSIONS A LOT OF FEATURES (LATEST VER HAS 150+) ALSO WORKS ON MOST SHOOTERS key sistems - https://rekonise.com/ibishub-or-key-sistem-or-13-o16fr - https://loot-link.com/s?SPuXwkvc - https:/…",
+      "code": "loadstring(game:HttpGet(\"https://raw.githubusercontent.com/lunagarciaarrabal-lgtm/IBISHUB/refs/heads/main/obfuscated%20(2).luau\"))()",
+      "createdAt": "2026-12-18T20:15:30.509Z",
+      "updatedAt": "2026-12-23T06:11:50.812Z",
+      "categoryIds": [
+        "trending"
+      ],
+      "glyph": "dice",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
       ]
     },
     {
@@ -794,7 +900,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 6685,
+      "views": 6689,
       "likes": 4,
       "dislikes": 2,
       "rating": 3.3,
@@ -831,7 +937,7 @@
         "Roblox",
         "Keyless"
       ],
-      "views": 32,
+      "views": 33,
       "likes": 0,
       "dislikes": 0,
       "summary": "Hi just for the script auto find cheese esp all other .",
@@ -868,7 +974,7 @@
         "Pc",
         "Computer"
       ],
-      "views": 37,
+      "views": 39,
       "likes": 0,
       "dislikes": 0,
       "summary": "Frère gui keyless with - Tp Set Position -Tp Player -Noclip -Esp -Infinite Jump",
@@ -905,7 +1011,7 @@
         "vexity",
         "OP"
       ],
-      "views": 19,
+      "views": 22,
       "likes": 0,
       "dislikes": 0,
       "summary": "Welcome to vexity.wtf hub Prison life! This script has multiple features like Silent aim auto bring guns custom target - loop kill - spectate etc.. And anti kick and more powerful features!",
@@ -940,7 +1046,7 @@
       "tags": [
         "Script"
       ],
-      "views": 15,
+      "views": 17,
       "likes": 0,
       "dislikes": 0,
       "summary": "A Simpel SoftAim/Triggrbot/Esp and more for the game Sniper-Arena",
@@ -977,7 +1083,7 @@
         "afem",
         "emote"
       ],
-      "views": 868689,
+      "views": 868691,
       "likes": 52,
       "dislikes": 6,
       "rating": 4.5,
@@ -1017,7 +1123,7 @@
         "virex Hub",
         "VirexOnTop"
       ],
-      "views": 50,
+      "views": 52,
       "likes": 0,
       "dislikes": 0,
       "summary": "Farm Auto Farm Thread Speed ayarı Weight, Pushups, Handstands ve Situps seçenekleri Bu araçlarla birlikte çalışan OP Tools seçenekleri 6 farklı bölgede Treadmill Farm: Industrial Jungle Legends Mythical Spawn Tiny Gym Farm: Industrial Gy…",
@@ -1054,7 +1160,7 @@
         "Loot Markers",
         "Collections"
       ],
-      "views": 48,
+      "views": 53,
       "likes": 0,
       "dislikes": 0,
       "summary": "In Rob Rush, you'll find Auto Pack under “Pack collections” on the Home tab of School Hub. At your home in Looty Sands, it packs complete sets from your bag when you own the matching collection module. The Money Cleaning Desk has its own…",
@@ -1089,7 +1195,7 @@
       "tags": [
         "Script"
       ],
-      "views": 43,
+      "views": 45,
       "likes": 0,
       "dislikes": 0,
       "summary": "# Visuals - Chams Player - [EVENT ONLY] ESP Socks 🎅🎄 - ESP Player - ESP Supply Drop - ESP Vehicle # Aimbot - Aim Mode - Aim Part (Head & Body) # Loot - All Loot # Config # Settings enjoy guys!",
@@ -1126,7 +1232,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 92,
+      "views": 93,
       "likes": 0,
       "dislikes": 0,
       "summary": "you can check the source at github to see how it works. im too tired so i will paste the entire function code. function nekisnotificationslib.SendNotification(speed, r, g, b, duration, text, title, picture, subtext, titleFont, textFont)…",
@@ -1161,7 +1267,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 36,
+      "views": 37,
       "likes": 0,
       "dislikes": 0,
       "summary": "Its a simple script that works on one game. in the game settings tab you have a feature to teleport to the end. it works on almost every map. enjoy, if there issues let me know.",
@@ -1198,7 +1304,7 @@
         "Tree",
         "egg"
       ],
-      "views": 84,
+      "views": 92,
       "likes": 0,
       "dislikes": 0,
       "summary": "FEATURE 20+ [+] Auto Chop - Instant Spawn To Tree - Auto Zone / Manual Zone - Max Seconds Per Tree - Wanted Mutations Hunt - Chop Lower Zones For Mutations - Take Fruits From Higher Zones - Prefer Fruits From Higher Zones - Instant Spawn…",
@@ -1235,7 +1341,7 @@
         "anime pixel legends script",
         "best script anime pixel legend"
       ],
-      "views": 81,
+      "views": 84,
       "likes": 0,
       "dislikes": 0,
       "summary": "Script Includes + Auto Battle + Auto Summon + Auto Raid + Auto Arena + Auto Best Gear + Keyless & More!",
@@ -1272,7 +1378,7 @@
         "Tower",
         "Race"
       ],
-      "views": 25,
+      "views": 26,
       "likes": 1,
       "dislikes": 0,
       "summary": "Video Tutorial: https://youtu.be/3O9-b7kYK2A?si=cEoMP6Let_cT8JRt ⚙️ FEATURES 📌 MAIN • Auto Solve: reads each new question and submits the answer automatically • Solve Now: instantly solves the current question • Notifications: live stat…",
@@ -1307,7 +1413,7 @@
       "tags": [
         "Script"
       ],
-      "views": 40,
+      "views": 43,
       "likes": 0,
       "dislikes": 0,
       "summary": "Levian Hub rivals auto aim silent aim esp more+ This free version maybe have bugs and error, u can report at discord, and u can request any games just run the script. Support other games not listed.",
@@ -1344,7 +1450,7 @@
         "RobloxScripts",
         "RobloxExploits"
       ],
-      "views": 43,
+      "views": 45,
       "likes": 1,
       "dislikes": 0,
       "summary": "# 🟢 LAGOO UNIVERSAL | Aimbot + ESP + Movement + More! Introducing **Lagoo Universal** – an all-in-one Roblox script packed with powerful features, a clean custom GUI and plenty of customisation options. Whether you're looking for advanc…",
@@ -1451,7 +1557,7 @@
       "tags": [
         "Script"
       ],
-      "views": 69,
+      "views": 70,
       "likes": 0,
       "dislikes": 0,
       "summary": "🔥 Anime Pixel Legends | Void scripts ⚡ Features: Auto Story & Kaitun Auto Raid, Boss Rush & Elemental Rush Auto World Boss & Secret Boss Auto Team Selection Auto Level, Star Up & Awaken Auto Gear Equip & Reforge Auto Crest Farming Auto…",
@@ -1523,7 +1629,7 @@
         "esp",
         "aimbot"
       ],
-      "views": 60,
+      "views": 63,
       "likes": 0,
       "dislikes": 0,
       "summary": "❄️ HATSUNE — VOXEL WARS ❄️ Silent Aim • Per-Weapon Ballistics • ESP • OP GUI A clean Voxel Wars script built around real per-weapon ballistics, full Drawing ESP for players, bots and vehicles, and a snow-themed interface. Everything you…",
@@ -1632,7 +1738,7 @@
       "tags": [
         "Universal"
       ],
-      "views": 33789,
+      "views": 33793,
       "likes": 47,
       "dislikes": 2,
       "rating": 4.8,
@@ -1670,7 +1776,7 @@
         "Latest",
         "Free"
       ],
-      "views": 4731,
+      "views": 4734,
       "likes": 3,
       "dislikes": 0,
       "rating": 5,
@@ -1708,7 +1814,7 @@
         "ESP",
         "Hitbox Expander"
       ],
-      "views": 3604,
+      "views": 3607,
       "likes": 6,
       "dislikes": 0,
       "rating": 5,
@@ -1746,7 +1852,7 @@
         "Keyless",
         "Fly"
       ],
-      "views": 5226,
+      "views": 5236,
       "likes": 11,
       "dislikes": 0,
       "rating": 5,
@@ -1822,7 +1928,7 @@
         "fly",
         "fling"
       ],
-      "views": 797,
+      "views": 803,
       "likes": 2,
       "dislikes": 0,
       "summary": "idk just some random script i wanted claude to make me so i figured id share it with you guys features - fly (normal/cframe) - speed (normal/cframe) - flinging stuff - esp im sure hteres more idk",
@@ -1894,7 +2000,7 @@
       "tags": [
         "Script"
       ],
-      "views": 314,
+      "views": 315,
       "likes": 1,
       "dislikes": 0,
       "summary": "Auto Tower, Auto Cursed World, Auto Boss, Auto PVP, Auto Buy Crates",
@@ -1911,188 +2017,33 @@
       ]
     },
     {
-      "id": "scriptblox-6aec486a02d3279e45287d6b",
-      "slug": "Throw-Food-For-Animals-Auto-Throw-Always-Perfect-XENO-and-Solara-Support-KEYLESS-235175",
+      "id": "scriptblox-6b2b6f39da3afe6c7d81ecee",
+      "slug": "XMAS-Grimwilds-Auto-Farm-or-Boss-AI-Xmas-Camp-244775",
       "source": "scriptblox",
       "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/Throw-Food-For-Animals-Auto-Throw-Always-Perfect-XENO-and-Solara-Support-KEYLESS-235175",
-      "title": "Zero Point",
-      "game": "Script hub",
-      "gameImage": "https://scriptblox.com/images/sb/120219252362013-1793869930275.png",
-      "author": "ZeroPoint",
-      "authorVerified": true,
-      "verified": true,
-      "status": "working",
-      "premium": false,
-      "keyless": true,
-      "universal": true,
-      "tags": [
-        "free",
-        "Keyless",
-        "Universal"
-      ],
-      "views": 8435,
-      "likes": 13,
-      "dislikes": 0,
-      "rating": 5,
-      "summary": "This script works in more than one game. Pick a game below to see what it does there.",
-      "code": "loadstring(game:HttpGet(\"https://raw.githubusercontent.com/JaxRol/ZeroPoint/refs/heads/main/KeySystem\"))()",
-      "createdAt": "2026-11-05T09:12:10.494Z",
-      "updatedAt": "2026-12-22T23:34:54.054Z",
-      "categoryIds": [
-        "trending"
-      ],
-      "glyph": "dice",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "scriptblox-6aa82c869b282731a80a659a",
-      "slug": "WORLD-EVENT-ZOMBIE-ULT-Divine-Battlegrounds-WORLD-EVENT-ZOMBIE-ULT-228214",
-      "source": "scriptblox",
-      "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/WORLD-EVENT-ZOMBIE-ULT-Divine-Battlegrounds-WORLD-EVENT-ZOMBIE-ULT-228214",
-      "title": "LarpHub: EZ OP ORBIT, EZ ULT, FREE, NO KEY",
-      "game": "[WORLD EVENT, ZOMBIE ULT] Divine Battlegrounds",
-      "gameImage": "https://scriptblox.com/images/sb/rbx-1f6796663df96f6a4c0b591af76ff831-8baa861a873e.png",
-      "author": "derfisch08",
+      "sourceUrl": "https://scriptblox.com/script/XMAS-Grimwilds-Auto-Farm-or-Boss-AI-Xmas-Camp-244775",
+      "title": "Auto Farm | Boss AI, Xmas, Camp",
+      "game": "[❄️ XMAS] Grimwilds",
+      "gameImage": "https://scriptblox.com/images/sb/rbx-0c1e85203727382dec4e156cded02487-0689443873c2.png",
+      "author": "NexaraStudio",
       "authorVerified": false,
       "verified": false,
       "status": "working",
       "premium": false,
-      "keyless": true,
+      "keyless": false,
       "universal": false,
       "tags": [
-        "Divine",
-        "Divine Battlegrounds",
-        "easy"
+        "Script"
       ],
-      "views": 4744,
-      "likes": 1,
+      "views": 11,
+      "likes": 0,
       "dislikes": 0,
-      "summary": "(THIS IS IN BETA) WARNING: THIS SCRIPT WILL ONLY LOG THE USERNAME, ID, GAME IT HAS BEEN EXECUTED IN AND LINK OF THE PERSON THAT USES THIS SCRIPT! YOU HAVE BEEN WARNED! JJSPLOIT SUPPORT HAS BEEN ADDED As of now only KJ support has been ad…",
-      "code": "loadstring(game:HttpGet(\"https://raw.githubusercontent.com/fischisreal/LarpingHub/refs/heads/main/docs/tsb/DivineBgScript.lua\"))()",
-      "createdAt": "2026-09-14T17:19:02.551Z",
-      "updatedAt": "2026-12-22T23:13:47.011Z",
+      "summary": "## Nexara Hub — Grimwilds (Full Auto Run & Xmas Event) Full-featured Grimwilds script supporting both **Lobby & Run**, with automatic responsive UI for **PC, Mobile, and iPad**. ### Combat - **Auto Battle** with **Smart Boss Mechanics AI…",
+      "code": "loadstring(game:HttpGet(\"https://raw.githubusercontent.com/NexaraScripting/-NexaraLoader/main/ChiChi\", true))()",
+      "createdAt": "2026-12-23T06:50:34.021Z",
+      "updatedAt": "2026-12-23T07:13:51.747Z",
       "categoryIds": [
-        "trending"
-      ],
-      "glyph": "dice",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "scriptblox-64f2791a4793681220103ad4",
-      "slug": "Universal-Script-AirHub-V2-7538",
-      "source": "scriptblox",
-      "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/Universal-Script-AirHub-V2-7538",
-      "title": "AirHub V2 | Universal Aimbot, ESP & Crosshair GUI",
-      "game": "Universal Script 📌",
-      "gameImage": "https://scriptblox.com/images/sb/0-1776305687740.png",
-      "author": "Exunys",
-      "authorVerified": true,
-      "verified": true,
-      "status": "working",
-      "premium": false,
-      "keyless": true,
-      "universal": true,
-      "tags": [
-        "Aimbot",
-        "ESP",
-        "Wall Hack"
-      ],
-      "views": 787794,
-      "likes": 36,
-      "dislikes": 14,
-      "rating": 3.6,
-      "summary": "This is a universal script that features an Aimbot, Wall Hack (ESP) and a Crosshair. The customizability of this script makes it stand out from other free scripts some of which have annoying key systems. This project is completely free,…",
-      "code": "loadstring(game:HttpGet(\"https://raw.githubusercontent.com/Exunys/AirHub-V2/main/src/Main.lua\"))()",
-      "createdAt": "2023-09-01T23:51:54.716Z",
-      "updatedAt": "2026-12-22T22:55:01.117Z",
-      "categoryIds": [
-        "trending",
-        "universal",
-        "verified"
-      ],
-      "glyph": "crosshair",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "scriptblox-69d7300d683cd34b922632f0",
-      "slug": "TUNG-TUNG-Car-Simulator-Chapter-2-UNC-SUCCESSOR-Myriad-General-Validity-Test-OPEN-SOURCE-194314",
-      "source": "scriptblox",
-      "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/TUNG-TUNG-Car-Simulator-Chapter-2-UNC-SUCCESSOR-Myriad-General-Validity-Test-OPEN-SOURCE-194314",
-      "title": "Myriad Validity Test | An open source executor testing suite",
-      "game": "[TUNG TUNG 🪵] Car Simulator 2",
-      "gameImage": "https://tr.rbxcdn.com/180DAY-26de3a6f3be928df6691f27dc32575c9/480/270/GameIcon7/Png/noFilter",
-      "author": "bb212",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": true,
-      "universal": false,
-      "tags": [
-        "UNC",
-        "sUNC",
-        "Myriad"
-      ],
-      "views": 5597,
-      "likes": 5,
-      "dislikes": 0,
-      "rating": 5,
-      "summary": "https://myriad.tools An open-source standardization, functionality, and mitigations test. Our main purpose is to aid the development of executors to ensure a consistent implementation of our standard. - Standards test - Vulnerabilitites…",
-      "code": "--[[\n    @website https://myriad.tools\n    @social https://discord.gg/xmrby9PmdK\n    @repository https://github.com/Standard-2/Myriad\n]]\n\nloadstring(game:HttpGetAsync(\"https://github.com/Standard-2/Myriad/releases/latest/download/myriad.luau\"))()",
-      "createdAt": "2026-04-09T04:50:21.150Z",
-      "updatedAt": "2026-12-22T21:32:11.805Z",
-      "categoryIds": [
-        "trending"
-      ],
-      "glyph": "car",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "scriptblox-6a746fbd341f4c88ed4f9611",
-      "slug": "Timebomb-Duels-Alpha-PhantomX-Hub-227153",
-      "source": "scriptblox",
-      "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/Timebomb-Duels-Alpha-PhantomX-Hub-227153",
-      "title": "PhantomX Hub",
-      "game": "Timebomb Duels [Alpha]",
-      "gameImage": "https://scriptblox.com/images/sb/rbx-787b4d21680fa688a85376586d97b0e8-fe1ecd77c403.png",
-      "author": "Cypher01",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": true,
-      "universal": false,
-      "tags": [
-        "PhantomX",
-        "Keyless"
-      ],
-      "views": 5575,
-      "likes": 4,
-      "dislikes": 0,
-      "rating": 5,
-      "summary": "It has many free features and supports most games. ✨",
-      "code": "loadstring(game:HttpGet(\"https://raw.githubusercontent.com/Cypher666-oss/Ld-/main/PhantomXLd.lua.txt\"))()",
-      "createdAt": "2026-08-06T11:27:57.593Z",
-      "updatedAt": "2026-12-22T20:59:46.099Z",
-      "categoryIds": [
-        "trending"
+        "new"
       ],
       "glyph": "dice",
       "colors": [
@@ -2119,7 +2070,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 62,
+      "views": 70,
       "likes": 0,
       "dislikes": 0,
       "summary": "Auto Play Silent AIm for Ball Redirecting Ball Aiming Esp Unlock all skins (FE)",
@@ -2193,7 +2144,7 @@
         "keyless",
         "Ninja Civilization"
       ],
-      "views": 583,
+      "views": 584,
       "likes": 0,
       "dislikes": 0,
       "summary": "[+] Auto Block: raises your guard against punches and jutsu [+] Auto Jutsu and Auto Charge Chakra [+] Level Up Fast: one click, gathers and crafts for the most XP [+] Auto Farm trees, rocks, ore, cows and the meteor [+] Boss Farm: Kisame…",
@@ -2267,7 +2218,7 @@
         "off",
         "op"
       ],
-      "views": 242,
+      "views": 243,
       "likes": 1,
       "dislikes": 0,
       "summary": "👗 Overflow Auto Theme Boards, Pocket Cash Farm, Smart Thrifting & More 🏆 Automatic round joining and late joining 🎨 Generate boards from owned clothing and free starter pieces 🧠 Match clothing to the current theme 🗳️ Vote for the th…",
@@ -2304,7 +2255,7 @@
         "undetected",
         "ro"
       ],
-      "views": 135,
+      "views": 138,
       "likes": 1,
       "dislikes": 0,
       "summary": "🎣 Overflow Perfect Fishing, Smart Jobs, Auto Needs & More 🎣 Automatic fishing with perfect catches 🧸 Toy Workshop production, wrapping and order delivery 💌 Automatic Santa letter shipping 💐 Florist flower and bouquet orders 🧹 Marke…",
@@ -2339,7 +2290,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 947,
+      "views": 956,
       "likes": 0,
       "dislikes": 0,
       "summary": "By purchasing, accessing, downloading, executing, or using any product, key, software, script, service, loader, website, API, or system provided by Rift Corporation (\"Rift\", \"we\", \"us\", or \"our\"), you agree to comply with these Terms of…",
@@ -2376,7 +2327,7 @@
         "adopt me script keyless",
         "auto pet farm"
       ],
-      "views": 296,
+      "views": 300,
       "likes": 1,
       "dislikes": 0,
       "summary": "By purchasing, accessing, downloading, executing, or using any product, key, software, script, service, loader, website, API, or system provided by Rift Corporation (\"Rift\", \"we\", \"us\", or \"our\"), you agree to comply with these Terms of…",
@@ -2411,7 +2362,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 571,
+      "views": 579,
       "likes": 1,
       "dislikes": 0,
       "summary": "• Auto Battle, Gear Abilities & Target • Auto Story, Infinite, Raids & Boss Rush • Auto Best Team & Summon • Auto Awakening, Grade & Training • Auto Gear Equip, Upgrade & Craft • Auto Reforge, Salvage & Crests • Auto Pet Hatch, Fusion &…",
@@ -2446,7 +2397,7 @@
       "tags": [
         "Universal"
       ],
-      "views": 1850,
+      "views": 1873,
       "likes": 2,
       "dislikes": 1,
       "rating": 3.3,
@@ -2517,7 +2468,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 552,
+      "views": 554,
       "likes": 0,
       "dislikes": 1,
       "summary": "Auto Click Auto Win Rebirth Auto Rebirth Ascend Auto Ascend Hatch (1x, 3x) Auto Hatch (1x, 3x) Claim Playtime Reward Auto Claim Playtime Reward",
@@ -2663,7 +2614,7 @@
         "jjs",
         "Jujutsu Shenanigans"
       ],
-      "views": 360,
+      "views": 361,
       "likes": 0,
       "dislikes": 0,
       "summary": "+ [+] Auto Farm + [+] Aimbot, Silent Aim + [+] Auto Block / Auto Parry + [+] Auto Dash / Side-Step Evade + [+] Kill Aura + [+] Hitbox Expander + [+] Auto Awakening, Black Flash, Smart Boogie Woogie Assist, Ratio 7:3 + [+] Auto-Combo Chai…",
@@ -2772,7 +2723,7 @@
         "Anime Champions X",
         "ACX"
       ],
-      "views": 97,
+      "views": 109,
       "likes": 1,
       "dislikes": 0,
       "summary": "Express Hub for Anime Champions X — FREE and KEYLESS. FARMING & BOSSES • Auto Farm with enemy filters, level limits and target priorities. • Auto Abilities and Auto Collect Drops. • Prioritize quest enemies while farming. • Auto World Bo…",
@@ -2846,7 +2797,7 @@
         "keyless",
         "Fisch"
       ],
-      "views": 5123,
+      "views": 5135,
       "likes": 1,
       "dislikes": 0,
       "summary": "[+] Auto Fish: equips, casts, shakes and reels by itself [+] Auto Sell with keep rules (rarity, fish, mutation, value) [+] Auto Appraise until your target mutation [+] Teleports to 116 zones, including the Northern update [+] World ESP:…",
@@ -2920,7 +2871,7 @@
         "keyless",
         "ragdoll soccer"
       ],
-      "views": 890,
+      "views": 892,
       "likes": 0,
       "dislikes": 0,
       "summary": "[+] Added Auto Score and Perfect Shots [+] Added Custom Curve and Shot Power [+] Added Auto Save and Always Catch [+] Added Auto Corner, Free Kick, Penalty, Goal Kick and Throw-In [+] Added Auto Poke [+] Added Ball Magnet and Stick To Ba…",
@@ -2955,7 +2906,7 @@
       "tags": [
         "Script"
       ],
-      "views": 194,
+      "views": 196,
       "likes": 0,
       "dislikes": 0,
       "summary": "High Quality Script",
@@ -2992,7 +2943,7 @@
         "build an ai",
         "ragdoll prison"
       ],
-      "views": 770,
+      "views": 773,
       "likes": 2,
       "dislikes": 0,
       "summary": "Get Cash Remove Cash Custom Cash Amount Auto Complete Jobs Complete Jobs Now Auto Collect Cash Auto Claim Daily Claim Now Aim Assist Auto Fire Visible Only Aim Aim Circle Size Aim Range Aim Smoothing Aim At Head / Torso Target Group Filt…",
@@ -3029,7 +2980,7 @@
         "AKADMIN",
         "ESV"
       ],
-      "views": 1038,
+      "views": 1042,
       "likes": 3,
       "dislikes": 0,
       "rating": 5,
@@ -3067,7 +3018,7 @@
         "autoplayer",
         "midi"
       ],
-      "views": 971,
+      "views": 974,
       "likes": 3,
       "dislikes": 1,
       "rating": 3.8,
@@ -3103,7 +3054,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 2604,
+      "views": 2608,
       "likes": 0,
       "dislikes": 0,
       "summary": "**Shinobi Origins | Eze Hub** Farm: Auto Quest, mission enemy farm, Boss Farm with boss picker, retreat when low HP Level Up: Auto Stats, Auto Chakra Combat: Kill Aura, Hitbox Expander, Auto Jutsu Aim: Silent Aim for jutsus, camera Aimlo…",
@@ -3138,7 +3089,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1210,
+      "views": 1212,
       "likes": 0,
       "dislikes": 0,
       "summary": "## LOOPRIX — The Bleak (v1.0.0) **Key System:** Keyless **Menu Key:** `RightShift` **Target Place ID:** `127962920034579` ### Visuals & Alerts * **Player ESP:** Monster ESP, Survivor ESP, Highlight, Name/Distance labels, Dead/Ghost toggl…",
@@ -3285,7 +3236,7 @@
         "perfect homerun",
         "magnets"
       ],
-      "views": 166,
+      "views": 167,
       "likes": 0,
       "dislikes": 0,
       "summary": "[Pitching] - Enable Auto Pitch - Throw Strikes [Batting] - Enable Perfect Homerun - Enable Magnets - Enable Line Prediction - Apply Pitch Drop (Gravity)",
@@ -3322,7 +3273,7 @@
         "no spread",
         "last seen esp"
       ],
-      "views": 963,
+      "views": 964,
       "likes": 0,
       "dislikes": 0,
       "summary": "[Aim] - Aimbot - Triggerbot - No Recoil - No Spread [Visuals / ESP] - Last Seen ESP - Info ESP - C4 ESP [Utility] - Auto Buy - Anti Flash - No Smoke",
@@ -3359,7 +3310,7 @@
         "auto shoot",
         "knife aura"
       ],
-      "views": 486,
+      "views": 487,
       "likes": 2,
       "dislikes": 0,
       "summary": "[Combat / Gun] - Silent Aim - Auto Shoot - Aimbot [Combat / Knife] - Knife Aura - Auto Throw Knife [Visuals / ESP] - Enemy ESP - Weapon ESP [Lobby / Lobby] - Auto Queue - Auto Vote Map",
@@ -3396,7 +3347,7 @@
         "target lock",
         "auto escape"
       ],
-      "views": 1128,
+      "views": 1129,
       "likes": 1,
       "dislikes": 0,
       "summary": "[Combat / Attack] - Auto Farm Kills - Target Lock - Auto Combo Skills - Auto Ultimate - Auto Dash In [Combat / Defense] - Auto Punish - Auto Escape - Auto Block - Low HP Retreat [Visuals / ESP] - Attack Warning - Ultimate Meter ESP",
@@ -3470,7 +3421,7 @@
         "ShinobiOriginsScript",
         "CryonixHub"
       ],
-      "views": 1218,
+      "views": 1219,
       "likes": 0,
       "dislikes": 0,
       "summary": "This script works in more than one game. Pick a game below to see what it does there.",
@@ -3544,7 +3495,7 @@
         "halfpunch",
         "half punch script"
       ],
-      "views": 380,
+      "views": 382,
       "likes": 1,
       "dislikes": 0,
       "summary": "Auto Punch, Auto Kick, Auto Get Up, Quick Respawn Aim Assist, Target Line, Nearest or Weakest Target Fighter ESP, Downed ESP, Injured ESP, Broken Limb ESP Knockout Alert, Broken Limb Alert, Close Fighter Alert Auto Buy Upgrades, Upgrade…",
@@ -3656,7 +3607,7 @@
         "SCRIPT",
         "GOAT SCRIPT"
       ],
-      "views": 2597,
+      "views": 2598,
       "likes": 1,
       "dislikes": 0,
       "summary": "working on new update. Features: [-] Auto Get items [-] Auto Raid [-] Auto ALL BOSS [-] Auto PVP [-] Safe Farm [-] Update Auto [-] Kill Aura [-] Auto Rank [-] And More features!",
@@ -3691,7 +3642,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1354,
+      "views": 1357,
       "likes": 0,
       "dislikes": 0,
       "summary": "Autofarms bank and safe",
@@ -3797,7 +3748,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 427,
+      "views": 431,
       "likes": 0,
       "dislikes": 0,
       "summary": "Features: Keyless FTAP Version 1.0 Easy to use Super fling Custom GUI More soon lol",
@@ -3871,7 +3822,7 @@
         "qb aimbot",
         "magnets"
       ],
-      "views": 321,
+      "views": 323,
       "likes": 1,
       "dislikes": 0,
       "summary": "[Throwing] - Quarterback Aimbot - Anti OOB - Ping Compensation - Lane Check - Auto Angle - Auto Throw Type - Auto Power - Smart Fit - Auto Get QB [Catching] - Football Magnets - Auto Catch - Mag Enhancers - Pull Vector [Defense] - Tackle…",
@@ -3908,7 +3859,7 @@
         "ferals",
         "animals"
       ],
-      "views": 454,
+      "views": 456,
       "likes": 1,
       "dislikes": 0,
       "summary": "A lightweight, legit-style script on the Rayfield UI. Your animal moves at its normal speed through the game's own controls, with no teleporting and no speed changes. It only hunts wild prey and never targets other players. Every toggle…",
@@ -3945,7 +3896,7 @@
         "calamity script",
         "calamity roblox"
       ],
-      "views": 407,
+      "views": 409,
       "likes": 1,
       "dislikes": 0,
       "summary": "FARM Curse farm, Pick places, Search range, Stay per place Job farm, Answer calls, Seal items Boss farm, Pick bosses, Accept fights, Boss timers Auto raid, Raid, Raid grade, Skip rests Auto gather, Pick materials Kagemura's work, Take co…",
@@ -3980,7 +3931,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 157,
+      "views": 158,
       "likes": 1,
       "dislikes": 0,
       "summary": "LOTS OF FEATURES Hitbox Hitbox Expander Ignore Friends Hitbox Hitbox Size Hitbox Transparency Movement Client Bring / Freeze Player ESP Fly Fly Speed Speed On Speed Amount Noclip Anti Void Platforms Game Features Walk On Red Light Auto G…",
@@ -4052,7 +4003,7 @@
         "Ability",
         "Ability craft"
       ],
-      "views": 332,
+      "views": 334,
       "likes": 0,
       "dislikes": 0,
       "summary": "★ JOIN DC NO ADS NO NOTHING. ★ OP LOADOUT INSTA CHANGE ★ OP AUTOBLOCK ★ SEMI GOD ★ MOVEMENT TAB ★ NO STUN ★ KILL ALL ★ ALOT OF FEATURES",
@@ -4069,15 +4020,15 @@
       ]
     },
     {
-      "id": "scriptblox-6b25b7e9e49a75ea7ce4ae52",
-      "slug": "Ability-Arena-Smart-Auto-aim-Auto-punch-244044",
+      "id": "scriptblox-6b25d19bfbd46ddc18e33ff7",
+      "slug": "Hood-Customs-Aureuslua-best-Hoodcustoms-legit-script-244054",
       "source": "scriptblox",
       "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/Ability-Arena-Smart-Auto-aim-Auto-punch-244044",
-      "title": "Smart Auto aim + Auto punch",
-      "game": "Ability Arena 💥",
-      "gameImage": "https://scriptblox.com/images/sb/rbx-dbe5b94c06e3201c9cb6563d958ee7dd-bfe429abe5c1.png",
-      "author": "cvexe",
+      "sourceUrl": "https://scriptblox.com/script/Hood-Customs-Aureuslua-best-Hoodcustoms-legit-script-244054",
+      "title": "Aureus.lua *best Hoodcustoms legit script*",
+      "game": "Hood Customs",
+      "gameImage": "https://scriptblox.com/images/sb/rbx-33599df6145cf6b088b93006ecc35413-f7de44cd3e8d.png",
+      "author": "Naqulla",
       "authorVerified": false,
       "verified": false,
       "status": "working",
@@ -4085,58 +4036,21 @@
       "keyless": true,
       "universal": false,
       "tags": [
-        "Ability arena",
-        "Auto aim",
-        "Silent aim"
+        "Hood customs",
+        "Aimbot",
+        "Legit"
       ],
-      "views": 25,
+      "views": 3,
       "likes": 0,
       "dislikes": 0,
-      "summary": "automatically adjusts based on ping and calculates the optimal attack trajectory (I DO NOT GUARANTEE IT WILL WORK ON XENO/SOLARA)",
-      "code": "if getgenv and getgenv()._AA_Cleanup then\n    pcall(getgenv()._AA_Cleanup)\nend\n\nlocal Players = game:GetService(\"Players\")\nlocal RunService = game:GetService(\"RunService\")\nlocal UserInputService = game:GetService(\"UserInputService\")\nlocal CollectionService = game:GetService(\"CollectionService\")\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\nlocal Stats = game:GetService(\"Stats\")\n\nlocal LocalPlayer = Players.LocalPlayer\n\nlocal Files = ReplicatedStorage:WaitForChild(\"Files\")\nlocal Shared = Files:WaitForChild(\"Shared\")\nlocal Client = Files:WaitForChild(\"Client\")\n\nlocal AbilityManager = require(Shared.Managers.AbilityManager)\nlocal CombatUtility = require(Shared.Utility.CombatUtility)\nlocal CharacterUtility = require(Shared.Utility.CharacterUtility)\nlocal CombatController = require(Client.Controllers.CombatController)\nlocal JoltClient = require(Shared.Components.Jolt.Client)\n\nlocal env = getgenv and getgenv() or _G\nenv._AA_Orig = env._AA_Orig or {\n    StartSkill = AbilityManager.StartSkill,\n    UseM1 = CombatController.UseM1,\n    JoltInvoke = JoltClient.Invoke,\n    JoltFire = JoltClient.Fire,\n}\nlocal ORIG = env._AA_Orig\n\nlocal Config = {\n    SpellAim = true,\n    TargetMode = \"Smart\",\n    PingPredict = true,\n    AutoPunch = false,\n    ManualM1Aim = true,\n    M1Smoothness = 0.0,\n    MaxSpellRange = 175,\n    ManualM1Range = 22,\n}\n\nlocal TARGET_MODES = { \"Nearest\", \"LookVector\", \"Crosshair\", \"Smart\" }\n\nlocal SKIP_SKILLS = {\n    [\"Water Step\"] = true,\n    [\"Cursed TP\"] = true,\n    [\"Lightning TP\"] = true,\n    [\"Space Outlaw Flashstep\"] = true,\n    [\"Nature Teleport\"] = true,\n    [\"Monkey Teleport\"] = true,\n    [\"Astral Teleport\"] = true,\n    [\"Retro Jump\"] = true,\n    [\"Lightning Power Up\"] = true,\n    [\"Red Lightning Power Up\"] = true,\n    [\"Sea Rage\"] = true,\n    [\"Ultra Power\"] = true,\n    [\"Slimed\"] = true,\n    [\"Knight Block\"] = true,\n    [\"Reaper Aura\"] = true,\n    [\"Solidify\"] = true,\n    [\"Fire Rage\"] = true,\n    [\"Smoke Bomb\"] = true,\n    [\"NecroAfterImage\"] = true,\n}\n\nlocal SKILL_PROFILES = {\n    [\"Reaper Grab\"]          = { Type = \"ReaperHook\", Range = 150 },\n    [\"Meteor Summon\"]        = { Type = \"GroundAOE\", AttackTime = 0.43, FallTime = 0.5, Range = 35 },\n    [\"Heavenly Strikes\"]     = { Type = \"SkyBarrage\", AttackTime = 1.4, Duration = 0.5, Speed = 160, FlyY = 15, Range = 160 },\n    [\"Laser Eyes\"]           = { Type = \"BeamStream\", AttackTime = 0.75, Duration = 1.15, FlyY = 20, Range = 85 },\n    [\"Retro Fireball\"]       = { Type = \"AirProjectile\", AttackTime = 0.42, Speed = 80, GravityScalar = 0.15, DirAddY = 0.1 },\n\n    [\"Elemental Fireball\"]   = { Type = \"MultiProjectile\", Timings = { 0.53, 1.17 }, Speed = 80, GravityScalar = 0.15, DirAddY = 0.1 },\n    [\"Trinity Burst\"]        = { Type = \"Trinity\", ProjTimings = { 0.43, 0.94 }, BeamTime = 1.63, Speed = 80, GravityScalar = 0.15, DirAddY = 0.1 },\n    [\"Bow Spam\"]             = { Type = \"MultiShot\", Timings = { 0.37, 0.72, 1.13 }, Extra = 0.18 },\n    [\"Spam Shot\"]            = { Type = \"MultiShot\", Timings = { 1.02, 1.18, 1.38, 1.5, 1.7, 1.83, 1.97, 2.07, 2.18, 2.3 }, Extra = 0.15 },\n\n    [\"Fireball\"]             = { Type = \"Projectile\", AttackTime = 0.4, Speed = 80, GravityScalar = 0.15, DirAddY = 0.1 },\n    [\"Blue Fireball\"]        = { Type = \"Projectile\", AttackTime = 0.4, Speed = 80, GravityScalar = 0.15, DirAddY = 0.1 },\n    [\"Slime Ball\"]           = { Type = \"Projectile\", AttackTime = 0.4, Speed = 80, GravityScalar = 0.15, DirAddY = 0.1 },\n    [\"Shadow Ball\"]          = { Type = \"Projectile\", AttackTime = 1.2, Speed = 80, GravityScalar = 0.15, DirAddY = 0.1 },\n    [\"Cursed Rain\"]          = { Type = \"Projectile\", AttackTime = 0.5, Speed = 80, GravityScalar = 0.15, DirAddY = 0.1 },\n    [\"Rock Smash\"]           = { Type = \"Projectile\", AttackTime = 0.3, Speed = 80, GravityScalar = 0.05, DirAddY = 0.05 },\n    [\"Ice Spear Throw\"]      = { Type = \"Projectile\", AttackTime = 0.7, Speed = 95, GravityScalar = 0.15, DirAddY = 0.1 },\n    [\"Pirate_Cannon\"]        = { Type = \"Projectile\", AttackTime = 1.1, Speed = 70, GravityScalar = 0.15, DirAddY = 0.1 },\n    [\"Bomb\"]                 = { Type = \"Projectile\", AttackTime = 0.65, Speed = 80, GravityScalar = 1.0, DirAddY = 2.0 },\n    [\"Heavenly Chain\"]       = { Type = \"Projectile\", AttackTime = 0.7, Speed = 120, GravityScalar = 0.2, DirAddY = 0.06 },\n    [\"Energy Fusion Strike\"] = { Type = \"Projectile\", AttackTime = 1.4, Speed = 70, GravityScalar = 0.15, DirAddY = 0.1 },\n    [\"Reaper Slash\"]         = { Type = \"Projectile\", AttackTime = 0.45, Speed = 120, GravityScalar = 0, DirAddY = 0 },\n    [\"Cursed Wave\"]          = { Type = \"Projectile\", AttackTime = 0.65, Speed = 120, GravityScalar = 0, DirAddY = 0 },\n    [\"Trident Slash\"]        = { Type = \"Projectile\", AttackTime = 1.1, Speed = 120, GravityScalar = 0, DirAddY = 0 },\n    [\"Purple Singularity\"]   = { Type = \"Projectile\", AttackTime = 2.9, Speed = 208.3, GravityScalar = 0, DirAddY = 0, Range = 240 },\n\n    [\"King Lunge\"]           = { Type = \"Dash\", AttackTime = 0.5, Duration = 1.4, Speed = 100 },\n    [\"Brawler Charge\"]       = { Type = \"Dash\", AttackTime = 0.4, Duration = 2.5, Speed = 55 },\n    [\"Horseman_Horse\"]       = { Type = \"Dash\", AttackTime = 0.4, Duration = 2.5, Speed = 65 },\n    [\"Ice Slide\"]            = { Type = \"Dash\", AttackTime = 0.25, Duration = 1.53, Speed = 75 },\n    [\"Sword Strike\"]         = { Type = \"Dash\", AttackTime = 0.55, Duration = 0.5, Speed = 90 },\n    [\"Flame Slam\"]           = { Type = \"Dash\", AttackTime = 1.08, Duration = 1.0, Speed = 75 },\n    [\"Kinetic Dash\"]         = { Type = \"Hitscan\", AttackTime = 0.75, Extra = 0.25 },\n\n    [\"Big Beam\"]             = { Type = \"Hitscan\", AttackTime = 1.18, Range = 55 },\n    [\"Gun Beam\"]             = { Type = \"Hitscan\", AttackTime = 1.18, Range = 60 },\n    [\"Red Blast\"]            = { Type = \"Hitscan\", AttackTime = 1.18, Range = 40 },\n    [\"Vortex Pull\"]          = { Type = \"Hitscan\", AttackTime = 1.0, Range = 38 },\n    [\"Energy Beam\"]          = { Type = \"Hitscan\", AttackTime = 0.8, Duration = 1.2, Range = 75 },\n    [\"HorsemanBeam\"]         = { Type = \"Hitscan\", AttackTime = 0.7, Duration = 1.2, Range = 75 },\n    [\"Freeze\"]               = { Type = \"Hitscan\", AttackTime = 0.45, Range = 42 },\n    [\"Phychic Slam\"]         = { Type = \"Hitscan\", AttackTime = 0.5, Range = 30 },\n    [\"Wind Tornado\"]         = { Type = \"Hitscan\", AttackTime = 0.0, Extra = 0.2 },\n\n    [\"Punch Barrage\"]        = { Type = \"Hitscan\", AttackTime = 0.2, Duration = 1.2, Range = 20 },\n    [\"Claw Barrage\"]         = { Type = \"Hitscan\", AttackTime = 0.33, Duration = 1.0, Range = 20 },\n    [\"Sword Slices\"]         = { Type = \"Hitscan\", AttackTime = 0.48, Duration = 0.8, Range = 24 },\n    [\"HorsemanSlice\"]        = { Type = \"Hitscan\", AttackTime = 0.9, Duration = 0.5, Range = 28 },\n    [\"One Shot Punch\"]       = { Type = \"Hitscan\", AttackTime = 1.6, Range = 25 },\n    [\"Shadow Slam\"]          = { Type = \"Hitscan\", AttackTime = 2.58, Range = 35 },\n    [\"Monkey_Slam\"]          = { Type = \"Hitscan\", AttackTime = 1.5, Range = 35 },\n}\n\nlocal Connections = {}\nlocal PendingSkillAim = nil\nlocal ActiveSkillAim = nil\nlocal ActiveM1Aim = nil\nlocal IsAutoPunchCall = false\nlocal LastLockedTargetName = \"None\"\nlocal LastSkillName = \"-\"\nlocal BIND_NAME = \"AbilityArena_AutoAim_Render_V2\"\n\nlocal function getPingSeconds()\n    if not Config.PingPredict then return 0 end\n    local ok, ms = pcall(function()\n        return Stats.Network.ServerStatsItem[\"Data Ping\"]:GetValue()\n    end)\n    if ok and type(ms) == \"number\" and ms > 0 then\n        return math.clamp((ms / 1000) * 0.5 + 0.017, 0.01, 0.35)\n    end\n    return math.clamp(LocalPlayer:GetNetworkPing() + 0.017, 0.01, 0.35)\nend\n\nlocal function getPingMs()\n    local ok, ms = pcall(function()\n        return Stats.Network.ServerStatsItem[\"Data Ping\"]:GetValue()\n    end)\n    if ok and type(ms) == \"number\" then\n        return math.floor(ms)\n    end\n    return math.floor(LocalPlayer:GetNetworkPing() * 2000)\nend\n\nlocal function getLocalParts()\n    local char = LocalPlayer.Character\n    if not (char and char.Parent) then return nil end\n    local hrp = char:FindFirstChild(\"HumanoidRootPart\")\n    local hum = char:FindFirstChildOfClass(\"Humanoid\")\n    if not (hrp and hum and hum.Health > 0) then return nil end\n    return char, hrp, hum\nend\n\nlocal function isEnemyBlocking(char)\n    return CharacterUtility.IsCharacterBlocking(char) or (char:FindFirstChild(\"BlockShield\") ~= nil)\nend\n\nlocal function isValidTarget(target, forM1)\n    local myChar = LocalPlayer.Character\n    if not (target and target.Parent and target ~= myChar) then return false end\n    if not target:GetAttribute(\"Deployed\") then return false end\n    if target:GetAttribute(\"StarMode\") then return false end\n    if forM1 and target:GetAttribute(\"M1Immunity\") then return false end\n\n    local hrp = target:FindFirstChild(\"HumanoidRootPart\")\n    local hum = target:FindFirstChildOfClass(\"Humanoid\")\n    if not (hrp and hum and hum.Health > 0) then return false end\n\n    local ok, canDmg = pcall(CharacterUtility.CharacterCanBeDamaged, target, {\n        IgnoreRagdoll = true,\n        IgnoreBlock = false,\n    })\n    if ok and not canDmg then\n        return false\n    end\n    return true\nend\n\nlocal function getAllValidTargets(forM1)\n    local list = {}\n    for _, char in ipairs(CollectionService:GetTagged(\"Character\")) do\n        if isValidTarget(char, forM1) then\n            table.insert(list, char)\n        end\n    end\n    return list\nend\n\nlocal function hasLineOfSight(fromPos, targetChar, targetPos)\n    local params = RaycastParams.new()\n    params.FilterType = Enum.RaycastFilterType.Exclude\n    params.FilterDescendantsInstances = { LocalPlayer.Character, targetChar, workspace:FindFirstChild(\"Effects\") }\n    return workspace:Raycast(fromPos, targetPos - fromPos, params) == nil\nend\n\nlocal function getGroundBelow(pos, ignoreChar)\n    local params = RaycastParams.new()\n    params.FilterType = Enum.RaycastFilterType.Exclude\n    params.FilterDescendantsInstances = { LocalPlayer.Character, ignoreChar, workspace:FindFirstChild(\"Effects\") }\n    local res = workspace:Raycast(pos + Vector3.new(0, 10, 0), Vector3.new(0, -120, 0), params)\n    return res and res.Position or pos\nend\n\nlocal function predictLinearPosition(targetChar, leadTime)\n    local hrp = targetChar:FindFirstChild(\"HumanoidRootPart\")\n    local hum = targetChar:FindFirstChildOfClass(\"Humanoid\")\n    if not hrp then return nil end\n\n    local pos = hrp.Position\n    if leadTime <= 0 then return pos end\n\n    local vel = hrp.AssemblyLinearVelocity\n    if vel.Magnitude < 0.45 then\n        return pos\n    end\n    if vel.Magnitude > 145 then\n        vel = vel.Unit * 145\n    end\n\n    local inAir = hum and (hum.FloorMaterial == Enum.Material.Air or hum:GetState() == Enum.HumanoidStateType.Freefall)\n    local predX = pos.X + vel.X * leadTime\n    local predZ = pos.Z + vel.Z * leadTime\n    local predY = pos.Y\n\n    if inAir then\n        predY = pos.Y + vel.Y * leadTime - 0.5 * workspace.Gravity * (leadTime ^ 2) * 0.65\n        local ground = getGroundBelow(Vector3.new(predX, pos.Y + 4, predZ), targetChar)\n        if predY < ground.Y + 2.5 then\n            predY = ground.Y + 2.5\n        end\n    else\n        predY = pos.Y + vel.Y * leadTime * 0.25\n    end\n\n    return Vector3.new(predX, predY, predZ)\nend\n\nlocal function predictHorizontalProjectile(originPos, targetChar, baseDelay, speed, dirAddY)\n    local hrp = targetChar:FindFirstChild(\"HumanoidRootPart\")\n    if not hrp then return nil end\n\n    local horizFactor = 1 / math.sqrt(1 + (dirAddY or 0) ^ 2)\n    local horizSpeed = math.max((speed or 80) * horizFactor, 10)\n\n    local dx = hrp.Position.X - originPos.X\n    local dz = hrp.Position.Z - originPos.Z\n    local tFlight = math.sqrt(dx * dx + dz * dz) / horizSpeed\n    local predPos = hrp.Position\n\n    for _ = 1, 4 do\n        predPos = predictLinearPosition(targetChar, baseDelay + math.min(tFlight, 2.0)) or hrp.Position\n        dx = predPos.X - originPos.X\n        dz = predPos.Z - originPos.Z\n        tFlight = math.sqrt(dx * dx + dz * dz) / horizSpeed\n    end\n\n    return predPos\nend\n\nlocal function predict3DProjectile(originPos, targetChar, baseDelay, speed, gravScalar, dirAddY)\n    local hrp = targetChar:FindFirstChild(\"HumanoidRootPart\")\n    if not hrp then return nil end\n\n    local spd = math.max(speed or 80, 10)\n    local tFlight = (hrp.Position - originPos).Magnitude / spd\n    local predPos = hrp.Position\n\n    for _ = 1, 4 do\n        predPos = predictLinearPosition(targetChar, baseDelay + math.min(tFlight, 2.0)) or hrp.Position\n        tFlight = (predPos - originPos).Magnitude / spd\n    end\n\n    local aimPos = predPos\n    if gravScalar and gravScalar > 0 then\n        local drop = 0.5 * (workspace.Gravity * gravScalar) * (tFlight ^ 2)\n        aimPos = aimPos + Vector3.new(0, drop, 0)\n    end\n    if dirAddY and dirAddY ~= 0 then\n        local hDist = Vector3.new(predPos.X - originPos.X, 0, predPos.Z - originPos.Z).Magnitude\n        aimPos = aimPos - Vector3.new(0, dirAddY * hDist, 0)\n    end\n\n    return aimPos\nend\n\nlocal function getTargetScore(myChar, myHRP, target, maxRange, mode)\n    local tHRP = target:FindFirstChild(\"HumanoidRootPart\")\n    local tHum = target:FindFirstChildOfClass(\"Humanoid\")\n    if not (tHRP and tHum) then return nil end\n\n    local toTarget = tHRP.Position - myHRP.Position\n    local dist = toTarget.Magnitude\n    if dist > maxRange or dist < 0.1 then return nil end\n\n    local cam = workspace.CurrentCamera\n    local lookVec = myHRP.CFrame.LookVector\n    local dir = toTarget.Unit\n\n    if mode == \"Nearest\" then\n        return -dist\n    elseif mode == \"LookVector\" then\n        local dot = math.clamp(lookVec:Dot(dir), -1, 1)\n        local angleDeg = math.deg(math.acos(dot))\n        return -(angleDeg * 2.5 + dist * 0.18)\n    elseif mode == \"Crosshair\" then\n        if not cam then return -dist end\n        local screenPos, onScreen = cam:WorldToViewportPoint(tHRP.Position)\n        if not onScreen then\n            return -1e6 - dist\n        end\n        local refPoint\n        if UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter then\n            refPoint = Vector2.new(cam.ViewportSize.X * 0.5, cam.ViewportSize.Y * 0.5)\n        else\n            refPoint = UserInputService:GetMouseLocation()\n        end\n        local pixelDist = (Vector2.new(screenPos.X, screenPos.Y) - refPoint).Magnitude\n        return -(pixelDist + dist * 0.15)\n    else\n        local score = -(dist * 1.15)\n\n        local camDir = cam and cam.CFrame.LookVector or lookVec\n        score = score + lookVec:Dot(dir) * 28 + camDir:Dot(dir) * 22\n\n        local hpRatio = math.clamp(tHum.Health / math.max(tHum.MaxHealth, 1), 0, 1)\n        score = score + (1 - hpRatio) * 36\n\n        if target:GetAttribute(\"InRagdoll\") then\n            score = score + 22\n        end\n        local state = CharacterUtility.GetState(target)\n        if state == \"Frozen\" or state == \"Ragdoll\" then\n            score = score + 18\n        end\n        if isEnemyBlocking(target) then\n            score = score - 65\n        end\n\n        local closingSpeed = -tHRP.AssemblyLinearVelocity:Dot(dir)\n        score = score + math.clamp(closingSpeed * 0.35, -15, 15)\n\n        if not hasLineOfSight(myHRP.Position + Vector3.new(0, 1.5, 0), target, tHRP.Position + Vector3.new(0, 1.2, 0)) then\n            score = score - 125\n        end\n\n        return score\n    end\nend\n\nlocal function selectBestTarget(maxRange, forM1, forcedMode)\n    local myChar, myHRP = getLocalParts()\n    if not (myChar and myHRP) then return nil end\n\n    local mode = forcedMode or Config.TargetMode\n    local bestTarget = nil\n    local bestScore = -math.huge\n\n    for _, target in ipairs(getAllValidTargets(forM1)) do\n        local s = getTargetScore(myChar, myHRP, target, maxRange, mode)\n        if s and s > bestScore then\n            bestScore = s\n            bestTarget = target\n        end\n    end\n\n    if bestTarget then\n        LastLockedTargetName = bestTarget.Name\n    end\n    return bestTarget\nend\n\nlocal function projectRadius(box, axis)\n    return math.abs(axis:Dot(box.axes[1])) * box.extends[1]\n        + math.abs(axis:Dot(box.axes[2])) * box.extends[2]\n        + math.abs(axis:Dot(box.axes[3])) * box.extends[3]\nend\n\nlocal function oobIntersect(a, b)\n    local axes = {\n        a.axes[1], b.axes[1],\n        a.axes[2], b.axes[2],\n        a.axes[3], b.axes[3],\n    }\n    for i = 1, 3 do\n        for j = 1, 3 do\n            local cross = a.axes[i]:Cross(b.axes[j])\n            if cross.Magnitude > 1e-6 then\n                table.insert(axes, cross.Unit)\n            end\n        end\n    end\n    local diff = b.center - a.center\n    for _, axis in ipairs(axes) do\n        if math.abs(diff:Dot(axis)) > projectRadius(a, axis) + projectRadius(b, axis) then\n            return false\n        end\n    end\n    return true\nend\n\nlocal DEFAULT_M1_OFFSET = CFrame.new(0, 0, -4.1)\n\nlocal function canM1HitAfterAim(myChar, myHRP, comboData, targetChar)\n    local tHRP = targetChar:FindFirstChild(\"HumanoidRootPart\")\n    if not tHRP then return false, nil end\n\n    local predPos = predictLinearPosition(targetChar, getPingSeconds() * 0.45) or tHRP.Position\n    local flatTarget = Vector3.new(predPos.X, myHRP.Position.Y, predPos.Z)\n    if (flatTarget - myHRP.Position).Magnitude < 1e-3 then\n        flatTarget = myHRP.Position + myHRP.CFrame.LookVector\n    end\n\n    local aimedHRP = CFrame.lookAt(myHRP.Position, flatTarget)\n    local offset = comboData.HitboxOffset or DEFAULT_M1_OFFSET\n    local size = (comboData.HitboxSize or Vector3.new(5, 6, 6))\n        * (CharacterUtility.HasStatusEffect(myChar, \"SeaKingBuff\") and 1.1 or 1)\n    local half = size * 0.46\n\n    local hitboxCF = aimedHRP * offset\n    local enemyCF = CFrame.new(predPos) * tHRP.CFrame.Rotation\n\n    local hit = oobIntersect(\n        {\n            center = enemyCF.Position,\n            axes = { enemyCF.RightVector, enemyCF.UpVector, enemyCF.LookVector },\n            extends = { half.X, half.Y, half.Z },\n        },\n        {\n            center = hitboxCF.Position,\n            axes = { hitboxCF.RightVector, hitboxCF.UpVector, hitboxCF.LookVector },\n            extends = { 2, 3, 1 },\n        }\n    )\n\n    return hit, predPos\nend\n\nlocal function applyAimToPoint(aimPos, smoothness, dt, affectCameraPitch, forceCamAim)\n    local myChar, myHRP, myHum = getLocalParts()\n    if not (myChar and myHRP and myHum) then return end\n    if myChar:GetAttribute(\"InRagdoll\") or myChar:GetAttribute(\"CameraLocked\") then return end\n\n    local myPos = myHRP.Position\n    local flatVec = Vector3.new(aimPos.X - myPos.X, 0, aimPos.Z - myPos.Z)\n    if flatVec.Magnitude < 1e-3 then return end\n\n    local flatDir = flatVec.Unit\n    local targetHRPCF = CFrame.lookAt(myPos, myPos + flatDir)\n\n    local alpha\n    if smoothness <= 0.01 then\n        alpha = 1\n    else\n        local speed = math.lerp(45, 5, math.clamp(smoothness, 0, 1))\n        alpha = math.clamp(dt * speed, 0.02, 1)\n    end\n\n    local cam = workspace.CurrentCamera\n    local shiftLocked = not myChar:GetAttribute(\"OutOfFaceSync\")\n\n    if cam and (shiftLocked or forceCamAim) then\n        local desiredLook\n        if affectCameraPitch then\n            local origin = forceCamAim and cam.CFrame.Position or (myPos + Vector3.new(0, 1.5, 0))\n            local v3 = aimPos - origin\n            desiredLook = v3.Magnitude > 1e-3 and v3.Unit or flatDir\n        else\n            local curLook = cam.CFrame.LookVector\n            local pitchY = math.clamp(curLook.Y, -0.85, 0.85)\n            local horizScale = math.sqrt(math.max(1 - pitchY * pitchY, 0.01))\n            desiredLook = Vector3.new(flatDir.X * horizScale, pitchY, flatDir.Z * horizScale).Unit\n        end\n\n        local targetCamCF = CFrame.lookAt(cam.CFrame.Position, cam.CFrame.Position + desiredLook)\n        if alpha >= 1 then\n            cam.CFrame = targetCamCF\n        else\n            cam.CFrame = cam.CFrame:Lerp(targetCamCF, alpha)\n        end\n    end\n\n    if not forceCamAim then\n        if alpha >= 1 then\n            myHRP.CFrame = targetHRPCF\n        else\n            myHRP.CFrame = myHRP.CFrame:Lerp(targetHRPCF, alpha)\n        end\n    end\nend\n\nlocal function getSkillDefinition(skillName, char)\n    local skill = AbilityManager._Skills[skillName]\n    if not skill or not skill.Definition then return nil, nil end\n    local def = skill.Definition\n    if def.Type == \"Variation\" then\n        return def, nil\n    end\n    if type(def.Variations) == \"table\" and type(skill.GetVariation) == \"function\" then\n        local ok, varName = pcall(skill.GetVariation, skill, char)\n        if ok and varName then\n            return def.Variations[varName], varName\n        end\n    end\n    return def, nil\nend\n\nlocal function buildSkillProfile(skillName, char)\n    if SKIP_SKILLS[skillName] then return nil end\n\n    if skillName == \"Heavenly Chain\" and char:GetAttribute(\"ThrewSpear\") then\n        return nil\n    end\n\n    local def = getSkillDefinition(skillName, char)\n    if def and def.AbilityType == \"Dash\" then\n        return nil\n    end\n\n    local preset = SKILL_PROFILES[skillName] or {}\n    local profile = {\n        Name = skillName,\n        Type = preset.Type,\n        AttackTime = preset.AttackTime or (def and def.AttackTime) or 0.45,\n        Duration = preset.Duration or (def and def.Duration) or 0,\n        Speed = preset.Speed or (def and (def.ProjectileSpeed or def.Speed)),\n        GravityScalar = preset.GravityScalar or (def and def.GravityScalar) or 0,\n        DirAddY = preset.DirAddY or (def and def.DirectionAddition and def.DirectionAddition.Y) or 0,\n        FallTime = preset.FallTime or (def and def.FallTime) or 0,\n        FlyY = preset.FlyY or 0,\n        Range = preset.Range or (def and def.Range) or Config.MaxSpellRange,\n        Timings = preset.Timings or (def and (def.ShotTimings or def.ArrowTimings)),\n        ProjTimings = preset.ProjTimings,\n        BeamTime = preset.BeamTime,\n        Extra = preset.Extra or 0.16,\n    }\n\n    if not profile.Type then\n        if profile.Timings then\n            profile.Type = \"MultiShot\"\n        elseif profile.FallTime > 0 then\n            profile.Type = \"GroundAOE\"\n        elseif def and def.ProjectileSpeed then\n            profile.Type = \"Projectile\"\n        elseif def and def.LaserDistance then\n            profile.Type = \"BeamStream\"\n        elseif def and def.Speed and def.Duration then\n            profile.Type = \"Dash\"\n        else\n            profile.Type = \"Hitscan\"\n        end\n    end\n\n    if profile.Type == \"ReaperHook\" then\n        profile.TotalAimTime = 0.05\n    elseif profile.Type == \"Trinity\" then\n        profile.TotalAimTime = (profile.BeamTime or 1.63) + 0.15\n    elseif (profile.Type == \"MultiShot\" or profile.Type == \"MultiProjectile\") and profile.Timings and #profile.Timings > 0 then\n        profile.TotalAimTime = profile.Timings[#profile.Timings] + profile.Extra\n    elseif profile.Type == \"SkyBarrage\" then\n        profile.TotalAimTime = profile.AttackTime + profile.Duration + 0.35\n    elseif profile.Type == \"BeamStream\" then\n        profile.TotalAimTime = profile.AttackTime + profile.Duration + 0.25\n    elseif profile.Type == \"Dash\" then\n        profile.TotalAimTime = profile.AttackTime + profile.Duration\n    elseif profile.Type == \"GroundAOE\" then\n        profile.TotalAimTime = profile.AttackTime + 0.12\n    else\n        profile.TotalAimTime = math.max(profile.AttackTime + profile.Duration, 0.18) + profile.Extra\n    end\n\n    return profile\nend\n\nlocal function computeSkillAimPoint(myChar, myHRP, myHum, state)\n    local target = state.Target\n    if not isValidTarget(target, false) then\n        target = selectBestTarget(math.min(state.Profile.Range, Config.MaxSpellRange), false)\n        state.Target = target\n        if not target then return nil end\n    end\n\n    local p = state.Profile\n    local elapsed = os.clock() - state.StartTime\n    local ping = getPingSeconds()\n    local origin = myHRP.Position\n\n    if p.Type == \"ReaperHook\" then\n        local tHRP = target:FindFirstChild(\"HumanoidRootPart\")\n        return tHRP and tHRP.Position or nil\n\n    elseif p.Type == \"Projectile\" then\n        local rem = math.max(p.AttackTime - elapsed, 0)\n        return predictHorizontalProjectile(origin, target, ping + rem, p.Speed, p.DirAddY)\n\n    elseif p.Type == \"AirProjectile\" then\n        local rem = math.max(p.AttackTime - elapsed, 0)\n        if myHum and myHum.FloorMaterial == Enum.Material.Air then\n            return predict3DProjectile(origin, target, ping + rem, p.Speed, p.GravityScalar, p.DirAddY)\n        end\n        return predictHorizontalProjectile(origin, target, ping + rem, p.Speed, p.DirAddY)\n\n    elseif p.Type == \"MultiProjectile\" then\n        local nextT = p.Timings[#p.Timings]\n        for _, t in ipairs(p.Timings) do\n            if t >= elapsed - 0.02 then\n                nextT = t\n                break\n            end\n        end\n        local rem = math.max(nextT - elapsed, 0)\n        return predictHorizontalProjectile(origin, target, ping + rem, p.Speed, p.DirAddY)\n\n    elseif p.Type == \"Trinity\" then\n        for _, t in ipairs(p.ProjTimings) do\n            if elapsed <= t + 0.02 then\n                return predictHorizontalProjectile(origin, target, ping + math.max(t - elapsed, 0), p.Speed, p.DirAddY)\n            end\n        end\n        local remBeam = math.max((p.BeamTime or 1.63) - elapsed, 0)\n        return predictLinearPosition(target, ping + remBeam)\n\n    elseif p.Type == \"GroundAOE\" then\n        local rem = math.max(p.AttackTime - elapsed, 0)\n        local pred = predictLinearPosition(target, ping + rem + p.FallTime)\n        if not pred then return nil end\n        local ground = getGroundBelow(pred, target)\n        local delta = ground - origin\n        if p.Range and delta.Magnitude > p.Range then\n            ground = getGroundBelow(origin + delta.Unit * p.Range, target)\n        end\n        return ground\n\n    elseif p.Type == \"SkyBarrage\" then\n        local launchOrigin = origin + Vector3.new(0, elapsed < 0.7 and p.FlyY or 2, 0)\n        local rem = math.max(p.AttackTime - elapsed, 0)\n        return predict3DProjectile(launchOrigin, target, ping + rem * 0.65, p.Speed, 0, 0)\n\n    elseif p.Type == \"BeamStream\" then\n        return predictLinearPosition(target, ping + 0.04)\n\n    elseif p.Type == \"Dash\" then\n        local tHRP = target:FindFirstChild(\"HumanoidRootPart\")\n        local dist = tHRP and (tHRP.Position - origin).Magnitude or 15\n        local tHit = math.min(dist / math.max(p.Speed or 80, 20), 0.55)\n        local rem = math.max(p.AttackTime - elapsed, 0)\n        return predictLinearPosition(target, ping + rem + tHit)\n\n    elseif p.Type == \"MultiShot\" then\n        local nextLead = 0.08\n        if p.Timings then\n            for _, t in ipairs(p.Timings) do\n                if t >= elapsed then\n                    nextLead = t - elapsed\n                    break\n                end\n            end\n        end\n        return predictLinearPosition(target, ping + math.min(nextLead, 0.35))\n\n    else\n        local rem = math.max(p.AttackTime - elapsed, 0)\n        return predictLinearPosition(target, ping + rem)\n    end\nend\n\nlocal function canPreAimReaperGrab(char)\n    local def = getSkillDefinition(\"Reaper Grab\", char)\n    if not def then return false end\n    local state = CharacterUtility.GetState(char)\n    if state ~= \"Free\" and state ~= \"Ragdoll\" then return false end\n    return CharacterUtility.CheckTimestamp(char, \"SKILL_Reaper Grab\", def.Cooldown, workspace:GetServerTimeNow(), def.PersistentCooldown)\nend\n\nAbilityManager.StartSkill = function(char, skillName, ...)\n    if Config.SpellAim and char == LocalPlayer.Character then\n        local profile = buildSkillProfile(skillName, char)\n        if profile then\n            local target = selectBestTarget(math.min(profile.Range, Config.MaxSpellRange), false)\n            if target then\n                local state = {\n                    Profile = profile,\n                    Target = target,\n                    StartTime = os.clock(),\n                    HitCount = char:GetAttribute(\"HitCount\") or 0,\n                }\n\n                if profile.Type == \"ReaperHook\" and canPreAimReaperGrab(char) then\n                    local tHRP = target:FindFirstChild(\"HumanoidRootPart\")\n                    if tHRP then\n                        applyAimToPoint(tHRP.Position, 0, 1, true, true)\n                    end\n                end\n\n                PendingSkillAim = state\n                local started = ORIG.StartSkill(char, skillName, ...)\n                PendingSkillAim = nil\n\n                if started then\n                    LastSkillName = skillName\n                    if profile.Type ~= \"ReaperHook\" then\n                        ActiveSkillAim = state\n                    end\n                end\n                return started\n            end\n        end\n    end\n    return ORIG.StartSkill(char, skillName, ...)\nend\n\nJoltClient.Invoke = function(self, ...)\n    if Config.SpellAim and type(self) == \"table\" and self._id == \"StartSkill\" then\n        local state = PendingSkillAim or ActiveSkillAim\n        if state then\n            local args = { ... }\n            local payload = args[2]\n            local myChar, myHRP, myHum = getLocalParts()\n            if myChar and myHRP then\n                local aimPt = computeSkillAimPoint(myChar, myHRP, myHum, state)\n                if aimPt then\n                    if state.Profile.Type ~= \"ReaperHook\" then\n                        local usePitch = (state.Profile.Type == \"BeamStream\"\n                            or state.Profile.Type == \"GroundAOE\"\n                            or state.Profile.Type == \"SkyBarrage\"\n                            or (state.Profile.Type == \"AirProjectile\" and myHum.FloorMaterial == Enum.Material.Air))\n                        applyAimToPoint(aimPt, 0, 1, usePitch, false)\n                    end\n\n                    if type(payload) == \"table\" then\n                        if typeof(payload.Position) == \"Vector3\" then\n                            payload.Position = aimPt\n                        end\n                        if typeof(payload.Direction) == \"Vector3\" then\n                            local head = myChar:FindFirstChild(\"Head\") or myHRP\n                            local origin = head.Position + Vector3.new(0, (state.Profile.FlyY or 0) * 0.75, 0)\n                            local d = aimPt - origin\n                            if d.Magnitude > 1e-3 then\n                                payload.Direction = d.Unit\n                            end\n                        end\n                        if payload.Target ~= nil and state.Profile.Type == \"ReaperHook\" then\n                            local tHRP = state.Target and state.Target:FindFirstChild(\"HumanoidRootPart\")\n                            if tHRP then\n                                payload.Target = tHRP\n                            end\n                        end\n                    end\n                end\n            end\n            return ORIG.JoltInvoke(self, table.unpack(args))\n        end\n    end\n    return ORIG.JoltInvoke(self, ...)\nend\n\nJoltClient.Fire = function(self, ...)\n    if Config.SpellAim and type(self) == \"table\" then\n        local id = self._id\n        if id == \"UpdateLaserDirection\" or id == \"UpdateHeavenlyStrikeDirection\" or id == \"UpdateRetroFireballDirection\" then\n            local state = ActiveSkillAim or PendingSkillAim\n            if state then\n                local args = { ... }\n                local myChar, myHRP, myHum = getLocalParts()\n                if myChar and myHRP then\n                    local aimPt = computeSkillAimPoint(myChar, myHRP, myHum, state)\n                    if aimPt then\n                        if id == \"UpdateHeavenlyStrikeDirection\" then\n                            args[1] = aimPt\n                        elseif id == \"UpdateLaserDirection\" then\n                            local head = myChar:FindFirstChild(\"Head\") or myHRP\n                            local d = aimPt - head.Position\n                            if d.Magnitude > 1e-3 then\n                                args[1] = d.Unit\n                            end\n                        elseif id == \"UpdateRetroFireballDirection\" then\n                            local d = aimPt - myHRP.Position\n                            if d.Magnitude > 1e-3 then\n                                args[1] = d.Unit\n                            end\n                        end\n                    end\n                end\n                return ORIG.JoltFire(self, table.unpack(args))\n            end\n        end\n    end\n    return ORIG.JoltFire(self, ...)\nend\n\nCombatController.UseM1 = function(self, ...)\n    if not IsAutoPunchCall and Config.ManualM1Aim then\n        local myChar, myHRP = getLocalParts()\n        if myChar and myHRP then\n            local comboData = CombatUtility.GetComboData(myChar)\n            if comboData and CombatUtility.CharacterCanAttack(myChar, { comboData = comboData }) then\n                local target = selectBestTarget(Config.ManualM1Range, true)\n                if target then\n                    local predPos = predictLinearPosition(target, getPingSeconds() * 0.45)\n                    if predPos then\n                        if Config.M1Smoothness <= 0.01 then\n                            applyAimToPoint(predPos, 0, 1, false, false)\n                        else\n                            ActiveM1Aim = {\n                                Target = target,\n                                StartTime = os.clock(),\n                                Duration = math.max((comboData.TimeToHitbox or 0.2) * 2.0, 0.28),\n                            }\n                        end\n                    end\n                end\n            end\n        end\n    end\n    return ORIG.UseM1(self, ...)\nend\n\nRunService:BindToRenderStep(BIND_NAME, Enum.RenderPriority.Camera.Value + 10, function(dt)\n    local myChar, myHRP, myHum = getLocalParts()\n    if not (myChar and myHRP) then\n        ActiveSkillAim = nil\n        ActiveM1Aim = nil\n        return\n    end\n\n    if ActiveSkillAim then\n        local elapsed = os.clock() - ActiveSkillAim.StartTime\n        local interrupted = (myChar:GetAttribute(\"HitCount\") or 0) ~= ActiveSkillAim.HitCount\n            or myChar:GetAttribute(\"InRagdoll\")\n\n        if interrupted or elapsed > ActiveSkillAim.Profile.TotalAimTime then\n            ActiveSkillAim = nil\n        else\n            local aimPt = computeSkillAimPoint(myChar, myHRP, myHum, ActiveSkillAim)\n            if aimPt then\n                local pType = ActiveSkillAim.Profile.Type\n                local usePitch = (pType == \"BeamStream\" or pType == \"GroundAOE\" or pType == \"SkyBarrage\"\n                    or (pType == \"AirProjectile\" and myHum.FloorMaterial == Enum.Material.Air))\n                applyAimToPoint(aimPt, 0, dt, usePitch, false)\n            end\n            return\n        end\n    end\n\n    if ActiveM1Aim then\n        local elapsed = os.clock() - ActiveM1Aim.StartTime\n        if elapsed > ActiveM1Aim.Duration or not isValidTarget(ActiveM1Aim.Target, true) or myChar:GetAttribute(\"InRagdoll\") then\n            ActiveM1Aim = nil\n        else\n            local predPos = predictLinearPosition(ActiveM1Aim.Target, getPingSeconds() * 0.45)\n            if predPos then\n                applyAimToPoint(predPos, Config.M1Smoothness, dt, false, false)\n            end\n        end\n    end\nend)\n\ntable.insert(Connections, RunService.Heartbeat:Connect(function()\n    if not Config.AutoPunch then return end\n    if ActiveSkillAim then return end\n\n    local myChar, myHRP = getLocalParts()\n    if not (myChar and myHRP) then return end\n\n    local comboData = CombatUtility.GetComboData(myChar)\n    if not comboData then return end\n    if not CombatUtility.CharacterCanAttack(myChar, { comboData = comboData }) then return end\n\n    local bestTarget = nil\n    local bestDist = math.huge\n    local bestAimPos = nil\n\n    for _, target in ipairs(getAllValidTargets(true)) do\n        local tHRP = target:FindFirstChild(\"HumanoidRootPart\")\n        if tHRP then\n            local d = (tHRP.Position - myHRP.Position).Magnitude\n            if d <= 18 and d < bestDist then\n                local canHit, predPos = canM1HitAfterAim(myChar, myHRP, comboData, target)\n                if canHit and predPos then\n                    bestDist = d\n                    bestTarget = target\n                    bestAimPos = predPos\n                end\n            end\n        end\n    end\n\n    if bestTarget and bestAimPos then\n        LastLockedTargetName = bestTarget.Name\n        applyAimToPoint(bestAimPos, 0, 1, false, false)\n        IsAutoPunchCall = true\n        pcall(CombatController.UseM1, CombatController)\n        IsAutoPunchCall = false\n    end\nend))\n\nlocal guiParent = (gethui and gethui())\n    or (pcall(function() return game:GetService(\"CoreGui\").Name end) and game:GetService(\"CoreGui\"))\n    or LocalPlayer:WaitForChild(\"PlayerGui\")\n\nlocal ScreenGui = Instance.new(\"ScreenGui\")\nScreenGui.Name = \"AA_MiniAimUI_V2\"\nScreenGui.ResetOnSpawn = false\nScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling\nScreenGui.Parent = guiParent\n\nlocal Main = Instance.new(\"Frame\")\nMain.Size = UDim2.new(0, 228, 0, 238)\nMain.Position = UDim2.new(0, 18, 0.5, -119)\nMain.BackgroundColor3 = Color3.fromRGB(17, 18, 23)\nMain.BorderSizePixel = 0\nMain.Active = true\nMain.Parent = ScreenGui\n\nInstance.new(\"UICorner\", Main).CornerRadius = UDim.new(0, 8)\nlocal MainStroke = Instance.new(\"UIStroke\", Main)\nMainStroke.Color = Color3.fromRGB(52, 56, 72)\nMainStroke.Thickness = 1\n\nlocal Header = Instance.new(\"Frame\")\nHeader.Size = UDim2.new(1, 0, 0, 28)\nHeader.BackgroundColor3 = Color3.fromRGB(25, 27, 35)\nHeader.BorderSizePixel = 0\nHeader.Parent = Main\nInstance.new(\"UICorner\", Header).CornerRadius = UDim.new(0, 8)\n\nlocal Title = Instance.new(\"TextLabel\")\nTitle.Size = UDim2.new(1, -36, 1, 0)\nTitle.Position = UDim2.new(0, 10, 0, 0)\nTitle.BackgroundTransparency = 1\nTitle.Font = Enum.Font.GothamBold\nTitle.TextSize = 12\nTitle.TextColor3 = Color3.fromRGB(232, 236, 248)\nTitle.TextXAlignment = Enum.TextXAlignment.Left\nTitle.Text = \"Ability Arena | Aim\"\nTitle.Parent = Header\n\nlocal MinBtn = Instance.new(\"TextButton\")\nMinBtn.Size = UDim2.new(0, 24, 0, 20)\nMinBtn.Position = UDim2.new(1, -28, 0, 4)\nMinBtn.BackgroundColor3 = Color3.fromRGB(40, 44, 58)\nMinBtn.Font = Enum.Font.GothamBold\nMinBtn.TextSize = 13\nMinBtn.TextColor3 = Color3.fromRGB(215, 220, 235)\nMinBtn.Text = \"-\"\nMinBtn.Parent = Header\nInstance.new(\"UICorner\", MinBtn).CornerRadius = UDim.new(0, 5)\n\nlocal Body = Instance.new(\"Frame\")\nBody.Size = UDim2.new(1, -16, 1, -36)\nBody.Position = UDim2.new(0, 8, 0, 32)\nBody.BackgroundTransparency = 1\nBody.Parent = Main\n\nlocal Layout = Instance.new(\"UIListLayout\", Body)\nLayout.Padding = UDim.new(0, 6)\nLayout.SortOrder = Enum.SortOrder.LayoutOrder\n\nlocal function makeToggle(text, defaultVal, callback)\n    local btn = Instance.new(\"TextButton\")\n    btn.Size = UDim2.new(1, 0, 0, 24)\n    btn.BackgroundColor3 = defaultVal and Color3.fromRGB(45, 118, 86) or Color3.fromRGB(32, 34, 44)\n    btn.Font = Enum.Font.GothamMedium\n    btn.TextSize = 11\n    btn.TextColor3 = Color3.fromRGB(236, 240, 248)\n    btn.Text = text .. \": \" .. (defaultVal and \"ON\" or \"OFF\")\n    btn.Parent = Body\n    Instance.new(\"UICorner\", btn).CornerRadius = UDim.new(0, 5)\n\n    local state = defaultVal\n    btn.MouseButton1Click:Connect(function()\n        state = not state\n        btn.BackgroundColor3 = state and Color3.fromRGB(45, 118, 86) or Color3.fromRGB(32, 34, 44)\n        btn.Text = text .. \": \" .. (state and \"ON\" or \"OFF\")\n        callback(state)\n    end)\n    return btn\nend\n\nlocal modeIdx = table.find(TARGET_MODES, Config.TargetMode) or 4\nlocal ModeBtn = Instance.new(\"TextButton\")\nModeBtn.Size = UDim2.new(1, 0, 0, 26)\nModeBtn.BackgroundColor3 = Color3.fromRGB(54, 72, 130)\nModeBtn.Font = Enum.Font.GothamBold\nModeBtn.TextSize = 11\nModeBtn.TextColor3 = Color3.fromRGB(242, 245, 255)\nModeBtn.Text = \"Mode: \" .. Config.TargetMode\nModeBtn.Parent = Body\nInstance.new(\"UICorner\", ModeBtn).CornerRadius = UDim.new(0, 5)\n\nModeBtn.MouseButton1Click:Connect(function()\n    modeIdx = (modeIdx % #TARGET_MODES) + 1\n    Config.TargetMode = TARGET_MODES[modeIdx]\n    ModeBtn.Text = \"Mode: \" .. Config.TargetMode\nend)\n\nmakeToggle(\"Spell Auto-Aim\", Config.SpellAim, function(v) Config.SpellAim = v end)\nmakeToggle(\"Ping Prediction\", Config.PingPredict, function(v) Config.PingPredict = v end)\nmakeToggle(\"Auto-Punch (Hitbox)\", Config.AutoPunch, function(v) Config.AutoPunch = v end)\nmakeToggle(\"Manual Punch Aim\", Config.ManualM1Aim, function(v) Config.ManualM1Aim = v end)\n\nlocal SliderBox = Instance.new(\"Frame\")\nSliderBox.Size = UDim2.new(1, 0, 0, 36)\nSliderBox.BackgroundColor3 = Color3.fromRGB(25, 27, 35)\nSliderBox.Parent = Body\nInstance.new(\"UICorner\", SliderBox).CornerRadius = UDim.new(0, 5)\n\nlocal SliderLabel = Instance.new(\"TextLabel\")\nSliderLabel.Size = UDim2.new(1, -12, 0, 16)\nSliderLabel.Position = UDim2.new(0, 6, 0, 2)\nSliderLabel.BackgroundTransparency = 1\nSliderLabel.Font = Enum.Font.GothamMedium\nSliderLabel.TextSize = 10\nSliderLabel.TextColor3 = Color3.fromRGB(205, 212, 228)\nSliderLabel.TextXAlignment = Enum.TextXAlignment.Left\nSliderLabel.Text = \"M1 Smooth: Instant (0.00)\"\nSliderLabel.Parent = SliderBox\n\nlocal Track = Instance.new(\"Frame\")\nTrack.Size = UDim2.new(1, -14, 0, 8)\nTrack.Position = UDim2.new(0, 7, 0, 22)\nTrack.BackgroundColor3 = Color3.fromRGB(45, 48, 62)\nTrack.BorderSizePixel = 0\nTrack.Parent = SliderBox\nInstance.new(\"UICorner\", Track).CornerRadius = UDim.new(0, 4)\n\nlocal Fill = Instance.new(\"Frame\")\nFill.Size = UDim2.new(Config.M1Smoothness, 0, 1, 0)\nFill.BackgroundColor3 = Color3.fromRGB(92, 138, 245)\nFill.BorderSizePixel = 0\nFill.Parent = Track\nInstance.new(\"UICorner\", Fill).CornerRadius = UDim.new(0, 4)\n\nlocal draggingSlider = false\nlocal function updateSlider(inputX)\n    local rel = math.clamp((inputX - Track.AbsolutePosition.X) / math.max(Track.AbsoluteSize.X, 1), 0, 1)\n    Config.M1Smoothness = math.floor(rel * 100 + 0.5) / 100\n    Fill.Size = UDim2.new(Config.M1Smoothness, 0, 1, 0)\n    if Config.M1Smoothness <= 0.01 then\n        SliderLabel.Text = \"M1 Smooth: Instant (0.00)\"\n    else\n        SliderLabel.Text = string.format(\"M1 Smooth: %.2f\", Config.M1Smoothness)\n    end\nend\n\nTrack.InputBegan:Connect(function(inp)\n    if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then\n        draggingSlider = true\n        updateSlider(inp.Position.X)\n    end\nend)\n\nlocal StatusLabel = Instance.new(\"TextLabel\")\nStatusLabel.Size = UDim2.new(1, 0, 0, 22)\nStatusLabel.BackgroundTransparency = 1\nStatusLabel.Font = Enum.Font.Gotham\nStatusLabel.TextSize = 10\nStatusLabel.TextColor3 = Color3.fromRGB(150, 158, 178)\nStatusLabel.TextXAlignment = Enum.TextXAlignment.Left\nStatusLabel.TextTruncate = Enum.TextTruncate.AtEnd\nStatusLabel.Text = \"Ping: --ms | Target: None\"\nStatusLabel.Parent = Body\n\nlocal draggingWin = false\nlocal dragStart, startPos\n\nHeader.InputBegan:Connect(function(inp)\n    if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then\n        draggingWin = true\n        dragStart = inp.Position\n        startPos = Main.Position\n    end\nend)\n\ntable.insert(Connections, UserInputService.InputChanged:Connect(function(inp)\n    if inp.UserInputType == Enum.UserInputType.MouseMovement or inp.UserInputType == Enum.UserInputType.Touch then\n        if draggingSlider then\n            updateSlider(inp.Position.X)\n        elseif draggingWin then\n            local delta = inp.Position - dragStart\n            Main.Position = UDim2.new(\n                startPos.X.Scale, startPos.X.Offset + delta.X,\n                startPos.Y.Scale, startPos.Y.Offset + delta.Y\n            )\n        end\n    end\nend))\n\ntable.insert(Connections, UserInputService.InputEnded:Connect(function(inp)\n    if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then\n        draggingWin = false\n        draggingSlider = false\n    end\nend))\n\nlocal minimized = false\nMinBtn.MouseButton1Click:Connect(function()\n    minimized = not minimized\n    Body.Visible = not minimized\n    Main.Size = minimized and UDim2.new(0, 228, 0, 28) or UDim2.new(0, 228, 0, 238)\n    MinBtn.Text = minimized and \"+\" or \"-\"\nend)\n\ntable.insert(Connections, UserInputService.InputBegan:Connect(function(inp, gp)\n    if gp then return end\n    if inp.KeyCode == Enum.KeyCode.RightShift then\n        ScreenGui.Enabled = not ScreenGui.Enabled\n    end\nend))\n\nlocal statusThread = task.spawn(function()\n    while ScreenGui.Parent do\n        StatusLabel.Text = string.format(\"Ping: %dms | %s | %s\", getPingMs(), LastLockedTargetName, LastSkillName)\n        task.wait(0.25)\n    end\nend)\n\nenv._AA_Cleanup = function()\n    pcall(RunService.UnbindFromRenderStep, RunService, BIND_NAME)\n    for _, c in ipairs(Connections) do\n        pcall(c.Disconnect, c)\n    end\n    table.clear(Connections)\n    pcall(task.cancel, statusThread)\n    AbilityManager.StartSkill = ORIG.StartSkill\n    CombatController.UseM1 = ORIG.UseM1\n    JoltClient.Invoke = ORIG.JoltInvoke\n    JoltClient.Fire = ORIG.JoltFire\n    if ScreenGui and ScreenGui.Parent then\n        ScreenGui:Destroy()\n    end\nend",
-      "createdAt": "2026-12-18T22:47:05.530Z",
-      "updatedAt": "2026-12-23T06:37:29.814Z",
+      "summary": "this script supports bassically every *HOODCUSTOMS* type game 1. LEGITBOT Aimbot ├─ Enabled ├─ Keybind ├─ Activation Mode ├─ Aim Method ├─ Aim Part ├─ Aim Mode ├─ Smoothness ├─ Adaptive Smoothness ├─ Easing Style ├─ Easing Direction ├─ F…",
+      "code": "loadstring(game:HttpGet(\"https://raw.githubusercontent.com/AXAXAXAXAXA123/Aureus.lua/refs/heads/main/Loader\"))()",
+      "createdAt": "2026-12-19T00:36:44.367Z",
+      "updatedAt": "2026-12-23T07:20:25.683Z",
       "categoryIds": [
         "new"
       ],
       "glyph": "crosshair",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "scriptblox-6b25b3b203d852c21fb9fa3c",
-      "slug": "DOORS-Entity-ESP-Door-ESP-Speed-Boost-Auto-Hide-and-Much-More-244040",
-      "source": "scriptblox",
-      "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/DOORS-Entity-ESP-Door-ESP-Speed-Boost-Auto-Hide-and-Much-More-244040",
-      "title": "Entity ESP, Door ESP, Speed Boost, Auto Hide, & Much More!",
-      "game": "DOORS 👁️",
-      "gameImage": "https://scriptblox.com/images/sb/rbx-282a51475c2f53acd3c8b6058fb34fa2-df8defd1e649.png",
-      "author": "ReefHub",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": true,
-      "universal": false,
-      "tags": [
-        "doors script keyless",
-        "doors script free",
-        "doors script delta"
-      ],
-      "views": 33,
-      "likes": 1,
-      "dislikes": 0,
-      "summary": "ReefHub | DOORS - Rooms Runner, Untouchable, Library Solver, ESP & More Lobby - Elevators: start any floor on your own (Hotel, Mines, Rooms, Backdoor, Garden, Retro, Super Hard Mode, Endless, Daily Run and more) Player - Walk Boost, Fast…",
-      "code": "loadstring(game:HttpGet(\"https://gist.githubusercontent.com/ReefHubOfficial/5acd416d72fc126eff04eb9ad876b9f8/raw\"))()",
-      "createdAt": "2026-12-18T22:29:06.995Z",
-      "updatedAt": "2026-12-23T06:39:18.172Z",
-      "categoryIds": [
-        "new"
-      ],
-      "glyph": "car",
       "colors": [
         "#00F0FF",
         "#0066FF"
@@ -4163,7 +4077,7 @@
         "Aimbot",
         "Universal"
       ],
-      "views": 4501382,
+      "views": 4501529,
       "likes": 21,
       "dislikes": 7,
       "rating": 3.8,
@@ -4202,7 +4116,7 @@
         "bloxfruit",
         "blox fruit"
       ],
-      "views": 3247376,
+      "views": 3247384,
       "likes": 208,
       "dislikes": 31,
       "rating": 4.4,
@@ -4240,7 +4154,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 3158529,
+      "views": 3158533,
       "likes": 11,
       "dislikes": 1,
       "rating": 4.6,
@@ -4279,7 +4193,7 @@
         "Free Keyless",
         "Universal"
       ],
-      "views": 2149237,
+      "views": 2149240,
       "likes": 19,
       "dislikes": 3,
       "rating": 4.3,
@@ -4319,7 +4233,7 @@
         "*nal",
         "phantomforces"
       ],
-      "views": 2148670,
+      "views": 2148671,
       "likes": 23,
       "dislikes": 0,
       "rating": 5,
@@ -4357,7 +4271,7 @@
         "complete",
         "stage"
       ],
-      "views": 2111685,
+      "views": 2111691,
       "likes": 6,
       "dislikes": 2,
       "rating": 3.8,
@@ -4397,7 +4311,7 @@
         "script",
         "Keyless"
       ],
-      "views": 2104012,
+      "views": 2104014,
       "likes": 7,
       "dislikes": 5,
       "rating": 2.9,
@@ -4437,7 +4351,7 @@
         "devconsole",
         "utility"
       ],
-      "views": 2052843,
+      "views": 2052845,
       "likes": 34,
       "dislikes": 1,
       "rating": 4.9,
@@ -4477,7 +4391,7 @@
         "Nights in the Forest",
         "Forest"
       ],
-      "views": 2049801,
+      "views": 2049805,
       "likes": 84,
       "dislikes": 13,
       "rating": 4.3,
@@ -4517,7 +4431,7 @@
         "AutoFarmLevel",
         "Farm Devil Fruit Mastery"
       ],
-      "views": 2000628,
+      "views": 2000636,
       "likes": 148,
       "dislikes": 22,
       "rating": 4.4,
@@ -4556,7 +4470,7 @@
         "free",
         "easy"
       ],
-      "views": 1951287,
+      "views": 1951435,
       "likes": 1,
       "dislikes": 0,
       "summary": "⚡ EasyScript - All-in-One Roblox Script EasyScript is an all-in-one Roblox script with 22+ modules covering combat, visuals, movement, trolling, avatars, players and utilities. Everything you need in one clean client. ✨ Features 🎯 Aimbo…",
@@ -4593,7 +4507,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1929047,
+      "views": 1929050,
       "likes": 11,
       "dislikes": 2,
       "rating": 4.2,
@@ -4630,7 +4544,7 @@
       "tags": [
         "Script"
       ],
-      "views": 1917105,
+      "views": 1917106,
       "likes": 8,
       "dislikes": 3,
       "rating": 3.6,
@@ -4668,7 +4582,7 @@
         "Sander",
         "xy"
       ],
-      "views": 1914488,
+      "views": 1914495,
       "likes": 216,
       "dislikes": 38,
       "rating": 4.3,
@@ -4707,7 +4621,7 @@
         "Forsaken",
         "Keyless"
       ],
-      "views": 1912044,
+      "views": 1912045,
       "likes": 3,
       "dislikes": 5,
       "rating": 1.9,
@@ -4746,7 +4660,7 @@
         "universal script",
         "roblox"
       ],
-      "views": 1903753,
+      "views": 1903909,
       "likes": 54,
       "dislikes": 5,
       "rating": 4.6,
@@ -4787,7 +4701,7 @@
         "Ink Games ESP Auto Win",
         "Roblox GUI Keyless"
       ],
-      "views": 1889124,
+      "views": 1889125,
       "likes": 15,
       "dislikes": 4,
       "rating": 3.9,
@@ -4824,7 +4738,7 @@
       "tags": [
         "Universal"
       ],
-      "views": 1848385,
+      "views": 1848386,
       "likes": 3,
       "dislikes": 0,
       "rating": 5,
@@ -4863,7 +4777,7 @@
         "PvsB",
         "Plants vs brianrots"
       ],
-      "views": 1796392,
+      "views": 1796394,
       "likes": 4,
       "dislikes": 1,
       "rating": 4,
@@ -4900,7 +4814,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1794118,
+      "views": 1794121,
       "likes": 25,
       "dislikes": 0,
       "rating": 5,
@@ -5014,7 +4928,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1753150,
+      "views": 1753151,
       "likes": 23,
       "dislikes": 11,
       "rating": 3.4,
@@ -5088,7 +5002,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1718429,
+      "views": 1718430,
       "likes": 10,
       "dislikes": 5,
       "rating": 3.3,
@@ -5205,7 +5119,7 @@
         "survival",
         "Nights in the Forest"
       ],
-      "views": 1697365,
+      "views": 1697377,
       "likes": 338,
       "dislikes": 45,
       "rating": 4.4,
@@ -5245,7 +5159,7 @@
         "Keyless",
         "keyless"
       ],
-      "views": 1685837,
+      "views": 1685840,
       "likes": 11,
       "dislikes": 0,
       "rating": 5,
@@ -5284,7 +5198,7 @@
         "tsb",
         "bf"
       ],
-      "views": 1681414,
+      "views": 1681415,
       "likes": 54,
       "dislikes": 9,
       "rating": 4.3,
@@ -5324,7 +5238,7 @@
         "nostalgia",
         "old roblox"
       ],
-      "views": 1680985,
+      "views": 1680986,
       "likes": 13,
       "dislikes": 1,
       "rating": 4.6,
@@ -5402,7 +5316,7 @@
         "Blox Fruits",
         "Op script"
       ],
-      "views": 1622681,
+      "views": 1622686,
       "likes": 20,
       "dislikes": 7,
       "rating": 3.7,
@@ -5516,7 +5430,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1568191,
+      "views": 1568192,
       "likes": 8,
       "dislikes": 4,
       "rating": 3.3,
@@ -5594,7 +5508,7 @@
         "mm",
         "esp"
       ],
-      "views": 1507621,
+      "views": 1507626,
       "likes": 90,
       "dislikes": 10,
       "rating": 4.5,
@@ -5750,7 +5664,7 @@
         "chatbot",
         "chatgpt"
       ],
-      "views": 1444322,
+      "views": 1444324,
       "likes": 16,
       "dislikes": 7,
       "rating": 3.5,
@@ -5791,7 +5705,7 @@
         "peely",
         "bf"
       ],
-      "views": 1430309,
+      "views": 1430310,
       "likes": 5,
       "dislikes": 4,
       "rating": 2.8,
@@ -5869,7 +5783,7 @@
       "tags": [
         "Universal"
       ],
-      "views": 1373253,
+      "views": 1373256,
       "likes": 126,
       "dislikes": 32,
       "rating": 4,
@@ -5948,7 +5862,7 @@
         "BF",
         "hub"
       ],
-      "views": 1369145,
+      "views": 1369147,
       "likes": 2,
       "dislikes": 1,
       "rating": 3.3,
@@ -5986,7 +5900,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1349788,
+      "views": 1349789,
       "likes": 179,
       "dislikes": 16,
       "rating": 4.6,
@@ -6024,7 +5938,7 @@
         "Axonic",
         "Free"
       ],
-      "views": 1343700,
+      "views": 1343844,
       "likes": 16,
       "dislikes": 1,
       "rating": 4.7,
@@ -6220,7 +6134,7 @@
         "join in dc for more",
         "subscribe pls"
       ],
-      "views": 1331697,
+      "views": 1331699,
       "likes": 31,
       "dislikes": 1,
       "rating": 4.8,
@@ -6298,7 +6212,7 @@
         "grow a garden",
         "Universal"
       ],
-      "views": 1308287,
+      "views": 1308292,
       "likes": 18,
       "dislikes": 6,
       "rating": 3.8,
@@ -6376,7 +6290,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1283428,
+      "views": 1283429,
       "likes": 13,
       "dislikes": 6,
       "rating": 3.4,
@@ -6488,7 +6402,7 @@
         "moondiety hub",
         "moondiety script"
       ],
-      "views": 1253462,
+      "views": 1253510,
       "likes": 27,
       "dislikes": 6,
       "rating": 4.1,
@@ -6712,7 +6626,7 @@
         "free",
         "keyless"
       ],
-      "views": 1128731,
+      "views": 1128732,
       "likes": 6,
       "dislikes": 0,
       "rating": 5,
@@ -6789,7 +6703,7 @@
         "ftf",
         "Keyless"
       ],
-      "views": 1064782,
+      "views": 1064784,
       "likes": 23,
       "dislikes": 8,
       "rating": 3.7,
@@ -6944,7 +6858,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 997018,
+      "views": 997019,
       "likes": 26,
       "dislikes": 19,
       "rating": 2.9,
@@ -7343,6 +7257,45 @@
       ]
     },
     {
+      "id": "scriptblox-64f2791a4793681220103ad4",
+      "slug": "Universal-Script-AirHub-V2-7538",
+      "source": "scriptblox",
+      "sourceLabel": "ScriptBlox",
+      "sourceUrl": "https://scriptblox.com/script/Universal-Script-AirHub-V2-7538",
+      "title": "AirHub V2 | Universal Aimbot, ESP & Crosshair GUI",
+      "game": "Universal Script 📌",
+      "gameImage": "https://scriptblox.com/images/sb/0-1776305687740.png",
+      "author": "Exunys",
+      "authorVerified": true,
+      "verified": true,
+      "status": "working",
+      "premium": false,
+      "keyless": true,
+      "universal": true,
+      "tags": [
+        "Aimbot",
+        "ESP",
+        "Wall Hack"
+      ],
+      "views": 787797,
+      "likes": 36,
+      "dislikes": 14,
+      "rating": 3.6,
+      "summary": "This is a universal script that features an Aimbot, Wall Hack (ESP) and a Crosshair. The customizability of this script makes it stand out from other free scripts some of which have annoying key systems. This project is completely free,…",
+      "code": "loadstring(game:HttpGet(\"https://raw.githubusercontent.com/Exunys/AirHub-V2/main/src/Main.lua\"))()",
+      "createdAt": "2023-09-01T23:51:54.716Z",
+      "updatedAt": "2026-12-22T22:55:01.117Z",
+      "categoryIds": [
+        "universal",
+        "verified"
+      ],
+      "glyph": "crosshair",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
       "id": "scriptblox-6904d0c7ff88493f1ef0879d",
       "slug": "Universal-Script-VSCode-UI-62044",
       "source": "scriptblox",
@@ -7440,7 +7393,7 @@
         "FE",
         "Genesis FE"
       ],
-      "views": 768274,
+      "views": 768275,
       "likes": 2,
       "dislikes": 0,
       "summary": "MY SCRIPTS REQUIRE HATS TO RUN, THERE ARE **FREE** HATS, FIND ALL HATS IN THE GAME BELOW: https://www.roblox.com/games/14133411956/Foundation JOIN MY DISCORD TO STAY UPDATED ON NEW SCRIPTS, PARTAKE IN SCRIPT VOTES, GIVEAWAYS, ETC: https:…",
@@ -7515,7 +7468,7 @@
         "fly gui",
         "fly mobile"
       ],
-      "views": 750104,
+      "views": 750107,
       "likes": 59,
       "dislikes": 4,
       "rating": 4.7,
@@ -7628,7 +7581,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 727479,
+      "views": 727480,
       "likes": 6,
       "dislikes": 1,
       "rating": 4.3,
@@ -7666,7 +7619,7 @@
         "FE Scripts",
         "Genesis"
       ],
-      "views": 695243,
+      "views": 695245,
       "likes": 16,
       "dislikes": 9,
       "rating": 3.2,
@@ -7742,7 +7695,7 @@
         "lumber tycoon",
         "trees"
       ],
-      "views": 689767,
+      "views": 689771,
       "likes": 162,
       "dislikes": 23,
       "rating": 4.4,
@@ -7780,7 +7733,7 @@
         "FE Scripts",
         "Genesis FE"
       ],
-      "views": 687674,
+      "views": 687675,
       "likes": 6,
       "dislikes": 0,
       "rating": 5,
@@ -7817,7 +7770,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 681330,
+      "views": 681508,
       "likes": 79,
       "dislikes": 7,
       "rating": 4.6,
@@ -7855,7 +7808,7 @@
         "Neptunian V",
         "Genesis"
       ],
-      "views": 679602,
+      "views": 679603,
       "likes": 3,
       "dislikes": 1,
       "rating": 3.8,
@@ -8044,7 +7997,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 612671,
+      "views": 612672,
       "likes": 0,
       "dislikes": 3,
       "rating": 1,
@@ -8082,7 +8035,7 @@
         "Admin",
         "Fly"
       ],
-      "views": 612608,
+      "views": 612609,
       "likes": 24,
       "dislikes": 11,
       "rating": 3.4,
@@ -8156,7 +8109,7 @@
         "verified",
         "decompiler"
       ],
-      "views": 602037,
+      "views": 602038,
       "likes": 6,
       "dislikes": 1,
       "rating": 4.3,
@@ -8230,7 +8183,7 @@
       "tags": [
         "Universal"
       ],
-      "views": 594854,
+      "views": 594855,
       "likes": 89,
       "dislikes": 5,
       "rating": 4.7,
@@ -8750,7 +8703,7 @@
         "phantom forces",
         "skywars"
       ],
-      "views": 858791,
+      "views": 858793,
       "likes": 182,
       "dislikes": 14,
       "rating": 4.6,
@@ -8788,7 +8741,7 @@
         "script",
         "roblox"
       ],
-      "views": 849707,
+      "views": 849708,
       "likes": 6,
       "dislikes": 23,
       "rating": 1,
@@ -9014,7 +8967,7 @@
         "Mana",
         "Open Source"
       ],
-      "views": 785143,
+      "views": 785145,
       "likes": 7,
       "dislikes": 0,
       "rating": 5,
@@ -9062,6 +9015,41 @@
         "patched"
       ],
       "glyph": "dice",
+      "colors": [
+        "#B33A3A",
+        "#4A0000"
+      ]
+    },
+    {
+      "id": "scriptblox-6b0be1ed03c0b5cc69babae2",
+      "slug": "KILLSTREAK-V2-ROBLOX-SCRIPT-or-SILENT-AIM-or-AIMBOT-ESP-238800",
+      "source": "scriptblox",
+      "sourceLabel": "ScriptBlox",
+      "sourceUrl": "https://scriptblox.com/script/KILLSTREAK-V2-ROBLOX-SCRIPT-or-SILENT-AIM-or-AIMBOT-ESP-238800",
+      "title": "V2 ROBLOX SCRIPT | SILENT AIM | ESP | UNDETECTABLE | NO BAN",
+      "game": "KILLSTREAK",
+      "gameImage": "https://scriptblox.com/images/sb/rbx-c7483c7bc6d676bdc7c1e001867a5510-4595f9634897.png",
+      "author": "GamersXd_RBX_Eploit",
+      "authorVerified": false,
+      "verified": false,
+      "status": "patched",
+      "premium": false,
+      "keyless": true,
+      "universal": false,
+      "tags": [
+        "Keyless"
+      ],
+      "views": 2073,
+      "likes": 1,
+      "dislikes": 0,
+      "summary": "[🍗] KILLSTREAK V2 ROBLOX SCRIPT | SILENT AIM | AIMBOT + ESP + NAME + DISTANCE 👀 | UNDETECTABLE | NO KEY | NO ADS SCRIPT loadstring(game:HttpGet(\"https://cdn.luaprotect.dev/u/fc0ab7/9PMffSZsMIXa9jK6\"))() 🎯 Silent Aim 🎯 Smooth Aimbot \ud83d…",
+      "code": "loadstring(game:HttpGet(\"https://cdn.luaprotect.dev/u/fc0ab7/9PMffSZsMIXa9jK6\"))()",
+      "createdAt": "2026-11-29T08:27:25.689Z",
+      "updatedAt": "2026-12-21T02:13:55.077Z",
+      "categoryIds": [
+        "patched"
+      ],
+      "glyph": "crosshair",
       "colors": [
         "#B33A3A",
         "#4A0000"
@@ -9159,7 +9147,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 522981,
+      "views": 522987,
       "likes": 451,
       "dislikes": 118,
       "rating": 4,
@@ -9232,7 +9220,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 240501,
+      "views": 240502,
       "likes": 289,
       "dislikes": 43,
       "rating": 4.4,
@@ -9270,7 +9258,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 157025,
+      "views": 157026,
       "likes": 274,
       "dislikes": 65,
       "rating": 4,
@@ -9344,7 +9332,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 414629,
+      "views": 414632,
       "likes": 196,
       "dislikes": 35,
       "rating": 4.2,
@@ -9457,7 +9445,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 56545,
+      "views": 56546,
       "likes": 170,
       "dislikes": 78,
       "rating": 3.4,
@@ -9660,6 +9648,40 @@
       ]
     },
     {
+      "id": "rscripts-6b2a20e90c56560cca15ee23",
+      "slug": "auto-farm-esp-silent-aim-gui-hub-xs8m",
+      "source": "rscripts",
+      "sourceLabel": "Rscripts",
+      "sourceUrl": "https://rscripts.net/script/auto-farm-esp-silent-aim-gui-hub-xs8m",
+      "title": "Auto Farm, Esp, Silent Aim (GUI HUB)",
+      "game": "Roblox",
+      "author": "Zentynal",
+      "authorVerified": false,
+      "verified": false,
+      "status": "working",
+      "premium": false,
+      "keyless": false,
+      "universal": false,
+      "tags": [
+        "Script"
+      ],
+      "views": 18,
+      "likes": 0,
+      "dislikes": 0,
+      "summary": "Ability Craft Azure Latch Beyond Nen Rob rush Burn Every Pixel Cast for Sea monsters Fight in a Town Fisch forsaken Half Punch Practical Basketball RoChess",
+      "code": "-- [[ Rscripts Risk Notice ]]\n-- This script is not verified by rscripts.net. Deal with caution.\n--\n-- Stay safe:\n--   • Never log in on unofficial Roblox sites or lookalike domains.\n--   • Real Roblox links use roblox.com (check the .com ending).\n--   • Treat fake Roblox login / \"claim reward\" pages as phishing.\n-- [[ End Rscripts Risk Notice ]]\n\nloadstring(game:HttpGet(\"https://raw.githubusercontent.com/HopeThisWorkPpp/Beyond-nen/main/loader.lua\"))()",
+      "createdAt": "2026-12-23T07:12:39.734Z",
+      "updatedAt": "2026-12-22T07:06:07.783Z",
+      "categoryIds": [
+        "new"
+      ],
+      "glyph": "crosshair",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
       "id": "rscripts-6b2b72c15de77532e5279f7d",
       "slug": "free-show-fov-wall-check-skip-knocked-out-unOH",
       "source": "rscripts",
@@ -9678,7 +9700,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 1,
+      "views": 5,
       "likes": 0,
       "dislikes": 0,
       "summary": "Features; - [-] Silent Aim - [-] Show Fov - [-] Wall Check - [-] Skip Knocked Out - [-] Use FOV - [-] Aimbot - [-] No Spread - [-] No Recoil - [-] Long Range - [-] Infinite Ammo - [-] Full Auto - [-] Rapid Fire - [-] One Hit Knockout - […",
@@ -9713,7 +9735,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 13,
+      "views": 17,
       "likes": 0,
       "dislikes": 0,
       "summary": "Automated crafting and combat utility built for rapid ability creation and effortless material farming. Features instant ability crafting, smooth kill aura and auto-combat, magnetic drop collection, rare element tracking, and quick zone…",
@@ -9748,7 +9770,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 10,
+      "views": 14,
       "likes": 1,
       "dislikes": 0,
       "summary": "FARM - Auto Farm joins, votes, builds and replays - Story and Endless modes - Skip Waves and Target Priority ACCOUNT - Auto Claim Rewards - Auto Summon - Equip Best Team - Auto Enchant SETTINGS - Low GPU Mode - Reload After Teleport - Au…",
@@ -9783,7 +9805,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 14,
+      "views": 15,
       "likes": 1,
       "dislikes": 0,
       "summary": "WORLD BEST SCRİPT JUST WATCH SHOWCASE FUN:) DİSCORD.GG/SHAMAN",
@@ -9818,7 +9840,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 10,
+      "views": 13,
       "likes": 1,
       "dislikes": 0,
       "summary": "CHOP A TREE AND GROW AN EGG - BPHUB FARM - Auto Farm: chop, pick up, bring home - Feed Eggs - Auto Train with a Force target EGGS - Auto Take Egg - Auto Place Egg - Auto Hatch - Equip Best Pets ECONOMY - Auto upgrades and buying - Auto S…",
@@ -9853,7 +9875,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 4,
+      "views": 7,
       "likes": 1,
       "dislikes": 0,
       "summary": "Aimbot, esp, walkspeed, fov and more OP",
@@ -9888,7 +9910,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 15,
+      "views": 24,
       "likes": 1,
       "dislikes": 0,
       "summary": "BUILD - Auto build and upgrade PCs - Cables, power and breakers AI WORK - Auto train - Auto deals, skip picky clients SHOP - Auto buy and sell parts - Auto move, daily crate, season rewards, codes SCRIPT - Anti AFK, auto rejoin, keyless…",
@@ -9923,7 +9945,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 10,
+      "views": 11,
       "likes": 1,
       "dislikes": 0,
       "summary": "FARM - Smart Auto Farm - Auto Train and Claim Pops - Auto Race with finish speed up to 1.8x UPGRADES - Auto Rebirth - Auto Buy Karts and Trails PETS - Auto Hatch with animation skip - Equip Best and Auto Delete Weak PLAYER - Auto rewards…",
@@ -9958,7 +9980,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 18,
+      "views": 20,
       "likes": 0,
       "dislikes": 0,
       "summary": "f6 to fly :P this is unpatched method ok yeah ok",
@@ -9993,7 +10015,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 8,
+      "views": 9,
       "likes": 1,
       "dislikes": 0,
       "summary": "Auto trhow, auto farm, player and more not made by me",
@@ -10028,7 +10050,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 14,
+      "views": 18,
       "likes": 0,
       "dislikes": 0,
       "summary": "Automated destruction and power-farming utility built for rapid planet breaking and effortless progression. Features continuous planet destruction, instant energy and drop collection, automated power rolling and rebirths, rare planet tra…",
@@ -10063,7 +10085,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 10,
+      "views": 12,
       "likes": 0,
       "dislikes": 0,
       "summary": "High-speed stealing and farming utility built for effortless divine egg grabs and rapid base income. Features instant egg stealing, divine and mythic egg ESP, automated cash collection and hatching, base lock alerts, and smooth teleports…",
@@ -10098,7 +10120,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 40,
+      "views": 41,
       "likes": 0,
       "dislikes": 1,
       "summary": "[+] Silent Aim | Aim Part, Wall Check, Bullet Prediction, Aim Circle [+] Aimbot | Lock When [+] Auto Shoot | All Around, Triggerbot, Auto Punch [+] Gun Mods | No Recoil, No Spread, No Camera Shake, Auto Reload [+] Targets | Players, Gang…",
@@ -10133,7 +10155,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 12,
+      "views": 14,
       "likes": 0,
       "dislikes": 0,
       "summary": "🙈 BLIND BUT DANGEROUS - FINWARE BLINDFOLD HELPER FinWare is a helper for Blind but Dangerous. Reads the live client state to show what the blindfold hides, with aim and utility tools through the game's own remotes. Features: Player ESP…",
@@ -10168,48 +10190,13 @@
       "tags": [
         "Keyless"
       ],
-      "views": 20,
+      "views": 23,
       "likes": 1,
       "dislikes": 0,
       "summary": "Best script for Murderers VS Sheriffs it have everything that you want",
       "code": "-- [[ Rscripts Risk Notice ]]\n-- This script is not verified by rscripts.net. Deal with caution.\n--\n-- Stay safe:\n--   • Never log in on unofficial Roblox sites or lookalike domains.\n--   • Real Roblox links use roblox.com (check the .com ending).\n--   • Treat fake Roblox login / \"claim reward\" pages as phishing.\n-- [[ End Rscripts Risk Notice ]]\n\nloadstring(game:HttpGet(\"https://pastefy.app/GA55Oxpm/raw\"))()",
       "createdAt": "2026-12-23T05:38:26.393Z",
       "updatedAt": "2026-12-23T04:23:08.225Z",
-      "categoryIds": [
-        "new"
-      ],
-      "glyph": "dice",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "rscripts-6b2b4edb330e1cac1347178f",
-      "slug": "destroy-planet-for-powers-auto-destroy-x2-train-hyMj",
-      "source": "rscripts",
-      "sourceLabel": "Rscripts",
-      "sourceUrl": "https://rscripts.net/script/destroy-planet-for-powers-auto-destroy-x2-train-hyMj",
-      "title": "Destroy Planet For Powers - Auto destroy, x2 Train",
-      "game": "Destroy Planets for Powers!",
-      "gameImage": "https://rscripts.net/assets/games/77455314188256-thumb-9c376c91513e1a70.webp",
-      "author": "Voidex",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": false,
-      "universal": false,
-      "tags": [
-        "Mobile"
-      ],
-      "views": 9,
-      "likes": 0,
-      "dislikes": 0,
-      "summary": "MAIN Auto Punch Planets Select Planet Auto Use Skills Select Skill Auto Train 2X Auto Ship Cannon &amp; Turret Auto Raid Smart Best Planet Smart Train/Punch Cycle Auto Infinite Mode Auto Claim Rewards Auto Claim Quests UPGRADES Auto Rebi…",
-      "code": "-- [[ Rscripts Risk Notice ]]\n-- This script is not verified by rscripts.net. Deal with caution.\n--\n-- Stay safe:\n--   • Never log in on unofficial Roblox sites or lookalike domains.\n--   • Real Roblox links use roblox.com (check the .com ending).\n--   • Treat fake Roblox login / \"claim reward\" pages as phishing.\n-- [[ End Rscripts Risk Notice ]]\n\n--[[rscripts:analytics:start]]\n-- Script analytics (enabled by the creator on rscripts.net).\n-- Runs in its own thread and cannot affect the script below.\ntask.spawn(function()\n\tpcall(function()\n\t\tloadstring(game:HttpGet(\"https://rscripts.net/api/telemetry/v2/client.lua?s=6b2b4edb330e1cac1347178f\"))()\n\tend)\nend)\n--[[rscripts:analytics:end]]\n\nloadstring(game:HttpGet(\"https://voidexscripts.pages.dev/s/destroy_planets_for_powers.lua\"))()",
-      "createdAt": "2026-12-23T05:38:26.393Z",
-      "updatedAt": "2026-12-23T04:32:27.969Z",
       "categoryIds": [
         "new"
       ],
@@ -10419,7 +10406,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 227266,
+      "views": 227267,
       "likes": 32,
       "dislikes": 16,
       "rating": 3.3,
@@ -10455,7 +10442,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 223866,
+      "views": 223867,
       "likes": 121,
       "dislikes": 47,
       "rating": 3.6,
@@ -10493,7 +10480,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 215470,
+      "views": 215472,
       "likes": 49,
       "dislikes": 24,
       "rating": 3.4,
@@ -10567,7 +10554,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 145038,
+      "views": 145039,
       "likes": 123,
       "dislikes": 13,
       "rating": 4.5,
@@ -10603,7 +10590,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 115639,
+      "views": 115640,
       "likes": 115,
       "dislikes": 28,
       "rating": 4,
@@ -10639,7 +10626,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 33007,
+      "views": 33008,
       "likes": 105,
       "dislikes": 27,
       "rating": 4,
