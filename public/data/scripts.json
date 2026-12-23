@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T01:51:41.486Z",
+  "generatedAt": "2026-12-23T02:01:43.537Z",
   "sources": [
     {
       "id": "scriptblox",
@@ -60,6 +60,43 @@
   ],
   "scripts": [
     {
+      "id": "scriptblox-6b18b6ccb842462631c383f1",
+      "slug": "Universal-Script-Neverlose-ui-Open-Source-240192",
+      "source": "scriptblox",
+      "sourceLabel": "ScriptBlox",
+      "sourceUrl": "https://scriptblox.com/script/Universal-Script-Neverlose-ui-Open-Source-240192",
+      "title": "Neverlose ui [Open Source]",
+      "game": "Universal Script 📌",
+      "gameImage": "https://scriptblox.com/images/sb/0-1796781772452.jpg",
+      "author": "NeverloseUI",
+      "authorVerified": false,
+      "verified": false,
+      "status": "working",
+      "premium": false,
+      "keyless": true,
+      "universal": true,
+      "tags": [
+        "Keyless",
+        "Universal"
+      ],
+      "views": 938,
+      "likes": 3,
+      "dislikes": 0,
+      "rating": 5,
+      "summary": "NeverloseUI - UI Library for Roblox Scripts (Universal) WHAT IS THIS? NeverloseUI is a UI library for Roblox script developers. It does not exploit any game by itself. It gives you ready-made windows, tabs and controls so you can build y…",
+      "code": "-- Example Hub\nlocal NeverloseUI = loadstring(game:HttpGet(\"https://script.roscripts.io/Ci0HsqM\"))()\n\nlocal Window = NeverloseUI:Window({\n\tName = \"Example Hub\",\n\tContent = \"v1.0\",\n\tSize = NeverloseUI.Scales.Mobile,\n\tConfigFolder = \"ExampleHub\",\n\tKeybind = \"RightControl\",\n\tNotifyOnCallbackError = true,\n\tTranslate = { Language = \"off\" },\n})\n\n-- Dashboard (Home tab): server card, executor scan, changelog, Discord card\nWindow:CreateHomeTab({\n\tName = \"Dashboard\",\n\tIcon = \"lucide:layout-dashboard\",\n\tDiscordInvite = \"https://example.com/discord\",\n\tCompatibilityScan = true,\n})\n\nlocal Main = Window:AddTab({ Name = \"Main\", Icon = \"lucide:house\" })\nlocal Player = Main:AddSection({ Name = \"Player\", Position = \"left\", Icon = \"lucide:user\" })\nlocal Visuals = Main:AddSection({ Name = \"Visuals\", Position = \"right\", Icon = \"lucide:eye\" })\n\nPlayer:AddToggle({\n\tName = \"Speed Boost\", Default = false, Flag = \"SpeedBoost\",\n\tCallback = function(Value)\n\t\tWindow:Notify({ Title = \"Speed Boost\", Content = Value and \"Enabled\" or \"Disabled\", Type = Value and \"Success\" or \"Info\" })\n\tend,\n})\n\nPlayer:AddSlider({\n\tName = \"Walk Speed\", Min = 16, Max = 100, Default = 16, Type = \" sps\", Flag = \"WalkSpeed\",\n\tCallback = function(Value) print(\"Walk Speed:\", Value) end,\n})\n\nPlayer:AddRangeSlider({\n\tName = \"FOV Range\", Min = 30, Max = 120, Default = { Min = 70, Max = 100 }, MinGap = 5, Flag = \"FovRange\",\n\tCallback = function(Low, High) print(\"FOV:\", Low, High) end,\n})\n\nPlayer:AddDropdown({\n\tName = \"Target Part\", Values = { \"Head\", \"Torso\", \"Random\" }, Default = \"Head\", Flag = \"TargetPart\",\n\tCallback = function(Value) print(\"Target Part:\", Value) end,\n})\n\nPlayer:AddSegmented({\n\tName = \"Mode\", Values = { \"Legit\", \"Rage\", \"Off\" }, Default = \"Legit\", Flag = \"Mode\",\n\tCallback = function(Value) print(\"Mode:\", Value) end,\n})\n\nPlayer:AddKeybind({\n\tName = \"Quick Toggle\", Default = \"E\", Mode = \"Toggle\", Flag = \"QuickToggle\",\n\tCallback = function(State, Key, Mode) print(State, Key, Mode) end,\n})\n\nVisuals:AddColorPicker({\n\tName = \"ESP Color\", Default = Color3.fromRGB(3, 169, 244), Flag = \"EspColor\",\n\tCallback = function(Color) print(\"ESP Color:\", Color) end,\n})\n\nVisuals:AddTextInput({\n\tName = \"Label\", Placeholder = \"Type here\", Flag = \"LabelText\",\n\tCallback = function(Text) print(\"Label:\", Text) end,\n})\n\nlocal Status = Visuals:AddStatus({ Name = \"Connection\", Text = \"Ready\", Type = \"Success\" })\n\nVisuals:AddButton({\n\tName = \"Show Notification\", Icon = \"lucide:bell\",\n\tCallback = function()\n\t\tStatus:SetStatus(\"Working\", \"Warning\")\n\t\tWindow:Notify({ Title = \"Example Hub\", Content = \"Hello from NeverloseUI\", Type = \"Success\", Duration = 4 })\n\t\tStatus:SetStatus(\"Ready\", \"Success\")\n\tend,\n})\n\nlocal Settings = Window:AddTab({ Name = \"Extras\", Icon = \"lucide:settings\" })\nlocal Appearance = Settings:AddSection({ Name = \"Appearance\", Position = \"left\" })\n\nAppearance:AddDropdown({\n\tName = \"Theme\", Values = { \"Midnight\", \"Ocean\", \"Emerald\", \"Crimson\", \"Violet\", \"Amoled\", \"Terminal\" }, Default = \"Midnight\",\n\tCallback = function(Value) NeverloseUI:SetTheme(Value, true) end,\n})\n\n-- Translation: the Settings tab already has a Translate section.\n-- Change the language from code, or translate a single string.\nWindow:OnLanguageChanged(function(Code, Name)\n\tprint(\"Language:\", Code, Name)\nend)\nWindow:Translate(\"Hello world\", \"es\", function(Text, Ok)\n\tprint(Text, Ok)\nend)",
+      "createdAt": "2026-12-09T02:02:52.535Z",
+      "updatedAt": "2026-12-09T02:02:52.535Z",
+      "categoryIds": [
+        "trending"
+      ],
+      "glyph": "dice",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
       "id": "scriptblox-6b1907753e52d51d9b3fedb0",
       "slug": "Fatal-Floors-auto-ore-collect-240217",
       "source": "scriptblox",
@@ -78,7 +115,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 242,
+      "views": 243,
       "likes": 3,
       "dislikes": 0,
       "rating": 5,
@@ -116,7 +153,7 @@
         "natural disaster",
         "ring part"
       ],
-      "views": 1582,
+      "views": 1598,
       "likes": 4,
       "dislikes": 0,
       "rating": 5,
@@ -154,7 +191,7 @@
         "Mobile",
         "Basically FNF Remix"
       ],
-      "views": 1818,
+      "views": 1827,
       "likes": 5,
       "dislikes": 1,
       "rating": 4.2,
@@ -192,7 +229,7 @@
         "throw an egg into space script",
         "throw an egg into space"
       ],
-      "views": 1656,
+      "views": 1657,
       "likes": 5,
       "dislikes": 0,
       "rating": 5,
@@ -204,42 +241,6 @@
         "trending"
       ],
       "glyph": "paw",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "scriptblox-6b197a6330f0807ccf77ae81",
-      "slug": "Arsenal-Tbao-Hub-240258",
-      "source": "scriptblox",
-      "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/Arsenal-Tbao-Hub-240258",
-      "title": "Tbao Hub",
-      "game": "[❄️] Arsenal",
-      "gameImage": "https://scriptblox.com/images/sb/rbx-5f8ce6ef6ecc8b0820d8ad0016055dd8-59b18c9da01e.png",
-      "author": "thaibao744435",
-      "authorVerified": false,
-      "verified": false,
-      "status": "working",
-      "premium": false,
-      "keyless": true,
-      "universal": false,
-      "tags": [
-        "Keyless"
-      ],
-      "views": 825,
-      "likes": 3,
-      "dislikes": 0,
-      "rating": 5,
-      "summary": "Tbao Hub function no key Kill all Aimbot player Aim part Fov size Team check Wall check Show fov Enabled hitbox Team check No collision Hitbox value Hitbox transparency Inf ammo Fast reload Fire rate No recoil Atmosphere Atmosphere color…",
-      "code": "loadstring(game:HttpGet(\"https://raw.githubusercontent.com/thaibao7444/TbaoHub/refs/heads/main/TbaoHubArsenal\"))()",
-      "createdAt": "2026-12-09T15:57:23.425Z",
-      "updatedAt": "2026-12-09T15:57:23.425Z",
-      "categoryIds": [
-        "trending"
-      ],
-      "glyph": "dice",
       "colors": [
         "#00F0FF",
         "#0066FF"
@@ -304,7 +305,7 @@
         "keyless",
         "anime pixel legends"
       ],
-      "views": 1020,
+      "views": 1022,
       "likes": 4,
       "dislikes": 0,
       "rating": 5,
@@ -341,7 +342,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 12096,
+      "views": 12101,
       "likes": 4,
       "dislikes": 2,
       "rating": 3.3,
@@ -379,7 +380,7 @@
         "op",
         "undetected"
       ],
-      "views": 3347,
+      "views": 3350,
       "likes": 5,
       "dislikes": 0,
       "rating": 5,
@@ -417,7 +418,7 @@
         "automove",
         "bestmove"
       ],
-      "views": 2755,
+      "views": 2758,
       "likes": 4,
       "dislikes": 0,
       "rating": 5,
@@ -435,38 +436,36 @@
       ]
     },
     {
-      "id": "scriptblox-6b1af18e95e1d17ff2e35d48",
-      "slug": "untitled-monkey-game-Snowy-Hub-or-Infinite-Stamina-Auto-StruggleAuto-Grab-and-More-240401",
+      "id": "scriptblox-6b1aec1217132abb84e662b9",
+      "slug": "Block-PVP-project-nyx-240396",
       "source": "scriptblox",
       "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/untitled-monkey-game-Snowy-Hub-or-Infinite-Stamina-Auto-StruggleAuto-Grab-and-More-240401",
-      "title": "Snowy Hub | Infinite Stamina, Auto Struggle,Auto Grab & More",
-      "game": "[DOOM] untitled monkey game",
-      "gameImage": "https://scriptblox.com/images/sb/rbx-5acbaa91eb72a9100e570959089aae47-d4e9277def56.png",
-      "author": "snowy",
-      "authorVerified": true,
-      "verified": true,
+      "sourceUrl": "https://scriptblox.com/script/Block-PVP-project-nyx-240396",
+      "title": "project nyx -",
+      "game": "[Duels!] Block PVP",
+      "gameImage": "https://scriptblox.com/images/sb/rbx-dcfad15355617ed58448591cd8feeb2d-0a2d6347ef9d.png",
+      "author": "biance",
+      "authorVerified": false,
+      "verified": false,
       "status": "working",
       "premium": false,
-      "keyless": false,
+      "keyless": true,
       "universal": false,
       "tags": [
-        "Untitled Monkey",
-        "Untitled Monkey Script",
-        "Untitled Monkey Game script"
+        "Keyless"
       ],
-      "views": 743,
+      "views": 2081,
       "likes": 3,
-      "dislikes": 0,
-      "rating": 5,
-      "summary": "Snowy Hub: Untitled Monkey Game Movement & Escape - Adjustable Speed & Leap Multipliers - Infinite Stamina & Reduced Leap Cooldown - Auto Struggle When Grabbed With Adjustable Mash Rate - Auto Use Your Perk When the Monster Is Nearby Tas…",
-      "code": "loadstring(game:HttpGet(\"https://flowauth.net/v1/ui/a87f00d9adf63658655fcd02ab86a4ef.lua\"))()",
-      "createdAt": "2026-12-10T18:38:06.854Z",
-      "updatedAt": "2026-12-10T18:38:06.854Z",
+      "dislikes": 2,
+      "rating": 3,
+      "summary": "Combat AutoMace AutoShield AutoSpear AutoTotem CamLock Killaura StunSlam Blatant ElytraMace ElytraSpear TPMace SkySmash SpearLunge Speed WindCombo XbowCart Render Animations Atmosphere ESP TexturePack Utility AutoEat AutoPot AutoWeb NoFa…",
+      "code": "loadstring(game:HttpGet(\"https://flowauth.net/v1/loaders/2317e92778d7a68d44495486ce6b50d0.lua\"))()",
+      "createdAt": "2026-12-10T18:14:42.403Z",
+      "updatedAt": "2026-12-10T18:14:42.403Z",
       "categoryIds": [
         "trending"
       ],
-      "glyph": "dice",
+      "glyph": "crosshair",
       "colors": [
         "#00F0FF",
         "#0066FF"
@@ -493,7 +492,7 @@
         "AlanUI",
         "Funky Friday"
       ],
-      "views": 1558,
+      "views": 1559,
       "likes": 6,
       "dislikes": 1,
       "rating": 4.3,
@@ -531,7 +530,7 @@
         "image uploader script keyless",
         "auto draw script keyless"
       ],
-      "views": 4529,
+      "views": 4533,
       "likes": 5,
       "dislikes": 1,
       "rating": 4.2,
@@ -605,7 +604,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 591,
+      "views": 592,
       "likes": 4,
       "dislikes": 0,
       "rating": 5,
@@ -643,7 +642,7 @@
         "flexer",
         "fps changer"
       ],
-      "views": 2336,
+      "views": 2338,
       "likes": 6,
       "dislikes": 0,
       "rating": 5,
@@ -681,7 +680,7 @@
         "bot",
         "discordbot"
       ],
-      "views": 146,
+      "views": 155,
       "likes": 5,
       "dislikes": 0,
       "rating": 5,
@@ -719,7 +718,7 @@
         "blade ball script",
         "blade ball auto parry"
       ],
-      "views": 3269,
+      "views": 3274,
       "likes": 5,
       "dislikes": 1,
       "rating": 4.2,
@@ -757,7 +756,7 @@
         "AKADMIN",
         "ESV"
       ],
-      "views": 983,
+      "views": 984,
       "likes": 3,
       "dislikes": 0,
       "rating": 5,
@@ -776,35 +775,38 @@
       ]
     },
     {
-      "id": "scriptblox-6b24188b114e99d1fc5a240d",
-      "slug": "UPD-8-Build-a-Ball-Cosmetic-HUB-243859",
+      "id": "scriptblox-6abaa9d6ea58b2acd989b589",
+      "slug": "CDR-and-DD-Your-Bizarre-Adventure-MonHub-or-Item-Autofarm-AutoSell-Auto-ServerHop-and-more!-230405",
       "source": "scriptblox",
       "sourceLabel": "ScriptBlox",
-      "sourceUrl": "https://scriptblox.com/script/UPD-8-Build-a-Ball-Cosmetic-HUB-243859",
-      "title": "Cosmetic HUB",
-      "game": "[UPD 9.5] Build a Ball",
-      "gameImage": "https://scriptblox.com/images/sb/rbx-e1a441b8b6978f71ea0143ff0224f2eb-a21d6ee8754d.png",
-      "author": "arewecoolsss",
+      "sourceUrl": "https://scriptblox.com/script/CDR-and-DD-Your-Bizarre-Adventure-MonHub-or-Item-Autofarm-AutoSell-Auto-ServerHop-and-more!-230405",
+      "title": "MonHub | Item Autofarm ,AutoSell ,Auto ServerHop n more!",
+      "game": "🎄 [CONSOLE] Your Bizarre Adventure 🎄",
+      "gameImage": "https://scriptblox.com/images/sb/rbx-497cf1b5f26cbd00236888d673f7e4bc-c05b7cb55864.png",
+      "author": "Monter1",
       "authorVerified": false,
       "verified": false,
       "status": "working",
       "premium": false,
-      "keyless": false,
+      "keyless": true,
       "universal": false,
       "tags": [
-        "Script"
+        "AutoFarm",
+        "Free",
+        "YBa Autofarm"
       ],
-      "views": 138,
-      "likes": 1,
-      "dislikes": 0,
-      "summary": "Auto Tower, Auto Cursed World, Auto Boss, Auto PVP, Auto Buy Crates",
-      "code": "loadstring(game:HttpGet(\"https://gist.githubusercontent.com/MinhHienZzz/c1c04c2729d40dcd68858538835f6b39/raw/v1.lua\"))()",
-      "createdAt": "2026-12-17T17:14:51.395Z",
-      "updatedAt": "2026-12-22T19:36:58.674Z",
+      "views": 50849,
+      "likes": 34,
+      "dislikes": 1,
+      "rating": 4.9,
+      "summary": "MonHub Keyless - The best YBA Autofarm scripts existing rn. Fastest Item Farm, Auto Sell, Stand Farm, Auto Quest and way more features. List of Features: Item Farm * Auto Farm Items (Nearest, Most Valuable or Rarest first) * Pick up filt…",
+      "code": "loadstring(game:HttpGet(\"https://api.luarmor.net/files/v4/loaders/2369924a986b51d9163d927e3264dfde.lua\"))()",
+      "createdAt": "2026-09-28T17:54:31.088Z",
+      "updatedAt": "2026-12-22T19:38:18.973Z",
       "categoryIds": [
         "trending"
       ],
-      "glyph": "ball",
+      "glyph": "dice",
       "colors": [
         "#00F0FF",
         "#0066FF"
@@ -829,7 +831,7 @@
       "tags": [
         "autofarm"
       ],
-      "views": 118,
+      "views": 119,
       "likes": 0,
       "dislikes": 0,
       "summary": "🧊 Advanced Magnet System 🔹 Cube & Ornament Magnet: Automatically detects and pulls targeted items directly to your character. 🔹 Smart Collection: Uses optimized touch-interaction and proximity prompting to ensure no item is missed, ev…",
@@ -866,7 +868,7 @@
         "off",
         "op"
       ],
-      "views": 217,
+      "views": 219,
       "likes": 1,
       "dislikes": 0,
       "summary": "👗 Overflow Auto Theme Boards, Pocket Cash Farm, Smart Thrifting & More 🏆 Automatic round joining and late joining 🎨 Generate boards from owned clothing and free starter pieces 🧠 Match clothing to the current theme 🗳️ Vote for the th…",
@@ -904,7 +906,7 @@
         "keyless",
         "demon hunter"
       ],
-      "views": 663,
+      "views": 665,
       "likes": 0,
       "dislikes": 0,
       "summary": "[+] Auto Missions: asks the crow, does the mission, asks again [+] Kill Demons Nearby and Auto Parry with timing that learns [+] Play the Game for Me: missions, skill nodes, Final Selection, training and raids [+] Auto Boss Raids: 9 boss…",
@@ -942,7 +944,7 @@
         "survival",
         "Nights in the Forest"
       ],
-      "views": 1696844,
+      "views": 1696858,
       "likes": 338,
       "dislikes": 45,
       "rating": 4.4,
@@ -981,7 +983,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 8506,
+      "views": 8509,
       "likes": 3,
       "dislikes": 1,
       "rating": 3.8,
@@ -1017,7 +1019,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 636,
+      "views": 643,
       "likes": 0,
       "dislikes": 0,
       "summary": "By purchasing, accessing, downloading, executing, or using any product, key, software, script, service, loader, website, API, or system provided by Rift Corporation (\"Rift\", \"we\", \"us\", or \"our\"), you agree to comply with these Terms of…",
@@ -1054,7 +1056,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 4993,
+      "views": 4995,
       "likes": 9,
       "dislikes": 3,
       "rating": 3.8,
@@ -1129,7 +1131,7 @@
         "keyless",
         "Anime Pixel Legends"
       ],
-      "views": 133,
+      "views": 134,
       "likes": 0,
       "dislikes": 0,
       "summary": "[+] Summon | Auto Free Summon, Auto Roll (paid), Pull amount, Smart stop on rarity [+] Progression | Auto Level (burn dupes), Also spend scrolls on team, Auto Evolve (awaken ready units) [+] Rewards | Auto Claim (daily / offline / all),…",
@@ -1166,7 +1168,7 @@
         "rayfield",
         "aimbot"
       ],
-      "views": 591,
+      "views": 596,
       "likes": 1,
       "dislikes": 1,
       "summary": "Features - Home ---- Speed Slider - 0-125 Jump Power Slider - 0-120 Jump Amount [X] Gravity - 0-400 Field Of View - 0-120 Hip Height - 0-20 Max Zoom - 10-500 Auto Sprint (100% - 300%) Reset Character Reset Stats Fake Wallhop Fly (Press F…",
@@ -1239,7 +1241,7 @@
         "Hatred",
         "Fun"
       ],
-      "views": 145,
+      "views": 147,
       "likes": 0,
       "dislikes": 0,
       "summary": "Hatred Angel By DuaKNo Become the Hatred Angel with a full custom moveset. Fly, strike, and unleash dark angelic attacks with smooth animations and visual effects! ✨ Features • Custom Hatred Angel look and aura • Multiple attacks and abi…",
@@ -1311,7 +1313,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 101,
+      "views": 102,
       "likes": 0,
       "dislikes": 0,
       "summary": "Statistics - Leaderstats (paragraph) - Player Attributes (paragraph) Auto Throw - Auto Throw (toggle) - Throw Delay (slider) - Auto Reveal (toggle) - Reveal Delay (slider) - Auto Focus (toggle) Auto Train - Auto Train (toggle) - Train De…",
@@ -1385,7 +1387,7 @@
         "free",
         "Keyless"
       ],
-      "views": 288,
+      "views": 296,
       "likes": 0,
       "dislikes": 0,
       "summary": "Auto Green Auto Block Auto Guard Unlock All Mascots All Logos All Clothing And More",
@@ -1421,7 +1423,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 193,
+      "views": 195,
       "likes": 0,
       "dislikes": 0,
       "summary": "With this cheats you can do many things 👍",
@@ -1458,7 +1460,7 @@
         "Jump Boost Speed Boost Speed Hack Mobile Pc Xeno",
         "Xeno Support Auto Farm Ultra OP Rage Mode"
       ],
-      "views": 30555,
+      "views": 30562,
       "likes": 13,
       "dislikes": 1,
       "rating": 4.6,
@@ -1496,7 +1498,7 @@
         "keyless",
         "open source"
       ],
-      "views": 1323,
+      "views": 1324,
       "likes": 6,
       "dislikes": 0,
       "rating": 5,
@@ -1608,7 +1610,7 @@
         "esp",
         "auto spinner"
       ],
-      "views": 81,
+      "views": 83,
       "likes": 1,
       "dislikes": 0,
       "summary": "EggzyHub for Shindo Life. It runs without a key. **Free features** - Player and Boss ESP (box, name, HP) - Auto Spinner for elements and bloodlines, with an optional Discord webhook when you hit - Auto Stats: set the value each stat shou…",
@@ -1680,7 +1682,7 @@
       "tags": [
         "Script"
       ],
-      "views": 114,
+      "views": 115,
       "likes": 1,
       "dislikes": 0,
       "summary": "This is the same Hypershot combat suite script as before, a Lua interface for a specific Roblox game with tabs for silent aim, aimbot, triggerbot, ESP, and live status. Silent aim hooks the game's shot preparation and spread functions to…",
@@ -1717,7 +1719,7 @@
         "robloxscript",
         "luau"
       ],
-      "views": 129,
+      "views": 130,
       "likes": 1,
       "dislikes": 0,
       "summary": "Rings parts no key by KM studios by kamPL, noymless, ercia2008. Pls used this script Warring this script no all games! This script for support natural disaster survival. ​KM studios ✓ — Natural Disaster Survival Menu (by KM studios) ​Men…",
@@ -1754,7 +1756,7 @@
         "Murder Mystery  auto farm",
         "Murder Mystery  coin farm"
       ],
-      "views": 201901,
+      "views": 201910,
       "likes": 156,
       "dislikes": 23,
       "rating": 4.4,
@@ -1792,7 +1794,7 @@
         "biggames",
         "huge"
       ],
-      "views": 559294,
+      "views": 559298,
       "likes": 33,
       "dislikes": 14,
       "rating": 3.5,
@@ -1830,7 +1832,7 @@
         "undetected",
         "ro"
       ],
-      "views": 103,
+      "views": 105,
       "likes": 1,
       "dislikes": 0,
       "summary": "🎣 Overflow Perfect Fishing, Smart Jobs, Auto Needs & More 🎣 Automatic fishing with perfect catches 🧸 Toy Workshop production, wrapping and order delivery 💌 Automatic Santa letter shipping 💐 Florist flower and bouquet orders 🧹 Marke…",
@@ -1868,7 +1870,7 @@
         "Keyless",
         "Snipe"
       ],
-      "views": 343,
+      "views": 344,
       "likes": 1,
       "dislikes": 0,
       "summary": "CizzleHUB Snipe For Animals — complete automation suite A clean, black-and-gold hub built for SFA. No bloat, no sketchy third-party dependencies, just the tools that actually get you kills and cash. --- ⚡ FEATURES Aim - Auto Aim with adj…",
@@ -1905,7 +1907,7 @@
         "macro",
         "bot"
       ],
-      "views": 3274,
+      "views": 3275,
       "likes": 14,
       "dislikes": 1,
       "rating": 4.7,
@@ -1943,7 +1945,7 @@
         "OP",
         "GodMode"
       ],
-      "views": 109,
+      "views": 111,
       "likes": 0,
       "dislikes": 0,
       "summary": "gHub is an open-source Roblox Lua hub built with a modified Rayfield interface. It detects the current game's PlaceId, loads the matching module from games/, and exposes shared utility tools in a single GUI. Warning: This project is not…",
@@ -2050,7 +2052,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 87,
+      "views": 88,
       "likes": 0,
       "dislikes": 0,
       "summary": "this script rates your executors autoexecution speed. tiers are from slow mid fast super fast you will need to join skeds vr playground for this script you might be wondering why this specific game. its because theres a localscript in pl…",
@@ -2197,7 +2199,7 @@
         "No Recoil",
         "Best"
       ],
-      "views": 354,
+      "views": 362,
       "likes": 0,
       "dislikes": 0,
       "summary": "- PROJECT ABYSS PRİSON LİFE * - auto shoot - no recoil - aimbot and wayyy more :3",
@@ -2234,7 +2236,7 @@
         "keyless",
         "Ninja Civilization"
       ],
-      "views": 363,
+      "views": 372,
       "likes": 0,
       "dislikes": 0,
       "summary": "[+] Auto Block: raises your guard against punches and jutsu [+] Auto Jutsu and Auto Charge Chakra [+] Level Up Fast: one click, gathers and crafts for the most XP [+] Auto Farm trees, rocks, ore, cows and the meteor [+] Boss Farm: Kisame…",
@@ -2269,7 +2271,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 390,
+      "views": 396,
       "likes": 0,
       "dislikes": 0,
       "summary": "• Auto Battle, Gear Abilities & Target • Auto Story, Infinite, Raids & Boss Rush • Auto Best Team & Summon • Auto Awakening, Grade & Training • Auto Gear Equip, Upgrade & Craft • Auto Reforge, Salvage & Crests • Auto Pet Hatch, Fusion &…",
@@ -2304,7 +2306,7 @@
       "tags": [
         "Universal"
       ],
-      "views": 1329,
+      "views": 1351,
       "likes": 2,
       "dislikes": 1,
       "rating": 3.3,
@@ -2375,7 +2377,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 479,
+      "views": 480,
       "likes": 0,
       "dislikes": 1,
       "summary": "Auto Click Auto Win Rebirth Auto Rebirth Ascend Auto Ascend Hatch (1x, 3x) Auto Hatch (1x, 3x) Claim Playtime Reward Auto Claim Playtime Reward",
@@ -2521,7 +2523,7 @@
         "jjs",
         "Jujutsu Shenanigans"
       ],
-      "views": 344,
+      "views": 347,
       "likes": 0,
       "dislikes": 0,
       "summary": "+ [+] Auto Farm + [+] Aimbot, Silent Aim + [+] Auto Block / Auto Parry + [+] Auto Dash / Side-Step Evade + [+] Kill Aura + [+] Hitbox Expander + [+] Auto Awakening, Black Flash, Smart Boogie Woogie Assist, Ratio 7:3 + [+] Auto-Combo Chai…",
@@ -2556,7 +2558,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 984,
+      "views": 987,
       "likes": 0,
       "dislikes": 0,
       "summary": "Farm: Auto Quest, mission enemy farm, Boss Farm with boss picker, retreat when low HP Level Up: Auto Stats, Auto Chakra Combat: Kill Aura, Hitbox Expander, Auto Jutsu Aim: Silent Aim for jutsus, camera Aimlock Defense: Auto Block, Auto D…",
@@ -2667,7 +2669,7 @@
         "keyless",
         "Fisch"
       ],
-      "views": 4725,
+      "views": 4738,
       "likes": 1,
       "dislikes": 0,
       "summary": "[+] Auto Fish: equips, casts, shakes and reels by itself [+] Auto Sell with keep rules (rarity, fish, mutation, value) [+] Auto Appraise until your target mutation [+] Teleports to 116 zones, including the Northern update [+] World ESP:…",
@@ -2741,7 +2743,7 @@
         "keyless",
         "ragdoll soccer"
       ],
-      "views": 848,
+      "views": 850,
       "likes": 0,
       "dislikes": 0,
       "summary": "[+] Added Auto Score and Perfect Shots [+] Added Custom Curve and Shot Power [+] Added Auto Save and Always Catch [+] Added Auto Corner, Free Kick, Penalty, Goal Kick and Throw-In [+] Added Auto Poke [+] Added Ball Magnet and Stick To Ba…",
@@ -2776,7 +2778,7 @@
       "tags": [
         "Script"
       ],
-      "views": 153,
+      "views": 154,
       "likes": 0,
       "dislikes": 0,
       "summary": "High Quality Script",
@@ -2813,7 +2815,7 @@
         "build an ai",
         "ragdoll prison"
       ],
-      "views": 714,
+      "views": 718,
       "likes": 2,
       "dislikes": 0,
       "summary": "Get Cash Remove Cash Custom Cash Amount Auto Complete Jobs Complete Jobs Now Auto Collect Cash Auto Claim Daily Claim Now Aim Assist Auto Fire Visible Only Aim Aim Circle Size Aim Range Aim Smoothing Aim At Head / Torso Target Group Filt…",
@@ -2850,7 +2852,7 @@
         "autoplayer",
         "midi"
       ],
-      "views": 926,
+      "views": 928,
       "likes": 3,
       "dislikes": 1,
       "rating": 3.8,
@@ -2886,7 +2888,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 2371,
+      "views": 2382,
       "likes": 0,
       "dislikes": 0,
       "summary": "**Shinobi Origins | Eze Hub** Farm: Auto Quest, mission enemy farm, Boss Farm with boss picker, retreat when low HP Level Up: Auto Stats, Auto Chakra Combat: Kill Aura, Hitbox Expander, Auto Jutsu Aim: Silent Aim for jutsus, camera Aimlo…",
@@ -2921,7 +2923,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1091,
+      "views": 1093,
       "likes": 0,
       "dislikes": 0,
       "summary": "## LOOPRIX — The Bleak (v1.0.0) **Key System:** Keyless **Menu Key:** `RightShift` **Target Place ID:** `127962920034579` ### Visuals & Alerts * **Player ESP:** Monster ESP, Survivor ESP, Highlight, Name/Distance labels, Dead/Ghost toggl…",
@@ -2957,7 +2959,7 @@
         "Auto everything",
         "Be a teacher"
       ],
-      "views": 97,
+      "views": 98,
       "likes": 1,
       "dislikes": 0,
       "summary": "**Be a teacher** - Take the Register - Teach the Lesson and Mark Answers - Give the Test - Collect and Give Homework - Mark Papers and Stamp Grades - Ring the Bell and Start the Next Day - Deal with Cheaters and Silly Students - Break Du…",
@@ -2994,7 +2996,7 @@
         "bullet drop",
         "explosives esp"
       ],
-      "views": 1299,
+      "views": 1303,
       "likes": 0,
       "dislikes": 0,
       "summary": "[Aim] - Aimbot - Bullet Drop Compensation - Triggerbot - No Recoil [Visuals / ESP] - Explosives ESP - Vehicle ESP - Info ESP [Alerts] - Sniper Alert - Airstrike Warning",
@@ -3216,7 +3218,7 @@
         "ubg",
         "arcane hub"
       ],
-      "views": 672,
+      "views": 673,
       "likes": 1,
       "dislikes": 1,
       "summary": "COMBAT > FIGHT Auto Fight Stamina Recovery Auto Equip Gloves COMBAT > OFFENSE Auto Light Combo Heavy Guard Break Auto Counter Whiff Punish Auto Special COMBAT > DEFENSE Auto Dodge Auto Block FIGHT INFO Opponent Marker Opponent Health HUD…",
@@ -3253,7 +3255,7 @@
         "ShinobiOriginsScript",
         "CryonixHub"
       ],
-      "views": 1148,
+      "views": 1150,
       "likes": 0,
       "dislikes": 0,
       "summary": "This script works in more than one game. Pick a game below to see what it does there.",
@@ -3290,7 +3292,7 @@
         "Auto train",
         "Auto rank up"
       ],
-      "views": 254,
+      "views": 255,
       "likes": 2,
       "dislikes": 0,
       "summary": "**Farm** - Auto Farm (take turns) - Train For (time slider) - Destroy For (time slider) - Auto Train Power - Auto Destroy Planets (Ore) - Planet Select - Use Skills and Weapon Abilities **Upgrades** - Auto Buy Best Punching Bag - Auto Sh…",
@@ -3401,7 +3403,7 @@
         "keyless",
         "Link Start"
       ],
-      "views": 581,
+      "views": 582,
       "likes": 1,
       "dislikes": 2,
       "rating": 1.7,
@@ -3439,7 +3441,7 @@
         "SCRIPT",
         "GOAT SCRIPT"
       ],
-      "views": 2462,
+      "views": 2463,
       "likes": 1,
       "dislikes": 0,
       "summary": "working on new update. Features: [-] Auto Get items [-] Auto Raid [-] Auto ALL BOSS [-] Auto PVP [-] Safe Farm [-] Update Auto [-] Kill Aura [-] Auto Rank [-] And More features!",
@@ -3474,7 +3476,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1269,
+      "views": 1273,
       "likes": 0,
       "dislikes": 0,
       "summary": "Autofarms bank and safe",
@@ -3545,7 +3547,7 @@
         "FeedaMillionPeople",
         "Roblox"
       ],
-      "views": 324,
+      "views": 326,
       "likes": 1,
       "dislikes": 0,
       "summary": "Auto Cook and Serve customers Auto Defend against raider Auto Upgrade Kitchen and Defence Auto Repair Auto Aim and Shoot zombies Auto Process Factory Auto Give helper Food Auto Ring Bell Fly Noclip and Many more",
@@ -3654,7 +3656,7 @@
         "qb aimbot",
         "magnets"
       ],
-      "views": 293,
+      "views": 296,
       "likes": 1,
       "dislikes": 0,
       "summary": "[Throwing] - Quarterback Aimbot - Anti OOB - Ping Compensation - Lane Check - Auto Angle - Auto Throw Type - Auto Power - Smart Fit - Auto Get QB [Catching] - Football Magnets - Auto Catch - Mag Enhancers - Pull Vector [Defense] - Tackle…",
@@ -3763,7 +3765,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 133,
+      "views": 135,
       "likes": 1,
       "dislikes": 0,
       "summary": "LOTS OF FEATURES Hitbox Hitbox Expander Ignore Friends Hitbox Hitbox Size Hitbox Transparency Movement Client Bring / Freeze Player ESP Fly Fly Speed Speed On Speed Amount Noclip Anti Void Platforms Game Features Walk On Red Light Auto G…",
@@ -3872,7 +3874,7 @@
         "Steal an Anime Pack",
         "Auto Steal"
       ],
-      "views": 203,
+      "views": 207,
       "likes": 3,
       "dislikes": 0,
       "rating": 5,
@@ -3947,7 +3949,7 @@
         "favorite maps",
         "escape streak"
       ],
-      "views": 747,
+      "views": 748,
       "likes": 0,
       "dislikes": 0,
       "summary": "[Play / Lobby] - Favorite Maps [Player / Gear & Shop] - Escape Streak Alerts - Keep Gem Reserve - Max Purchase Price",
@@ -4093,7 +4095,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 186,
+      "views": 187,
       "likes": 0,
       "dislikes": 0,
       "summary": "DOESN'T NOT REQUIRED KEY TO USE ! You can use this Auto-Strat without solving key for full script Put script in AUTOEXEC folder in your executor! Gamemode: Winter Map: Krampus Frosthold Towers: Golden Pyromancer, DJ Booth, Gatling Gun, E…",
@@ -4130,7 +4132,7 @@
         "Aimbot",
         "Universal"
       ],
-      "views": 4496628,
+      "views": 4496766,
       "likes": 21,
       "dislikes": 7,
       "rating": 3.8,
@@ -4169,7 +4171,7 @@
         "bloxfruit",
         "blox fruit"
       ],
-      "views": 3247064,
+      "views": 3247070,
       "likes": 208,
       "dislikes": 31,
       "rating": 4.4,
@@ -4207,7 +4209,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 3158400,
+      "views": 3158408,
       "likes": 11,
       "dislikes": 1,
       "rating": 4.6,
@@ -4246,7 +4248,7 @@
         "Free Keyless",
         "Universal"
       ],
-      "views": 2149156,
+      "views": 2149158,
       "likes": 19,
       "dislikes": 3,
       "rating": 4.3,
@@ -4286,7 +4288,7 @@
         "*nal",
         "phantomforces"
       ],
-      "views": 2148652,
+      "views": 2148654,
       "likes": 23,
       "dislikes": 0,
       "rating": 5,
@@ -4324,7 +4326,7 @@
         "complete",
         "stage"
       ],
-      "views": 2111544,
+      "views": 2111546,
       "likes": 6,
       "dislikes": 2,
       "rating": 3.8,
@@ -4364,7 +4366,7 @@
         "script",
         "Keyless"
       ],
-      "views": 2103937,
+      "views": 2103938,
       "likes": 7,
       "dislikes": 5,
       "rating": 2.9,
@@ -4404,7 +4406,7 @@
         "devconsole",
         "utility"
       ],
-      "views": 2052801,
+      "views": 2052802,
       "likes": 34,
       "dislikes": 1,
       "rating": 4.9,
@@ -4444,7 +4446,7 @@
         "Nights in the Forest",
         "Forest"
       ],
-      "views": 2049692,
+      "views": 2049696,
       "likes": 84,
       "dislikes": 13,
       "rating": 4.3,
@@ -4484,7 +4486,7 @@
         "AutoFarmLevel",
         "Farm Devil Fruit Mastery"
       ],
-      "views": 2000102,
+      "views": 2000113,
       "likes": 148,
       "dislikes": 22,
       "rating": 4.4,
@@ -4523,7 +4525,7 @@
         "free",
         "easy"
       ],
-      "views": 1946548,
+      "views": 1946686,
       "likes": 1,
       "dislikes": 0,
       "summary": "⚡ EasyScript - All-in-One Roblox Script EasyScript is an all-in-one Roblox script with 22+ modules covering combat, visuals, movement, trolling, avatars, players and utilities. Everything you need in one clean client. ✨ Features 🎯 Aimbo…",
@@ -4560,7 +4562,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1928993,
+      "views": 1928996,
       "likes": 11,
       "dislikes": 2,
       "rating": 4.2,
@@ -4597,7 +4599,7 @@
       "tags": [
         "Script"
       ],
-      "views": 1917072,
+      "views": 1917073,
       "likes": 8,
       "dislikes": 3,
       "rating": 3.6,
@@ -4635,7 +4637,7 @@
         "Sander",
         "xy"
       ],
-      "views": 1914264,
+      "views": 1914274,
       "likes": 216,
       "dislikes": 38,
       "rating": 4.3,
@@ -4674,7 +4676,7 @@
         "Forsaken",
         "Keyless"
       ],
-      "views": 1912011,
+      "views": 1912012,
       "likes": 3,
       "dislikes": 5,
       "rating": 1.9,
@@ -4713,7 +4715,7 @@
         "universal script",
         "roblox"
       ],
-      "views": 1898866,
+      "views": 1899010,
       "likes": 54,
       "dislikes": 5,
       "rating": 4.6,
@@ -4754,7 +4756,7 @@
         "Ink Games ESP Auto Win",
         "Roblox GUI Keyless"
       ],
-      "views": 1889090,
+      "views": 1889091,
       "likes": 15,
       "dislikes": 4,
       "rating": 3.9,
@@ -4867,7 +4869,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1793852,
+      "views": 1793860,
       "likes": 25,
       "dislikes": 0,
       "rating": 5,
@@ -4981,7 +4983,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1753102,
+      "views": 1753106,
       "likes": 23,
       "dislikes": 11,
       "rating": 3.4,
@@ -5094,7 +5096,7 @@
         "join in dc for more",
         "subscribe on yt"
       ],
-      "views": 1717741,
+      "views": 1717742,
       "likes": 12,
       "dislikes": 2,
       "rating": 4.3,
@@ -5133,7 +5135,7 @@
         "god mode",
         "infinite health"
       ],
-      "views": 1705509,
+      "views": 1705511,
       "likes": 16,
       "dislikes": 0,
       "rating": 5,
@@ -5172,7 +5174,7 @@
         "Keyless",
         "keyless"
       ],
-      "views": 1685712,
+      "views": 1685713,
       "likes": 11,
       "dislikes": 0,
       "rating": 5,
@@ -5251,7 +5253,7 @@
         "nostalgia",
         "old roblox"
       ],
-      "views": 1680965,
+      "views": 1680966,
       "likes": 13,
       "dislikes": 1,
       "rating": 4.6,
@@ -5289,7 +5291,7 @@
       "tags": [
         "Universal"
       ],
-      "views": 1657411,
+      "views": 1657412,
       "likes": 91,
       "dislikes": 12,
       "rating": 4.4,
@@ -5329,7 +5331,7 @@
         "Blox Fruits",
         "Op script"
       ],
-      "views": 1622453,
+      "views": 1622459,
       "likes": 20,
       "dislikes": 7,
       "rating": 3.7,
@@ -5406,7 +5408,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1576551,
+      "views": 1576552,
       "likes": 11,
       "dislikes": 3,
       "rating": 3.9,
@@ -5521,7 +5523,7 @@
         "mm",
         "esp"
       ],
-      "views": 1507485,
+      "views": 1507492,
       "likes": 90,
       "dislikes": 10,
       "rating": 4.5,
@@ -5560,7 +5562,7 @@
         "screen stretch",
         "open"
       ],
-      "views": 1486318,
+      "views": 1486319,
       "likes": 2,
       "dislikes": 1,
       "rating": 3.3,
@@ -5600,7 +5602,7 @@
         "nescoroco",
         "sapnish hub"
       ],
-      "views": 1486129,
+      "views": 1486131,
       "likes": 8,
       "dislikes": 0,
       "rating": 5,
@@ -5718,7 +5720,7 @@
         "peely",
         "bf"
       ],
-      "views": 1430240,
+      "views": 1430243,
       "likes": 5,
       "dislikes": 4,
       "rating": 2.8,
@@ -5875,7 +5877,7 @@
         "BF",
         "hub"
       ],
-      "views": 1369051,
+      "views": 1369054,
       "likes": 2,
       "dislikes": 1,
       "rating": 3.3,
@@ -5913,7 +5915,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 1349747,
+      "views": 1349748,
       "likes": 179,
       "dislikes": 16,
       "rating": 4.6,
@@ -5991,7 +5993,7 @@
         "blox",
         "hub"
       ],
-      "views": 1342163,
+      "views": 1342165,
       "likes": 1,
       "dislikes": 0,
       "summary": "Sub Hub v3 📜 10+ Features 🎀 Instant Updates 🌠 Auto-farm powered by Celestial AI © 🔥 FREE",
@@ -6030,7 +6032,7 @@
         "Godmode",
         "Free"
       ],
-      "views": 1339374,
+      "views": 1339375,
       "likes": 16,
       "dislikes": 17,
       "rating": 2.4,
@@ -6068,7 +6070,7 @@
         "Axonic",
         "Free"
       ],
-      "views": 1339127,
+      "views": 1339261,
       "likes": 16,
       "dislikes": 1,
       "rating": 4.7,
@@ -6147,7 +6149,7 @@
         "join in dc for more",
         "subscribe pls"
       ],
-      "views": 1331633,
+      "views": 1331636,
       "likes": 31,
       "dislikes": 1,
       "rating": 4.8,
@@ -6225,7 +6227,7 @@
         "grow a garden",
         "Universal"
       ],
-      "views": 1308228,
+      "views": 1308231,
       "likes": 18,
       "dislikes": 6,
       "rating": 3.8,
@@ -6415,7 +6417,7 @@
         "moondiety hub",
         "moondiety script"
       ],
-      "views": 1251689,
+      "views": 1251737,
       "likes": 25,
       "dislikes": 6,
       "rating": 4,
@@ -6455,7 +6457,7 @@
         "aimbot",
         "silent aim"
       ],
-      "views": 1242136,
+      "views": 1242137,
       "likes": 24,
       "dislikes": 5,
       "rating": 4.1,
@@ -6677,7 +6679,7 @@
         "bf",
         "blox fruits"
       ],
-      "views": 1126923,
+      "views": 1126924,
       "likes": 15,
       "dislikes": 8,
       "rating": 3.3,
@@ -6716,7 +6718,7 @@
         "ftf",
         "Keyless"
       ],
-      "views": 1064750,
+      "views": 1064751,
       "likes": 23,
       "dislikes": 8,
       "rating": 3.7,
@@ -6871,7 +6873,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 996999,
+      "views": 997002,
       "likes": 26,
       "dislikes": 19,
       "rating": 2.9,
@@ -6984,7 +6986,7 @@
       "tags": [
         "Universal"
       ],
-      "views": 1056580,
+      "views": 1056582,
       "likes": 1,
       "dislikes": 2,
       "rating": 1.7,
@@ -7058,7 +7060,7 @@
       "tags": [
         "Universal"
       ],
-      "views": 916831,
+      "views": 916832,
       "likes": 9,
       "dislikes": 2,
       "rating": 4.1,
@@ -7174,7 +7176,7 @@
         "Jailbreak",
         "Hub"
       ],
-      "views": 874257,
+      "views": 874258,
       "likes": 15,
       "dislikes": 0,
       "rating": 5,
@@ -7329,7 +7331,7 @@
         "ESP",
         "Wall Hack"
       ],
-      "views": 787363,
+      "views": 787388,
       "likes": 35,
       "dislikes": 14,
       "rating": 3.6,
@@ -7520,7 +7522,7 @@
         "fly gui",
         "fly mobile"
       ],
-      "views": 750033,
+      "views": 750035,
       "likes": 59,
       "dislikes": 4,
       "rating": 4.7,
@@ -7747,7 +7749,7 @@
         "lumber tycoon",
         "trees"
       ],
-      "views": 689715,
+      "views": 689717,
       "likes": 162,
       "dislikes": 23,
       "rating": 4.4,
@@ -7860,7 +7862,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 675618,
+      "views": 675795,
       "likes": 77,
       "dislikes": 7,
       "rating": 4.6,
@@ -8049,7 +8051,7 @@
         "Keyless",
         "Universal"
       ],
-      "views": 612645,
+      "views": 612646,
       "likes": 0,
       "dislikes": 3,
       "rating": 1,
@@ -8087,7 +8089,7 @@
         "Admin",
         "Fly"
       ],
-      "views": 612519,
+      "views": 612525,
       "likes": 24,
       "dislikes": 11,
       "rating": 3.4,
@@ -8454,7 +8456,7 @@
         "auto parry",
         "clash"
       ],
-      "views": 957715,
+      "views": 957716,
       "likes": 25,
       "dislikes": 7,
       "rating": 3.9,
@@ -8492,7 +8494,7 @@
         "drain gang",
         "drain"
       ],
-      "views": 937475,
+      "views": 937476,
       "likes": 2,
       "dislikes": 2,
       "rating": 2.5,
@@ -8530,7 +8532,7 @@
         "GUI",
         "Admin"
       ],
-      "views": 927821,
+      "views": 927823,
       "likes": 34,
       "dislikes": 6,
       "rating": 4.3,
@@ -8567,7 +8569,7 @@
         "Bladeball",
         "Keyless"
       ],
-      "views": 895562,
+      "views": 895563,
       "likes": 13,
       "dislikes": 8,
       "rating": 3.1,
@@ -8605,7 +8607,7 @@
         "free",
         "hub"
       ],
-      "views": 893215,
+      "views": 893216,
       "likes": 6,
       "dislikes": 4,
       "rating": 3,
@@ -8717,7 +8719,7 @@
         "Thunder",
         "Client"
       ],
-      "views": 860352,
+      "views": 860353,
       "likes": 30,
       "dislikes": 8,
       "rating": 3.9,
@@ -8755,7 +8757,7 @@
         "phantom forces",
         "skywars"
       ],
-      "views": 858756,
+      "views": 858758,
       "likes": 182,
       "dislikes": 14,
       "rating": 4.6,
@@ -8793,7 +8795,7 @@
         "script",
         "roblox"
       ],
-      "views": 849659,
+      "views": 849661,
       "likes": 6,
       "dislikes": 23,
       "rating": 1,
@@ -8943,7 +8945,7 @@
       "tags": [
         "Jailbreak"
       ],
-      "views": 801619,
+      "views": 801620,
       "likes": 14,
       "dislikes": 7,
       "rating": 3.3,
@@ -9019,7 +9021,7 @@
         "Mana",
         "Open Source"
       ],
-      "views": 785103,
+      "views": 785105,
       "likes": 7,
       "dislikes": 0,
       "rating": 5,
@@ -9163,7 +9165,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 522815,
+      "views": 522820,
       "likes": 451,
       "dislikes": 118,
       "rating": 4,
@@ -9200,7 +9202,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 146271,
+      "views": 146272,
       "likes": 338,
       "dislikes": 106,
       "rating": 3.8,
@@ -9236,7 +9238,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 240424,
+      "views": 240426,
       "likes": 289,
       "dislikes": 43,
       "rating": 4.4,
@@ -9348,7 +9350,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 414549,
+      "views": 414550,
       "likes": 195,
       "dislikes": 35,
       "rating": 4.2,
@@ -9608,7 +9610,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 11469,
+      "views": 11471,
       "likes": 139,
       "dislikes": 61,
       "rating": 3.5,
@@ -9664,6 +9666,41 @@
       ]
     },
     {
+      "id": "rscripts-6b2b2b7c5de77532e52723bf",
+      "slug": "rift-or-keyless-auto-tax-build-and-research-BtmJ",
+      "source": "rscripts",
+      "sourceLabel": "Rscripts",
+      "sourceUrl": "https://rscripts.net/script/rift-or-keyless-auto-tax-build-and-research-BtmJ",
+      "title": "Rift | *KEYLESS* Auto Tax, Build and Research",
+      "game": "Rise of Nations",
+      "gameImage": "https://rscripts.net/assets/games/2569453732-thumb-9704034bb172f3cc.webp",
+      "author": "synlol",
+      "authorVerified": true,
+      "verified": true,
+      "status": "working",
+      "premium": false,
+      "keyless": true,
+      "universal": false,
+      "tags": [
+        "Keyless"
+      ],
+      "views": 1,
+      "likes": 0,
+      "dislikes": 0,
+      "summary": "By purchasing, accessing, downloading, executing, or using any product, key, software, script, service, loader, website, API, or system provided by Rift Corporation (\"Rift\", \"we\", \"us\", or \"our\"), you agree to comply with these Terms of…",
+      "code": "--[[rscripts:analytics:start]]\n-- Script analytics (enabled by the creator on rscripts.net).\n-- Runs in its own thread and cannot affect the script below.\ntask.spawn(function()\n\tpcall(function()\n\t\tloadstring(game:HttpGet(\"https://rscripts.net/api/telemetry/v2/client.lua?s=6b2b2b7c5de77532e52723bf\"))()\n\tend)\nend)\n--[[rscripts:analytics:end]]\n\nloadstring(game:HttpGet(\"https://rifton.top/loader.lua\"))()",
+      "createdAt": "2026-12-23T02:01:32.195Z",
+      "updatedAt": "2026-12-23T02:01:32.195Z",
+      "categoryIds": [
+        "new"
+      ],
+      "glyph": "dice",
+      "colors": [
+        "#00F0FF",
+        "#0066FF"
+      ]
+    },
+    {
       "id": "rscripts-6b2b27be86dbd942538f0d72",
       "slug": "meme-defense-or-keyless-0WbD",
       "source": "rscripts",
@@ -9682,7 +9719,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 2,
+      "views": 9,
       "likes": 0,
       "dislikes": 0,
       "summary": "- Auto Join &amp; Start (Story / Infinite / Legend / Raid / Event / Meme Rift / Invasion) + Delay - Auto Challenge (Hourly / Daily / Weekly) + Ignore Modifiers + Skip Completed + Delay - Auto Invasion Rift Watcher &amp; Quick Enter (Inva…",
@@ -9717,7 +9754,7 @@
       "tags": [
         "Script"
       ],
-      "views": 15,
+      "views": 18,
       "likes": 1,
       "dislikes": 0,
       "summary": "voidware vape is one of the best bedwars scripth it was AUTO MINE KILL AURA BED DESTROY AIMBOT and everything you need It also has SKIN CHANGER AND SWORDS CHANGER",
@@ -9752,7 +9789,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 4,
+      "views": 8,
       "likes": 1,
       "dislikes": 0,
       "summary": "[+] Auto Farm Mobs [+] Auto Click [+] Auto Rank Up [+] Auto Put Stats [+] Auto Dungeon [+] Auto Open Stars [+] Auto Equip Best Pets [+] Auto Equip Best Avatar [+] Auto Unlock Gachas [+] Auto Roll Gachas [+] Auto Equip Best Token Gear [+]…",
@@ -9787,7 +9824,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 12,
+      "views": 13,
       "likes": 1,
       "dislikes": 0,
       "summary": "By purchasing, accessing, downloading, executing, or using any product, key, software, script, service, loader, website, API, or system provided by Rift Corporation (\"Rift\", \"we\", \"us\", or \"our\"), you agree to comply with these Terms of…",
@@ -9822,7 +9859,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 11,
+      "views": 13,
       "likes": 1,
       "dislikes": 0,
       "summary": "[ Multipliers ] • Speed Multiplier • Acceleration Rate [ Protection ] • Anti Police • Select Police Difficulty • Mute Police Sound • Anti Crash [ Radio ] • Music Volume • Music Sped • Mute Other Players Radios • Play Radio • Stop Play Ra…",
@@ -9857,7 +9894,7 @@
       "tags": [
         "Script"
       ],
-      "views": 17,
+      "views": 23,
       "likes": 0,
       "dislikes": 0,
       "summary": "+ Fast Battle + Auto Battle + Auto Main Quest / Side Quest + Auto Farm (Grass, Wild Eleons, Trainers, Apex Bosses) + Auto Catch (by Eleon, rarity, shiny) + Use Higher Tier Plates First + Swap Weakest when party is full + Auto Heal + Auto…",
@@ -9892,7 +9929,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 15,
+      "views": 16,
       "likes": 0,
       "dislikes": 0,
       "summary": "BDHUB • Pour &amp; Smack Hub v5 Made by brahimd11l A clean, smooth Black &amp; White hub for Pour &amp; Smack featuring a custom animated splash &amp; intro screen, 3 organized tabs ( Main , Tuning , Settings ), and full mobile + PC supp…",
@@ -9926,7 +9963,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 13,
+      "views": 14,
       "likes": 1,
       "dislikes": 0,
       "summary": "This is a V2, which works differently from source up. IMPORTANT: This may not work on every game as the v1 does. mostly works on newer anticheats. please dont scale more than 3 studs due overgoing that limit flaggs you for anticheats.",
@@ -9996,7 +10033,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 17,
+      "views": 18,
       "likes": 1,
       "dislikes": 0,
       "summary": "Unleash a nukeability with this one. a script purely made for chaos, fling, nuke, explode, rocket whatever you need. transform your train into a nuke and fly into others while maintaining ur cart lmao. has a semi working anti admin, plea…",
@@ -10031,7 +10068,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 12,
+      "views": 14,
       "likes": 0,
       "dislikes": 0,
       "summary": "This script is actively maintained — more features and updates will keep coming in the future. Combat • Combat Master (V) • Auto Parry • Perfect Block • Auto Attack • Auto Special • Auto Finish • Auto Weave (approach &amp; retreat dash)…",
@@ -10066,7 +10103,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 15,
+      "views": 16,
       "likes": 0,
       "dislikes": 0,
       "summary": "Features; - [-] Aimbot - [-] Show Fov - [-] Silent Aim - [-] Show Fov - [-] Triggerbot - [-] Show Fov - [-] Auto Shoot - [-] Auto Stop - [-] Auto Scope - [-] Auto Reload - [-] Auto Switch Weapon - [-] Knife Aura - [-] No Recoil - [-] No…",
@@ -10101,7 +10138,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 38,
+      "views": 39,
       "likes": 0,
       "dislikes": 0,
       "summary": "Eze Hub - fight in a town. Free and keyless. - Auto perfect dodge for punches, heavies and grabs - Auto punish and auto grab after a perfect dodge - Hitbox extender - Parkour reach, infinite wall run, no parkour cooldowns - Endless slide…",
@@ -10136,7 +10173,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 35,
+      "views": 37,
       "likes": 0,
       "dislikes": 0,
       "summary": "Eze Hub - Shinobi Origins. Free and keyless. - Auto quest, mission enemy farm and boss farm - Attack from above and use jutsus while farming - Retreats when your HP is low - Auto stats, skill tree and chakra - Kill aura, hitbox expander,…",
@@ -10171,49 +10208,13 @@
       "tags": [
         "Keyless"
       ],
-      "views": 31,
+      "views": 34,
       "likes": 0,
       "dislikes": 0,
       "summary": "Eze Hub - Road to Area 51. Free and keyless. - Auto collect salvage, munition, money and minigun ammo - Auto pick valuables into your backpack - Highlights valuables with their price - ESP for salvage, munition and money - Infinite sprin…",
       "code": "--[[rscripts:analytics:start]]\n-- Script analytics (enabled by the creator on rscripts.net).\n-- Runs in its own thread and cannot affect the script below.\ntask.spawn(function()\n\tpcall(function()\n\t\tloadstring(game:HttpGet(\"https://rscripts.net/api/telemetry/v2/client.lua?s=6b2b14221d7cde538046200d\"))()\n\tend)\nend)\n--[[rscripts:analytics:end]]\n\nloadstring(game:HttpGet(\"https://raw.githubusercontent.com/mechupacristopher-creator/lua/main/loader.lua\"))()",
       "createdAt": "2026-12-23T00:21:54.573Z",
       "updatedAt": "2026-12-23T00:21:54.573Z",
-      "categoryIds": [
-        "new"
-      ],
-      "glyph": "dice",
-      "colors": [
-        "#00F0FF",
-        "#0066FF"
-      ]
-    },
-    {
-      "id": "rscripts-6b2b132e1d7cde5380461e65",
-      "slug": "cqb-hell-script-keyless-sneekys-scripts-GnNs",
-      "source": "rscripts",
-      "sourceLabel": "Rscripts",
-      "sourceUrl": "https://rscripts.net/script/cqb-hell-script-keyless-sneekys-scripts-GnNs",
-      "title": "CQB Hell Script Keyless - sneeky's scripts",
-      "game": "CQB Hell [NEW MODES]",
-      "gameImage": "https://rscripts.net/assets/games/111267397030523-thumb-cface1294d11e8d8.webp",
-      "author": "sneakygoober",
-      "authorVerified": true,
-      "verified": true,
-      "status": "working",
-      "premium": false,
-      "keyless": true,
-      "universal": false,
-      "tags": [
-        "Keyless"
-      ],
-      "views": 30,
-      "likes": 2,
-      "dislikes": 1,
-      "rating": 3.3,
-      "summary": "This is a script for https://www.roblox.com/games/111267397030523/CQB-Hell . Features: Silent Aim, Wallbang, No Spread, and No Recoil. Please note that your executor must have a high sUNC.",
-      "code": "local blatant_keybind = Enum.KeyCode.B;\r\ngetgenv().sneeky_blatant = true;\r\ngetgenv().sneeky_silent_aim = true;\r\ngetgenv().sneeky_fov_size = 300;\r\ngetgenv().sneeky_wallcheck = false; -- Switch this to true if you don't want the silent aim to target people behind cover!\r\n(cloneref or function(i: Instance) return i; end)(game:GetService(\"UserInputService\")).InputBegan:Connect(function(io, gp) if gp then return; end; if io.KeyCode == blatant_keybind then getgenv().sneeky_blatant = not getgenv().sneeky_blatant; end; end);\r\nloadstring(game:HttpGet(\"https://sneekysscripts.uk/Scripts/CQB_Hell/main.luau\"))();",
-      "createdAt": "2026-12-23T00:17:50.117Z",
-      "updatedAt": "2026-12-23T00:22:52.308Z",
       "categoryIds": [
         "new"
       ],
@@ -10314,7 +10315,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 252518,
+      "views": 252519,
       "likes": 91,
       "dislikes": 33,
       "rating": 3.7,
@@ -10459,7 +10460,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 223845,
+      "views": 223847,
       "likes": 121,
       "dislikes": 47,
       "rating": 3.6,
@@ -10571,7 +10572,7 @@
       "tags": [
         "Keyless"
       ],
-      "views": 145026,
+      "views": 145027,
       "likes": 123,
       "dislikes": 13,
       "rating": 4.5,
@@ -10716,7 +10717,7 @@
       "tags": [
         "Mobile"
       ],
-      "views": 86373,
+      "views": 86374,
       "likes": 113,
       "dislikes": 28,
       "rating": 4,
