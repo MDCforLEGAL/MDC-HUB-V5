@@ -94,6 +94,8 @@ const SECRET_PATTERNS = [
   /\bSG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}\b/g,
   /\bSK[0-9a-f]{32}\b/g,
   /\bhf_[A-Za-z0-9]{20,}\b/g,
+  /\bgsk_[A-Za-z0-9]{20,}\b/g,
+  /\bxai-[A-Za-z0-9_-]{20,}\b/g,
   /\bkey-[0-9a-f]{32}\b/g,
   /\b(?:sk|npm|glpat|pypi)-[A-Za-z0-9_-]{20,}\b/g,
 ];
