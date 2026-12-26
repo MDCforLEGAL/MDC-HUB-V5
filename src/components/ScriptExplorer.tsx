@@ -11,6 +11,7 @@ import { SourceTabs } from "./SourceTabs";
 import { Reveal } from "./Reveal";
 import {
   ArrowRight,
+  Code2,
   Globe,
   Layers,
   Plus,
@@ -34,6 +35,7 @@ interface ScriptExplorerProps {
   onOpenScript: (script: ScriptEntry) => void;
   onNotify: (message: string) => void;
   onPublish: () => void;
+  onEditor: () => void;
 }
 
 const ALL_GAMES = "__all_games__";
@@ -69,6 +71,7 @@ export function ScriptExplorer({
   onOpenScript,
   onNotify,
   onPublish,
+  onEditor,
 }: ScriptExplorerProps) {
   const { t, locale } = useI18n();
   const { user } = useAuth();
@@ -384,6 +387,12 @@ export function ScriptExplorer({
             )}
           </div>
           <div className="flex items-center gap-2">
+            {user && (
+              <button type="button" onClick={onEditor} className="btn btn-secondary btn-sm">
+                <Code2 className="h-3 w-3" />
+                {t("explorer.editor")}
+              </button>
+            )}
             {user && (
               <button type="button" onClick={onPublish} className="btn btn-secondary btn-sm">
                 <Plus className="h-3 w-3" />

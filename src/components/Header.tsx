@@ -12,6 +12,7 @@ import { UserAvatar } from "./UserAvatar";
 import {
   ArrowUpRight,
   ChevronDown,
+  Code2,
   Download,
   Globe,
   LogOut,
@@ -34,9 +35,10 @@ const navItems = [
 interface HeaderProps {
   onAuth: (mode: "login" | "signup") => void;
   onPublish: () => void;
+  onEditor: () => void;
 }
 
-function AccountMenu() {
+function AccountMenu({ onEditor }: { onEditor: () => void }) {
   const { t } = useI18n();
   const { user, signOut, busy } = useAuth();
   const [open, setOpen] = useState(false);
@@ -121,6 +123,19 @@ function AccountMenu() {
             </span>
           </div>
 
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              onEditor();
+            }}
+            className="menu-item"
+          >
+            <Code2 className="h-3.5 w-3.5" />
+            {t("nav.editor")}
+          </button>
+
           <a role="menuitem" href="#/account" onClick={() => setOpen(false)} className="menu-item">
             <User className="h-3.5 w-3.5" />
             {t("nav.accountPage")}
@@ -145,7 +160,7 @@ function AccountMenu() {
   );
 }
 
-export function Header({ onAuth, onPublish }: HeaderProps) {
+export function Header({ onAuth, onPublish, onEditor }: HeaderProps) {
   const { t, locale, setLocale } = useI18n();
   const { user, signedIn, signOut, busy } = useAuth();
   const page = useSourcePage();
@@ -278,7 +293,7 @@ export function Header({ onAuth, onPublish }: HeaderProps) {
           )}
 
           {signedIn ? (
-            <AccountMenu />
+            <AccountMenu onEditor={onEditor} />
           ) : (
             <>
               <button
@@ -324,6 +339,23 @@ export function Header({ onAuth, onPublish }: HeaderProps) {
               </span>
               <span>{theme === "dark" ? t("nav.themeNight") : t("nav.themeLight")}</span>
             </button>
+
+            {signedIn && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onEditor();
+                }}
+                className="mobile-row"
+              >
+                <span className="flex items-center gap-2">
+                  <Code2 className="h-3.5 w-3.5" />
+                  {t("nav.editor")}
+                </span>
+                <span>→</span>
+              </button>
+            )}
 
             {signedIn && (
               <a

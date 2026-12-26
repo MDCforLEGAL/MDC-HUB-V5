@@ -365,3 +365,9 @@ export const BadgeCheck = (p: IconProps) => (
     <path d="m8.5 12 2.4 2.4 4.7-4.9" fill="none" stroke="#05090F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
+
+export const Trash = (p: IconProps) => (
+  <svg {...base} {...p}>
+    <path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5" />
+  </svg>
+);

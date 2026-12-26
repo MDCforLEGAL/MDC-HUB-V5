@@ -18,6 +18,7 @@ import { AccountPage } from "./components/AccountPage";
 import { AdsterraNativeBanner } from "./components/AdsterraNativeBanner";
 import { PublicProfilePage } from "./components/PublicProfilePage";
 import { LayoutPrompt } from "./components/LayoutPrompt";
+import { LuaEditorModal } from "./components/LuaEditorModal";
 import { IntroSplash } from "./components/IntroSplash";
 import { DiscordFloat } from "./components/DiscordFloat";
 import { PerformanceGuard } from "./components/PerformanceGuard";
@@ -44,6 +45,7 @@ export default function App() {
   const [authMode, setAuthMode] = useState<AuthMode | null>(null);
   const [secretOpen, setSecretOpen] = useState(false);
   const [publishOpen, setPublishOpen] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [layoutMode, setLayoutMode] = useState<LayoutMode | null>(null);
   const [introVisible, setIntroVisible] = useState(true);
@@ -64,6 +66,7 @@ export default function App() {
   const closeAuth = useCallback(() => setAuthMode(null), []);
   const closeSecret = useCallback(() => setSecretOpen(false), []);
   const closePublish = useCallback(() => setPublishOpen(false), []);
+  const closeEditor = useCallback(() => setEditorOpen(false), []);
   const closeRepoImport = useCallback(() => setRepoImportOpen(false), []);
   const finishIntro = useCallback(() => setIntroVisible(false), []);
 
@@ -169,7 +172,7 @@ export default function App() {
   }, [sourcePage]);
 
   const overlayOpen = Boolean(
-    activeScript || authMode || secretOpen || publishOpen || repoImportOpen,
+    activeScript || authMode || secretOpen || publishOpen || repoImportOpen || editorOpen,
   );
 
   useEffect(() => {
@@ -204,7 +207,11 @@ export default function App() {
 
   return (
     <div className="site-shell relative min-h-screen">
-      <Header onAuth={setAuthMode} onPublish={() => setPublishOpen(true)} />
+      <Header
+        onAuth={setAuthMode}
+        onPublish={() => setPublishOpen(true)}
+        onEditor={() => setEditorOpen(true)}
+      />
 
       <main>
         {accountPage ? (
@@ -243,6 +250,7 @@ export default function App() {
           onOpenScript={setActiveScript}
           onNotify={notify}
           onPublish={() => setPublishOpen(true)}
+          onEditor={() => setEditorOpen(true)}
         />
 
         {sourcePage === "all" && <CodeShowcase onNotify={notify} />}
@@ -283,6 +291,10 @@ export default function App() {
           onNotify={notify}
           onChanged={() => setRepoVersion((version) => version + 1)}
         />
+      )}
+
+      {editorOpen && (
+        <LuaEditorModal onClose={closeEditor} onNotify={notify} />
       )}
 
       {publishOpen && (
