@@ -18,6 +18,15 @@ interface PublishScriptModalProps {
 
 const inputClass = "field";
 
+function isHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 export function PublishScriptModal({ onClose, onPublished, onNotify }: PublishScriptModalProps) {
   const { t } = useI18n();
   const { signedIn, signIn, user } = useAuth();
@@ -26,6 +35,9 @@ export function PublishScriptModal({ onClose, onPublished, onNotify }: PublishSc
   const [title, setTitle] = useState("");
   const [game, setGame] = useState("");
   const [description, setDescription] = useState("");
+  const [link, setLink] = useState("");
+  const [premium, setPremium] = useState(false);
+  const [keyless, setKeyless] = useState(true);
   const [tags, setTags] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -60,6 +72,12 @@ export function PublishScriptModal({ onClose, onPublished, onNotify }: PublishSc
       return;
     }
 
+    const trimmedLink = link.trim();
+    if (trimmedLink && !isHttpUrl(trimmedLink)) {
+      setError(t("publish.invalidLink"));
+      return;
+    }
+
     setBusy(true);
     setError(null);
 
@@ -70,6 +88,9 @@ export function PublishScriptModal({ onClose, onPublished, onNotify }: PublishSc
         game: game.trim(),
         description: description.trim(),
         code,
+        link: trimmedLink,
+        premium,
+        keyless,
         tags: tags
           .split(",")
           .map((tag) => tag.trim())
@@ -235,6 +256,74 @@ export function PublishScriptModal({ onClose, onPublished, onNotify }: PublishSc
               className={inputClass}
             />
           </label>
+
+          <label className="mt-3 block">
+            <span className="field-label mb-1.5">
+              {t("publish.link")}
+            </span>
+            <input
+              value={link}
+              onChange={(event) => setLink(event.target.value)}
+              placeholder={t("publish.linkPlaceholder")}
+              maxLength={400}
+              inputMode="url"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              className={inputClass}
+            />
+          </label>
+
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <div>
+              <span className="field-label mb-1.5 block">{t("publish.pricing")}</span>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { value: false, label: t("publish.free") },
+                  { value: true, label: t("publish.paid") },
+                ].map((option) => (
+                  <button
+                    key={option.label}
+                    type="button"
+                    onClick={() => setPremium(option.value)}
+                    aria-pressed={premium === option.value}
+                    className={cn(
+                      "border px-3 py-2 text-[11.5px] font-medium transition-colors",
+                      premium === option.value
+                        ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                        : "border-[var(--line)] bg-[var(--surface-2)] text-[var(--ink-soft)] hover:border-[var(--line-strong)]",
+                    )}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <span className="field-label mb-1.5 block">{t("publish.access")}</span>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { value: true, label: t("publish.keyless") },
+                  { value: false, label: t("publish.key") },
+                ].map((option) => (
+                  <button
+                    key={option.label}
+                    type="button"
+                    onClick={() => setKeyless(option.value)}
+                    aria-pressed={keyless === option.value}
+                    className={cn(
+                      "border px-3 py-2 text-[11.5px] font-medium transition-colors",
+                      keyless === option.value
+                        ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                        : "border-[var(--line)] bg-[var(--surface-2)] text-[var(--ink-soft)] hover:border-[var(--line-strong)]",
+                    )}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
 
           <label className="mt-3 block">
             <span className="field-label mb-1.5">

@@ -30,12 +30,12 @@ export function ScriptCard({ script, onOpen, onNotify }: ScriptCardProps) {
   const working = script.status === "working";
   const authorLabel = script.authorUsername || script.author;
   const updatedLabel = script.updatedAt ? timeAgo(script.updatedAt, locale) : script.updated;
-  const categoryLabel =
-    script.source && script.source !== "mdc"
-      ? script.universal
-        ? t("card.universal")
-        : t("card.gameScript")
-      : script.category;
+  const externalSource = script.source === "scriptblox" || script.source === "rscripts";
+  const categoryLabel = externalSource
+    ? script.universal
+      ? t("card.universal")
+      : t("card.gameScript")
+    : script.category;
 
   return (
     <article className={cn("script-card", working ? "is-working" : "is-patched")}>
@@ -60,7 +60,7 @@ export function ScriptCard({ script, onOpen, onNotify }: ScriptCardProps) {
             <p className="script-card__game">{script.game}</p>
             <p className="script-card__kicker">
               {categoryLabel}
-              {script.source && script.source !== "mdc" ? ` / ${script.sourceLabel}` : ""}
+              {externalSource ? ` / ${script.sourceLabel}` : ""}
             </p>
           </div>
         </div>

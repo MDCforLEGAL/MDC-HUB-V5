@@ -75,8 +75,8 @@ export function ScriptExplorer({
   const [status, setStatus] = useState<StatusFilter>("all");
   const [game, setGame] = useState(ALL_GAMES);
   const [category, setCategory] = useState("all");
-  const [visibleCount, setVisibleCount] = useState(6);
-  const [autoLoad, setAutoLoad] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(12);
+  const [autoLoad, setAutoLoad] = useState(true);
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const autoTriggeredRef = useRef(false);
 
@@ -151,7 +151,7 @@ export function ScriptExplorer({
   const visibleScripts = filtered.slice(0, visibleCount);
   const hasMore = filtered.length > visibleCount;
   const loadMore = useCallback(() => {
-    setVisibleCount((count) => Math.min(count + 6, filtered.length));
+    setVisibleCount((count) => Math.min(count + 24, filtered.length));
   }, [filtered.length]);
   const activeCategory = categories.find((item) => item.id === category);
   const activeCategoryLabel = activeCategory ? categoryLabel(activeCategory) : "";
@@ -159,7 +159,7 @@ export function ScriptExplorer({
     status !== "all" || game !== ALL_GAMES || category !== "all" || query.trim().length > 0;
 
   useEffect(() => {
-    setVisibleCount(6);
+    setVisibleCount(12);
     autoTriggeredRef.current = false;
   }, [category, game, query, scripts.length, status]);
 
@@ -434,7 +434,7 @@ export function ScriptExplorer({
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               )}
-              {filtered.length > 6 && (
+              {filtered.length > 12 && (
                 <button
                   type="button"
                   onClick={() => {
@@ -454,7 +454,7 @@ export function ScriptExplorer({
               )}
             </div>
             <div ref={loadMoreRef} aria-hidden="true" className="h-px w-full" />
-            {filtered.length <= visibleCount && filtered.length > 6 && (
+            {filtered.length <= visibleCount && filtered.length > 12 && (
               <p className="font-mono text-[0.55rem] uppercase tracking-[0.08em] text-[var(--faint)]">
                 {t("explorer.allShown")}
               </p>

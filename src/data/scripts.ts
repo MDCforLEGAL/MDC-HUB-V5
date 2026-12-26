@@ -26,6 +26,7 @@ export interface ScriptEntry {
   source?: ScriptSource;
   sourceLabel?: string;
   sourceUrl?: string;
+  link?: string;
   gameImage?: string;
   likes?: number;
   views?: number;

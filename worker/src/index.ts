@@ -568,6 +568,9 @@ async function handleCommunityCreate(request: Request, env: Env): Promise<Respon
   const game = field(payload, "game", 80);
   const description = field(payload, "description", 600);
   const code = field(payload, "code", 80_000);
+  const link = field(payload, "link", 400);
+  const premium = (payload as { premium?: unknown }).premium === true;
+  const keyless = (payload as { keyless?: unknown }).keyless !== false;
 
   if (title.length < 3 || game.length < 2 || code.length < 10) {
     return apiError(
@@ -576,6 +579,15 @@ async function handleCommunityCreate(request: Request, env: Env): Promise<Respon
       request,
       env,
       "Game, script name and script code are required.",
+    );
+  }
+  if (link && !isHttpUrl(link)) {
+    return apiError(
+      "invalid_link",
+      400,
+      request,
+      env,
+      "Script link must start with http:// or https://.",
     );
   }
 
@@ -612,6 +624,9 @@ async function handleCommunityCreate(request: Request, env: Env): Promise<Respon
     description,
     code,
     tags: scriptTags(payload),
+    link,
+    premium,
+    keyless,
     now,
   });
 

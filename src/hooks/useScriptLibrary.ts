@@ -25,6 +25,7 @@ export interface ScriptLibrary {
 type Snapshot = Omit<ScriptLibrary, "reload">;
 
 const REFRESH_MS = 5 * 60 * 1000;
+const LOAD_TIMEOUT_MS = 30_000;
 const COMMUNITY_ID = "community";
 
 const GLYPHS: ScriptEntry["glyph"][] = [
@@ -142,6 +143,7 @@ function communityToEntry(script: CommunityScript): ScriptEntry {
       ? script.description
       : `${script.game} için ${author} tarafından MDC HUB'da paylaşılan script.`;
   const tags = Array.isArray(script.tags) ? script.tags.slice(0, 3) : [];
+  const keyless = script.keyless !== false;
 
   return {
     id: script.id,
@@ -153,7 +155,7 @@ function communityToEntry(script: CommunityScript): ScriptEntry {
     authorRole: script.author?.role,
     verified: Boolean(script.author?.verified),
     status: "working",
-    premium: false,
+    premium: Boolean(script.premium),
     tags,
     rating: 0,
     downloads: formatCompact(0, "en"),
@@ -165,9 +167,11 @@ function communityToEntry(script: CommunityScript): ScriptEntry {
     code: script.code,
     source: official ? "mdc" : "community",
     sourceLabel: official ? "MDC" : "Community",
+    sourceUrl: undefined,
+    link: isHttpUrl(script.link) ? script.link : undefined,
     likes: Number.isFinite(script.likes) ? script.likes : 0,
     views: 0,
-    keyless: true,
+    keyless,
     universal: false,
     categoryIds: [official ? "mdc" : COMMUNITY_ID],
     slug: script.id,
@@ -259,7 +263,7 @@ export function useScriptLibrary(): ScriptLibrary {
 
   useEffect(() => {
     const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 15_000);
+    const timeout = window.setTimeout(() => controller.abort(), LOAD_TIMEOUT_MS);
     let mounted = true;
 
     const load = async () => {
@@ -285,9 +289,16 @@ export function useScriptLibrary(): ScriptLibrary {
             : [];
         const response = libraryResult.status === "fulfilled" ? libraryResult.value : null;
 
+        let payload: unknown = null;
         if (response && response.ok && response.headers.get("content-type")?.includes("application/json")) {
-          const payload: unknown = await response.json();
+          try {
+            payload = await response.json();
+          } catch {
+            payload = null;
+          }
+        }
 
+        if (response) {
           if (isRecord(payload) && Array.isArray(payload.scripts)) {
             const liveScripts = payload.scripts.filter(isLiveScript);
 

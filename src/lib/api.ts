@@ -273,6 +273,9 @@ export interface CommunityScript {
   description: string;
   code: string;
   tags: string[];
+  link: string;
+  premium: boolean;
+  keyless: boolean;
   createdAt: string;
   updatedAt: string;
   author: PublicAuthor;
@@ -295,6 +298,9 @@ export interface PublishScriptInput {
   description: string;
   code: string;
   tags: string[];
+  link: string;
+  premium: boolean;
+  keyless: boolean;
 }
 
 export async function publishCommunityScript(

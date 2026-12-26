@@ -1,14 +1,31 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 
 const SCRIPTBLOX = "https://scriptblox.com";
 const RSCRIPTS = "https://api.rscripts.net";
 const OUTPUT = "public/data/scripts.json";
-const PER_CATEGORY = 20;
-const PAGES_PER_CATEGORY = 3;
-const MAX_TOTAL = 240;
-const MAX_CODE_LENGTH = 80_000;
-const REQUEST_GAP_MS = 160;
+const CACHE_INPUTS = [OUTPUT, "data/scripts.json"];
+
+// ScriptBlox returns at most 20 scripts per page. Every run refreshes page 1
+// of each category (so new releases appear immediately) and walks a rotating
+// window of deeper pages, so the whole catalog is covered over time instead of
+// stopping at the same first page forever.
+const PAGE_SIZE = 20;
+const ROTATING_PAGES_PER_CATEGORY = 4;
+const MAX_ROTATING_PAGES = 250;
+const RSCRIPTS_PAGE_LIMIT = 16;
+const RSCRIPTS_ROTATING_PAGES = 2;
+const MAX_RSCRIPTS_ROTATING_PAGES = 60;
+
+const MAX_NEW_DETAILS_PER_RUN = 80;
+const MAX_NEW_RSCRIPTS_PER_RUN = 40;
+const DETAIL_CONCURRENCY = 4;
+
+const MAX_CODE_LENGTH = 250_000;
+// Keeps the static library file loadable in a browser while still rotating in
+// fresh scripts and removing the oldest entries when the guard is reached.
+const MAX_LIBRARY_SCRIPTS = 2000;
+const REQUEST_GAP_MS = 120;
 
 const CATEGORIES = [
   {
@@ -58,6 +75,7 @@ const errors = [];
 const detailFailures = [];
 let skippedLargeCode = 0;
 let lastRequestAt = 0;
+let successfulRequests = 0;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -85,7 +103,10 @@ async function request(url, options = {}, attempt = 0) {
     throw error;
   }
 
-  if (response.ok) return response;
+  if (response.ok) {
+    successfulRequests += 1;
+    return response;
+  }
 
   if ((response.status === 429 || response.status >= 500) && attempt < 2) {
     await sleep(1_200 * (attempt + 1));
@@ -101,8 +122,7 @@ async function requestJson(url, options = {}) {
   const type = response.headers.get("content-type") ?? "";
   if (!type.includes("json")) {
     // Sources sometimes answer with an HTML holding page instead of their API
-    // (ScriptBlox serves "Coming Soon" while it is down). Fail loudly instead
-    // of writing an empty or broken library file.
+    // (ScriptBlox serves "Coming Soon" while it is down).
     const text = await response.text();
     const snippet = text.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 90);
     throw new Error(`non-JSON response from ${new URL(url).host} (source offline?): ${snippet}`);
@@ -181,7 +201,7 @@ function scriptbloxCategory(id, page = 1) {
 
   const params = new URLSearchParams({
     page: String(page),
-    max: String(PER_CATEGORY),
+    max: String(PAGE_SIZE),
     mode: "free",
   });
 
@@ -250,23 +270,15 @@ async function scriptbloxDetail(slug) {
   }
 }
 
-function normalizeScriptblox(item, detail, categoryId) {
+function scriptbloxFields(item, detail, categoryId) {
   const merged = { ...item, ...(detail ?? {}) };
   const slug = stringValue(merged.slug) || stringValue(item.slug);
-  const code = stringValue(merged.script);
-  if (!code) return null;
-  if (code.length > MAX_CODE_LENGTH) {
-    skippedLargeCode += 1;
-    return null;
-  }
-
   const game = merged.game && typeof merged.game === "object" ? merged.game : {};
   const gameName = stringValue(game.name) || "Roblox";
-  const owner = merged.owner && typeof merged.owner === "object" ? merged.owner : {};
-  const author = stringValue(owner.username) || "ScriptBlox";
   const keyless = merged.key === false || merged.keyless === true;
   const universal = Boolean(merged.isUniversal);
-  const premium = merged.scriptType === "paid" || Boolean(merged.isPaid);
+  const premium =
+    merged.scriptType === "paid" || Boolean(merged.isPaid) || merged.stPaid === true;
   const patched = Boolean(merged.isPatched) || categoryId === "patched";
   const likes = numberValue(merged.likeCount ?? merged.likes);
   const dislikes = numberValue(merged.dislikeCount ?? merged.dislikes);
@@ -276,55 +288,109 @@ function normalizeScriptblox(item, detail, categoryId) {
     premium,
     fallback: premium ? ["Premium"] : ["Script"],
   });
-  const summary =
-    trimSummary(merged.features) ||
-    trimSummary(merged.description) ||
-    `${gameName} için ${author} tarafından ScriptBlox'ta paylaşılan script.`;
   const updatedAt =
     stringValue(merged.lastBump) ||
+    stringValue(merged.lastUpdate) ||
     stringValue(merged.updatedAt) ||
     stringValue(merged.createdAt) ||
     new Date().toISOString();
 
-  if (!slug) return null;
+  return {
+    slug,
+    gameName,
+    gameImage: absoluteImage(game.imageUrl ?? merged.image, SCRIPTBLOX),
+    keyless,
+    universal,
+    premium,
+    patched,
+    likes,
+    dislikes,
+    tags,
+    updatedAt,
+  };
+}
+
+function normalizeScriptblox(item, detail, categoryId) {
+  const merged = { ...item, ...(detail ?? {}) };
+  const fields = scriptbloxFields(item, detail, categoryId);
+  if (!fields.slug) return null;
+
+  const code = stringValue(merged.script);
+  if (!code) return null;
+  if (code.length > MAX_CODE_LENGTH) {
+    skippedLargeCode += 1;
+    return null;
+  }
+
+  const owner = merged.owner && typeof merged.owner === "object" ? merged.owner : {};
+  const author = stringValue(owner.username) || "ScriptBlox";
+  const title = stringValue(merged.title) || "İsimsiz script";
+  const summary =
+    trimSummary(merged.features) ||
+    trimSummary(merged.description) ||
+    `${fields.gameName} için ${author} tarafından ScriptBlox'ta paylaşılan script.`;
 
   return {
-    id: `scriptblox-${stringValue(merged._id) || slug}`,
-    slug,
+    id: `scriptblox-${stringValue(merged._id) || fields.slug}`,
+    slug: fields.slug,
     source: "scriptblox",
     sourceLabel: "ScriptBlox",
-    sourceUrl: `${SCRIPTBLOX}/script/${encodeURIComponent(slug)}`,
-    title: stringValue(merged.title) || "İsimsiz script",
-    game: gameName,
-    gameImage: absoluteImage(game.imageUrl ?? merged.image, SCRIPTBLOX),
+    sourceUrl: `${SCRIPTBLOX}/script/${encodeURIComponent(fields.slug)}`,
+    title,
+    game: fields.gameName,
+    gameImage: fields.gameImage,
     author,
     authorVerified: Boolean(owner.verified),
     verified: Boolean(merged.verified),
-    status: patched ? "patched" : "working",
-    premium,
-    keyless,
-    universal,
-    tags,
+    status: fields.patched ? "patched" : "working",
+    premium: fields.premium,
+    keyless: fields.keyless,
+    universal: fields.universal,
+    tags: fields.tags,
     views: numberValue(merged.views),
-    likes,
-    dislikes,
-    rating: computeRating(likes, dislikes),
+    likes: fields.likes,
+    dislikes: fields.dislikes,
+    rating: computeRating(fields.likes, fields.dislikes),
     summary,
     code,
     createdAt: stringValue(merged.createdAt) || undefined,
-    updatedAt,
+    updatedAt: fields.updatedAt,
     categoryIds: [categoryId],
-    glyph: glyphFor(gameName, stringValue(merged.title), tags),
-    colors: patched ? ["#B33A3A", "#4A0000"] : ["#00F0FF", "#0066FF"],
+    glyph: glyphFor(fields.gameName, title, fields.tags),
+    colors: fields.patched ? ["#B33A3A", "#4A0000"] : ["#00F0FF", "#0066FF"],
   };
+}
+
+/** Updates an already cached script from the cheaper list payload. */
+function refreshScriptblox(existing, item, categoryId) {
+  const fields = scriptbloxFields(item, null, categoryId);
+  const title = stringValue(item.title);
+  if (title) existing.title = title;
+  if (fields.gameName) existing.game = fields.gameName;
+  if (fields.gameImage) existing.gameImage = fields.gameImage;
+  existing.views = numberValue(item.views);
+  existing.verified = Boolean(item.verified);
+  existing.premium = fields.premium;
+  existing.keyless = fields.keyless;
+  existing.universal = fields.universal;
+  existing.status = fields.patched ? "patched" : "working";
+  existing.tags = normalizeTags(existing.tags, {
+    keyless: fields.keyless,
+    universal: fields.universal,
+    premium: fields.premium,
+    fallback: fields.premium ? ["Premium"] : ["Script"],
+  });
+  existing.updatedAt = fields.updatedAt;
+  existing.colors = fields.patched ? ["#B33A3A", "#4A0000"] : ["#00F0FF", "#0066FF"];
+  if (!existing.categoryIds.includes(categoryId)) existing.categoryIds.push(categoryId);
 }
 
 const RELAXABLE_RSCRIPTS_CATEGORIES = new Set(["keyless", "verified"]);
 
-function rscriptsCategoryParams(id) {
+function rscriptsCategoryParams(id, page = 1) {
   const params = new URLSearchParams({
-    page: "1",
-    limit: String(Math.min(PER_CATEGORY, 16)),
+    page: String(page),
+    limit: String(RSCRIPTS_PAGE_LIMIT),
     includeScript: "true",
     freeOnly: "true",
   });
@@ -357,10 +423,10 @@ function rscriptsCategoryParams(id) {
 // noKeySystem/verifiedOnly are documented, but Rscripts' filtered list queries
 // intermittently answer 500 INTERNAL_ERROR. Keep the plain trending feed as a
 // fallback and filter it here so these categories still fill up.
-function rscriptsFallbackParams() {
+function rscriptsFallbackParams(page = 1) {
   return new URLSearchParams({
-    page: "1",
-    limit: String(Math.min(PER_CATEGORY, 16)),
+    page: String(page),
+    limit: String(RSCRIPTS_PAGE_LIMIT),
     includeScript: "true",
     sort: "trending",
   });
@@ -383,8 +449,8 @@ async function rscriptsCategoryItems(id, params, headers) {
     return await fetchRscriptsList(params, headers);
   } catch (error) {
     if (!RELAXABLE_RSCRIPTS_CATEGORIES.has(id)) throw error;
-    const items = (await fetchRscriptsList(rscriptsFallbackParams(), headers)).filter((item) =>
-      matchesRscriptsCategory(item, id),
+    const items = (await fetchRscriptsList(rscriptsFallbackParams(params.get("page") ?? 1), headers)).filter(
+      (item) => matchesRscriptsCategory(item, id),
     );
     console.log(
       `Rscripts ${id}: filtered query failed, used locally filtered fallback (${items.length} script(s))`,
@@ -453,53 +519,87 @@ function normalizeRscripts(item, categoryId) {
   };
 }
 
-async function collectRscripts(key, addScript) {
-  const headers = {
-    Authorization: `Bearer ${key}`,
-    accept: "application/json",
-  };
+function refreshRscripts(existing, item, categoryId) {
+  const game = item.game && typeof item.game === "object" ? item.game : {};
+  const creator = item.creator && typeof item.creator === "object" ? item.creator : {};
+  const title = stringValue(item.title);
+  if (title) existing.title = title;
+  if (game.title) existing.game = stringValue(game.title);
+  const image = absoluteImage(game.thumbnailUrl ?? game.logoUrl, "https://rscripts.net");
+  if (image) existing.gameImage = image;
+  existing.views = numberValue(item.views);
+  existing.likes = numberValue(item.likes);
+  existing.dislikes = numberValue(item.dislikes);
+  existing.rating = computeRating(existing.likes, existing.dislikes);
+  existing.verified = Boolean(creator.isVerified);
+  existing.authorVerified = existing.verified;
+  existing.premium = Boolean(item.isPaid);
+  existing.keyless = item.isKeySystem !== true;
+  existing.universal = Boolean(item.isUniversal);
+  existing.status = item.isPatched ? "patched" : "working";
+  existing.updatedAt =
+    stringValue(item.lastUpdatedAt) ||
+    stringValue(item.createdAt) ||
+    existing.updatedAt;
+  existing.tags = normalizeTags(existing.tags, {
+    keyless: existing.keyless,
+    universal: existing.universal,
+    premium: existing.premium,
+    fallback: item.isMobileReady ? ["Mobile"] : ["Script"],
+  });
+  if (!existing.categoryIds.includes(categoryId)) existing.categoryIds.push(categoryId);
+}
 
-  for (const category of CATEGORIES) {
-    const params = rscriptsCategoryParams(category.id);
-    if (!params) continue;
+async function mapLimit(items, limit, worker) {
+  let index = 0;
+  const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (index < items.length) {
+      const current = items[index];
+      index += 1;
+      await worker(current);
+    }
+  });
+  await Promise.all(runners);
+}
 
+function rotatingPages(cursor, slug, count, maxPage) {
+  const pages = [1];
+  if (maxPage <= 1) return pages;
+
+  const span = maxPage - 1;
+  const start = 2 + ((cursor * count + slug * 17) % span);
+  for (let offset = 0; offset < count; offset += 1) {
+    const page = 2 + ((start - 2 + offset) % span);
+    if (!pages.includes(page)) pages.push(page);
+  }
+  return pages;
+}
+
+async function readExistingLibrary() {
+  for (const path of CACHE_INPUTS) {
+    if (!existsSync(path)) continue;
     try {
-      const items = await rscriptsCategoryItems(category.id, params, headers);
-
-      for (const item of items) {
-        let script = normalizeRscripts(item, category.id);
-        if (!script) continue;
-
-        if (!script.code && item.rawScript) {
-          try {
-            script = {
-              ...script,
-              code: stringValue(await requestText(String(item.rawScript))),
-            };
-          } catch (error) {
-            detailFailures.push(
-              `rscripts ${script.slug}: ${error instanceof Error ? error.message : error}`,
-            );
-          }
-        }
-
-        if (!script.code || script.code.length > MAX_CODE_LENGTH) {
-          if (script.code.length > MAX_CODE_LENGTH) skippedLargeCode += 1;
-          continue;
-        }
-
-        addScript(script);
+      const parsed = JSON.parse(await readFile(path, "utf8"));
+      if (parsed && Array.isArray(parsed.scripts)) {
+        return {
+          scripts: parsed.scripts.filter(
+            (script) => script && typeof script.id === "string" && typeof script.code === "string",
+          ),
+          cursor: Number.isFinite(parsed.cursor) ? parsed.cursor : 0,
+        };
       }
     } catch (error) {
-      errors.push(
-        `Rscripts ${category.id}: ${error instanceof Error ? error.message : error}`,
-      );
+      console.warn(`Could not read cached library ${path}: ${error instanceof Error ? error.message : error}`);
     }
   }
+  return { scripts: [], cursor: 0 };
 }
 
 async function main() {
-  const scripts = new Map();
+  const cached = await readExistingLibrary();
+  const scripts = new Map(cached.scripts.map((script) => [script.id, { ...script }]));
+  const cursor = cached.cursor;
+  const seenThisRun = new Set();
 
   const addScript = (script) => {
     const existing = scripts.get(script.id);
@@ -520,33 +620,48 @@ async function main() {
     }
   };
 
-  for (const category of CATEGORIES) {
-    let added = 0;
+  const pendingNew = new Map();
+  const queueNew = (item, categoryId) => {
+    const id = `scriptblox-${stringValue(item?._id) || stringValue(item?.slug)}`;
+    if (!id || id === "scriptblox-") return;
+    const existing = pendingNew.get(id);
+    if (existing) {
+      if (!existing.categoryIds.includes(categoryId)) existing.categoryIds.push(categoryId);
+      return;
+    }
+    pendingNew.set(id, { item, categoryIds: [categoryId] });
+  };
 
-    for (let page = 1; page <= PAGES_PER_CATEGORY; page += 1) {
-      if (scripts.size >= MAX_TOTAL) break;
+  for (const [categoryIndex, category] of CATEGORIES.entries()) {
+    const pages = rotatingPages(
+      cursor,
+      categoryIndex,
+      ROTATING_PAGES_PER_CATEGORY,
+      MAX_ROTATING_PAGES,
+    );
 
+    for (const page of pages) {
       try {
         const payload = await scriptbloxCategory(category.id, page);
         const items = Array.isArray(payload?.result?.scripts)
           ? payload.result.scripts
           : [];
+        if (items.length === 0) continue;
 
-        if (items.length === 0) break;
-
-        for (const item of items.slice(0, PER_CATEGORY)) {
-          if (scripts.size >= MAX_TOTAL) break;
+        for (const item of items.slice(0, PAGE_SIZE)) {
           const slug = stringValue(item?.slug);
           if (!slug) continue;
-          const detail = await scriptbloxDetail(slug);
-          const script = normalizeScriptblox(item, detail, category.id);
-          if (script) {
-            addScript(script);
-            added += 1;
+          const id = `scriptblox-${stringValue(item?._id) || slug}`;
+          const existing = scripts.get(id);
+          if (existing) {
+            seenThisRun.add(id);
+            refreshScriptblox(existing, item, category.id);
+            continue;
           }
+          queueNew(item, category.id);
         }
 
-        if (items.length < PER_CATEGORY) break;
+        if (items.length < PAGE_SIZE) break;
       } catch (error) {
         errors.push(
           `ScriptBlox ${category.id} p${page}: ${error instanceof Error ? error.message : error}`,
@@ -555,12 +670,109 @@ async function main() {
       }
     }
 
-    console.log(`ScriptBlox ${category.id}: ${added} new script(s)`);
+    console.log(`ScriptBlox ${category.id}: scanned pages ${pages.join(",")}`);
   }
 
+  const newCandidates = Array.from(pendingNew.values())
+    .filter((entry) => !scripts.has(`scriptblox-${stringValue(entry.item?._id) || stringValue(entry.item?.slug)}`))
+    .sort((a, b) => {
+      const aNew = a.categoryIds.includes("new") ? 1 : 0;
+      const bNew = b.categoryIds.includes("new") ? 1 : 0;
+      if (aNew !== bNew) return bNew - aNew;
+      const aTime = Date.parse(stringValue(a.item?.createdAt)) || 0;
+      const bTime = Date.parse(stringValue(b.item?.createdAt)) || 0;
+      return bTime - aTime;
+    })
+    .slice(0, MAX_NEW_DETAILS_PER_RUN);
+
+  let addedScriptblox = 0;
+  await mapLimit(newCandidates, DETAIL_CONCURRENCY, async (entry) => {
+    const slug = stringValue(entry.item?.slug);
+    if (!slug) return;
+    const detail = await scriptbloxDetail(slug);
+    const script = normalizeScriptblox(entry.item, detail, entry.categoryIds[0]);
+    if (!script) return;
+    for (const categoryId of entry.categoryIds) {
+      if (!script.categoryIds.includes(categoryId)) script.categoryIds.push(categoryId);
+    }
+    addScript(script);
+    seenThisRun.add(script.id);
+    addedScriptblox += 1;
+  });
+  console.log(`ScriptBlox new scripts added: ${addedScriptblox} (${pendingNew.size} queued)`);
+
   const rscriptsKey = (process.env.RSCRIPTS_API_KEY ?? "").trim();
+  let addedRscripts = 0;
   if (rscriptsKey) {
-    await collectRscripts(rscriptsKey, addScript);
+    const headers = {
+      Authorization: `Bearer ${rscriptsKey}`,
+      accept: "application/json",
+    };
+
+    for (const [categoryIndex, category] of CATEGORIES.entries()) {
+      const firstParams = rscriptsCategoryParams(category.id);
+      if (!firstParams) continue;
+
+      const pages = rotatingPages(
+        cursor,
+        categoryIndex + 7,
+        RSCRIPTS_ROTATING_PAGES,
+        MAX_RSCRIPTS_ROTATING_PAGES,
+      );
+
+      try {
+        for (const page of pages) {
+          const params = rscriptsCategoryParams(category.id, page);
+          if (!params) continue;
+          const items = await rscriptsCategoryItems(category.id, params, headers);
+          if (items.length === 0) continue;
+
+          for (const item of items) {
+            if (item?.isPaid === true) continue;
+            const slug = stringValue(item?.slug);
+            if (!slug) continue;
+            const id = `rscripts-${stringValue(item?.id) || slug}`;
+            const existing = scripts.get(id);
+            if (existing) {
+              seenThisRun.add(id);
+              refreshRscripts(existing, item, category.id);
+              continue;
+            }
+            if (addedRscripts >= MAX_NEW_RSCRIPTS_PER_RUN) continue;
+
+            let script = normalizeRscripts(item, category.id);
+            if (!script) continue;
+
+            if (!script.code && item.rawScript) {
+              try {
+                script = {
+                  ...script,
+                  code: stringValue(await requestText(String(item.rawScript))),
+                };
+              } catch (error) {
+                detailFailures.push(
+                  `rscripts ${script.slug}: ${error instanceof Error ? error.message : error}`,
+                );
+              }
+            }
+
+            if (!script.code) continue;
+            if (script.code.length > MAX_CODE_LENGTH) {
+              skippedLargeCode += 1;
+              continue;
+            }
+
+            addScript(script);
+            seenThisRun.add(script.id);
+            addedRscripts += 1;
+          }
+        }
+      } catch (error) {
+        errors.push(
+          `Rscripts ${category.id}: ${error instanceof Error ? error.message : error}`,
+        );
+      }
+    }
   } else {
     console.log("Rscripts skipped: RSCRIPTS_API_KEY is not set");
   }
@@ -569,15 +781,27 @@ async function main() {
     if (errors.length > 0) {
       console.error(`Source errors:\n- ${errors.join("\n- ")}`);
     }
-    if (existsSync(OUTPUT)) {
-      // Never overwrite a working library with an empty one when every source
-      // is temporarily unreachable. Fail loudly so the workflow is not green
-      // while the live library silently stops updating.
-      throw new Error(
-        `No scripts collected from any source; kept the existing ${OUTPUT} without deploying a sync.`,
-      );
-    }
     throw new Error("No scripts were collected from any source");
+  }
+
+  // Keep rotating fresh entries in while removing only the stalest ScriptBlox
+  // rows once the static library guard is reached. Rscripts rows stay.
+  if (scripts.size > MAX_LIBRARY_SCRIPTS) {
+    const evictable = Array.from(scripts.values())
+      .filter((script) => script.source === "scriptblox" && !seenThisRun.has(script.id))
+      .sort((a, b) => (Date.parse(a.updatedAt) || 0) - (Date.parse(b.updatedAt) || 0));
+    let excess = scripts.size - MAX_LIBRARY_SCRIPTS;
+    for (const script of evictable) {
+      if (excess <= 0) break;
+      scripts.delete(script.id);
+      excess -= 1;
+    }
+  }
+
+  if (successfulRequests === 0 && cached.scripts.length > 0) {
+    console.warn("All sources failed; kept the existing library unchanged.");
+    if (errors.length > 0) console.warn(`Source errors:\n- ${errors.join("\n- ")}`);
+    return;
   }
 
   const allScripts = Array.from(scripts.values());
@@ -588,9 +812,7 @@ async function main() {
 
   const sourceDefs = [
     { id: "scriptblox", label: "ScriptBlox", url: "https://scriptblox.com" },
-    ...(rscriptsKey
-      ? [{ id: "rscripts", label: "Rscripts", url: "https://rscripts.net" }]
-      : []),
+    { id: "rscripts", label: "Rscripts", url: "https://rscripts.net" },
   ];
   const sources = sourceDefs
     .map((source) => ({
@@ -601,6 +823,7 @@ async function main() {
 
   const library = {
     generatedAt: new Date().toISOString(),
+    cursor: cursor + 1,
     sources,
     categories,
     scripts: allScripts,
@@ -610,7 +833,7 @@ async function main() {
   await writeFile(OUTPUT, `${JSON.stringify(library, null, 2)}\n`);
 
   console.log(
-    `Wrote ${allScripts.length} scripts (${categories.length} categories) to ${OUTPUT}`,
+    `Wrote ${allScripts.length} scripts (${categories.length} categories, +${addedScriptblox} ScriptBlox, +${addedRscripts} Rscripts) to ${OUTPUT}`,
   );
   if (detailFailures.length > 0) {
     console.warn(`${detailFailures.length} detail request(s) failed; list data used`);

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../auth/AuthProvider";
 import { useI18n } from "../i18n";
 import { cn } from "../lib/cn";
-import { SOURCE_PAGE_HREFS, useSourcePage, type SourcePageId } from "../hooks/useSourcePage";
+import { SOURCE_PAGE_HREFS, useSourcePage } from "../hooks/useSourcePage";
 import { useTheme } from "../hooks/useTheme";
 import { SourceTabs } from "./SourceTabs";
 import { VerifiedMark } from "./VerifiedMark";
@@ -30,8 +30,6 @@ const navItems = [
   { labelKey: "nav.rscripts", href: SOURCE_PAGE_HREFS.rscripts, page: "rscripts" },
   { labelKey: "nav.community", href: SOURCE_PAGE_HREFS.community, page: "community" },
 ] as const;
-
-const mobileCatalogIds: readonly SourcePageId[] = ["all", "mdc", "community"];
 
 interface HeaderProps {
   onAuth: (mode: "login" | "signup") => void;
@@ -317,7 +315,7 @@ export function Header({ onAuth, onPublish }: HeaderProps) {
       {mobileOpen && (
         <div id="mobile-menu" className="mobile-menu">
           <div className="container-page space-y-2">
-            <SourceTabs ids={mobileCatalogIds} className="mb-3" />
+            <SourceTabs className="mb-3" />
 
             <button type="button" onClick={toggleTheme} className="mobile-row">
               <span className="flex items-center gap-2">

@@ -34,7 +34,8 @@ export function ScriptModal({ script, onClose, onNotify }: ScriptModalProps) {
   const { t, locale } = useI18n();
   const codeName = `${(script.slug ?? script.id).replace(/[^a-z0-9-_]/gi, "-")}.lua`;
   const authorLabel = script.authorUsername || script.author;
-  const isExternal = Boolean(script.source && script.source !== "mdc");
+  const externalSource = script.source === "scriptblox" || script.source === "rscripts";
+  const isExternal = externalSource;
   const updatedLabel = script.updatedAt ? timeAgo(script.updatedAt, locale) : script.updated;
   const summary =
     script.summary ||
@@ -43,12 +44,11 @@ export function ScriptModal({ script, onClose, onNotify }: ScriptModalProps) {
       game: script.game,
       source: script.sourceLabel ?? "MDC",
     });
-  const categoryLabel =
-    script.source && script.source !== "mdc"
-      ? script.universal
-        ? t("card.universal")
-        : t("card.gameScript")
-      : script.category;
+  const categoryLabel = externalSource
+    ? script.universal
+      ? t("card.universal")
+      : t("card.gameScript")
+    : script.category;
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -224,16 +224,31 @@ export function ScriptModal({ script, onClose, onNotify }: ScriptModalProps) {
                   {tag}
                 </span>
               ))}
-              {isHttpUrl(script.sourceUrl) && (
-                <a
-                  href={script.sourceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group/source ml-auto inline-flex items-center gap-1.5 border border-[var(--info)] bg-[var(--info-soft)] px-2 py-1 text-[0.62rem] font-medium text-[var(--info)] transition-colors hover:bg-[var(--info)] hover:text-white"
-                >
-                  {t("modal.openSource", { source: script.sourceLabel ?? "Source" })}
-                  <ArrowUpRight className="h-3 w-3 transition-transform duration-300 group-hover/source:-translate-y-0.5 group-hover/source:translate-x-0.5" />
-                </a>
+              {(isHttpUrl(script.link) || isHttpUrl(script.sourceUrl)) && (
+                <span className="ml-auto inline-flex flex-wrap items-center gap-1.5">
+                  {isHttpUrl(script.link) && (
+                    <a
+                      href={script.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 border border-[var(--info)] bg-[var(--info-soft)] px-2 py-1 text-[0.62rem] font-medium text-[var(--info)] transition-colors hover:bg-[var(--info)] hover:text-white"
+                    >
+                      {t("modal.openLink")}
+                      <ArrowUpRight className="h-3 w-3" />
+                    </a>
+                  )}
+                  {isHttpUrl(script.sourceUrl) && (
+                    <a
+                      href={script.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group/source inline-flex items-center gap-1.5 border border-[var(--info)] bg-[var(--info-soft)] px-2 py-1 text-[0.62rem] font-medium text-[var(--info)] transition-colors hover:bg-[var(--info)] hover:text-white"
+                    >
+                      {t("modal.openSource", { source: script.sourceLabel ?? "Source" })}
+                      <ArrowUpRight className="h-3 w-3 transition-transform duration-300 group-hover/source:-translate-y-0.5 group-hover/source:translate-x-0.5" />
+                    </a>
+                  )}
+                </span>
               )}
             </div>
 

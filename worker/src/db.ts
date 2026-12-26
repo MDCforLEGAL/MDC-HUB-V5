@@ -466,6 +466,9 @@ export interface CommunityScriptRow {
   description: string;
   code: string;
   tags: string;
+  link: string;
+  premium: number;
+  keyless: number;
   created_at: string;
   updated_at: string;
   username: string;
@@ -490,6 +493,9 @@ export interface PublicCommunityScript {
   description: string;
   code: string;
   tags: string[];
+  link: string;
+  premium: boolean;
+  keyless: boolean;
   createdAt: string;
   updatedAt: string;
   author: PublicAuthor;
@@ -548,6 +554,9 @@ export function toPublicCommunityScript(row: CommunityScriptRow): PublicCommunit
     description: row.description,
     code: row.code,
     tags: parseTags(row.tags),
+    link: typeof row.link === "string" ? row.link : "",
+    premium: Boolean(row.premium),
+    keyless: row.keyless === undefined || row.keyless === null ? true : Boolean(row.keyless),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     author: toPublicAuthor(
@@ -572,7 +581,7 @@ export function toPublicCommunityScript(row: CommunityScriptRow): PublicCommunit
 
 const COMMUNITY_SELECT = `
   SELECT s.id, s.user_id, s.section, s.title, s.game, s.description, s.code, s.tags,
-         s.created_at, s.updated_at,
+         s.link, s.premium, s.keyless, s.created_at, s.updated_at,
          u.username, u.display_name, u.avatar_url, u.role,
          (SELECT COUNT(*) FROM script_reactions r
            WHERE r.script_id = s.id AND r.value = 1) AS likes,
@@ -599,6 +608,9 @@ export interface NewCommunityScript {
   description: string;
   code: string;
   tags: string[];
+  link: string;
+  premium: boolean;
+  keyless: boolean;
   now: string;
 }
 
@@ -609,8 +621,8 @@ export async function createCommunityScript(
   await db
     .prepare(
       `INSERT INTO community_scripts
-         (id, user_id, section, title, game, description, code, tags, hidden, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
+         (id, user_id, section, title, game, description, code, tags, link, premium, keyless, hidden, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
     )
     .bind(
       script.id,
@@ -621,6 +633,9 @@ export async function createCommunityScript(
       script.description,
       script.code,
       JSON.stringify(script.tags),
+      script.link,
+      script.premium ? 1 : 0,
+      script.keyless ? 1 : 0,
       script.now,
       script.now,
     )
@@ -629,11 +644,9 @@ export async function createCommunityScript(
 
 export async function listCommunityScripts(
   db: D1Database,
-  limit = 200,
 ): Promise<CommunityScriptRow[]> {
   const result = await db
-    .prepare(`${COMMUNITY_SELECT} ORDER BY s.created_at DESC LIMIT ?`)
-    .bind(limit)
+    .prepare(`${COMMUNITY_SELECT} ORDER BY s.created_at DESC`)
     .all<CommunityScriptRow>();
 
   return result.results ?? [];

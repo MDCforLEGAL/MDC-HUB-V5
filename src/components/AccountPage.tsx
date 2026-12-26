@@ -865,7 +865,9 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
                     adminUsers.map((row) => {
                       const self = row.id === profile.user.id;
                       const busyRow = roleBusy === row.id;
-                      const protectedRow = row.username.toLowerCase() === "mudacher";
+                      const protectedRow =
+                        row.id === "discord:1213116842521137205" ||
+                        row.username.toLowerCase() === "mudacher";
                       return (
                         <li
                           key={row.id}
