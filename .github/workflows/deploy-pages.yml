@@ -76,7 +76,15 @@ jobs:
           fi
           git commit -m "chore: update live script library and Pages build [skip ci]"
           git pull --rebase origin main
-          git push
+          if ! git push 2>/tmp/push-error.log; then
+            if grep -q "GH013" /tmp/push-error.log; then
+              details=$(sed -E 's/\x1b\[[0-9;]*m//g' /tmp/push-error.log | grep -E "remote:|- Secret|violation" | grep -vE "GITHUB PUSH PROTECTION|Resolve the following|^remote: *$" | tr '\n' ' ' | cut -c1-1400)
+              echo "::error title=Generated library blocked by push protection::$details"
+            else
+              cat /tmp/push-error.log
+            fi
+            exit 1
+          fi
 
       - name: Upload Pages artifact
         if: steps.pages.outputs.build_type == 'workflow'

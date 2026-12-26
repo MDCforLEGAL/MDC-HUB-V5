@@ -80,14 +80,22 @@ let redactedScripts = 0;
 // Discord webhook) inside the script code. GitHub push protection rejects the
 // generated library when that happens, so strip those values before writing.
 const SECRET_PATTERNS = [
-  /https?:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[A-Za-z0-9_-]+/g,
+  /https?:\/\/(?:[a-z0-9-]+\.)?discord(?:app)?\.com\/api\/(?:v\d+\/)?webhooks\/\d+\/[A-Za-z0-9._-]+(?:\?[^\s"'`<>]*)?/gi,
+  /https?:\/\/hooks\.slack\.com\/services\/[A-Za-z0-9_/-]+/g,
+  /https?:\/\/api\.telegram\.org\/bot\d+:[A-Za-z0-9_-]+/g,
   /github_pat_[A-Za-z0-9_]{20,}/g,
-  /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}\b/g,
-  /\bAKIA[0-9A-Z]{16}\b/g,
+  /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b/g,
+  /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,
   /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g,
   /\bAIza[0-9A-Za-z_-]{35}\b/g,
-  /\b(?:sk|npm|glpat)-[A-Za-z0-9_-]{20,}\b/g,
+  /\bya29\.[A-Za-z0-9_-]{20,}\b/g,
+  /\b[rs]k_(?:live|test)_[A-Za-z0-9]{16,}\b/g,
+  /\bSG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}\b/g,
+  /\bSK[0-9a-f]{32}\b/g,
+  /\bhf_[A-Za-z0-9]{20,}\b/g,
+  /\bkey-[0-9a-f]{32}\b/g,
+  /\b(?:sk|npm|glpat|pypi)-[A-Za-z0-9_-]{20,}\b/g,
 ];
 
 function redactSecrets(value) {
@@ -99,19 +107,20 @@ function redactSecrets(value) {
   return out;
 }
 
-function sanitizeScript(script) {
-  const fields = ["code", "title", "summary", "game", "author"];
-  let changed = false;
-  const next = { ...script };
-  for (const field of fields) {
-    if (typeof next[field] !== "string") continue;
-    const clean = redactSecrets(next[field]);
-    if (clean !== next[field]) {
-      next[field] = clean;
-      changed = true;
-    }
+function sanitizeValue(value) {
+  if (typeof value === "string") return redactSecrets(value);
+  if (Array.isArray(value)) return value.map(sanitizeValue);
+  if (value && typeof value === "object") {
+    const out = {};
+    for (const [key, item] of Object.entries(value)) out[key] = sanitizeValue(item);
+    return out;
   }
-  if (changed) redactedScripts += 1;
+  return value;
+}
+
+function sanitizeScript(script) {
+  const next = sanitizeValue(script);
+  if (JSON.stringify(next) !== JSON.stringify(script)) redactedScripts += 1;
   return next;
 }
 let lastRequestAt = 0;
