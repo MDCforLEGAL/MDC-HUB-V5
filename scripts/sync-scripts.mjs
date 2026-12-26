@@ -74,6 +74,46 @@ const BROWSER_HEADERS = {
 const errors = [];
 const detailFailures = [];
 let skippedLargeCode = 0;
+let redactedScripts = 0;
+
+// Third-party script sources sometimes ship leaked credentials (most often a
+// Discord webhook) inside the script code. GitHub push protection rejects the
+// generated library when that happens, so strip those values before writing.
+const SECRET_PATTERNS = [
+  /https?:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[A-Za-z0-9_-]+/g,
+  /github_pat_[A-Za-z0-9_]{20,}/g,
+  /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}\b/g,
+  /\bAKIA[0-9A-Z]{16}\b/g,
+  /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,
+  /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g,
+  /\bAIza[0-9A-Za-z_-]{35}\b/g,
+  /\b(?:sk|npm|glpat)-[A-Za-z0-9_-]{20,}\b/g,
+];
+
+function redactSecrets(value) {
+  if (typeof value !== "string" || value.length === 0) return value;
+  let out = value;
+  for (const pattern of SECRET_PATTERNS) {
+    out = out.replace(pattern, "[REDACTED]");
+  }
+  return out;
+}
+
+function sanitizeScript(script) {
+  const fields = ["code", "title", "summary", "game", "author"];
+  let changed = false;
+  const next = { ...script };
+  for (const field of fields) {
+    if (typeof next[field] !== "string") continue;
+    const clean = redactSecrets(next[field]);
+    if (clean !== next[field]) {
+      next[field] = clean;
+      changed = true;
+    }
+  }
+  if (changed) redactedScripts += 1;
+  return next;
+}
 let lastRequestAt = 0;
 let successfulRequests = 0;
 
@@ -804,7 +844,7 @@ async function main() {
     return;
   }
 
-  const allScripts = Array.from(scripts.values());
+  const allScripts = Array.from(scripts.values()).map(sanitizeScript);
   const categories = CATEGORIES.map((category) => ({
     ...category,
     count: allScripts.filter((script) => script.categoryIds.includes(category.id)).length,
@@ -840,6 +880,9 @@ async function main() {
   }
   if (skippedLargeCode > 0) {
     console.warn(`${skippedLargeCode} script(s) skipped because the code was too large`);
+  }
+  if (redactedScripts > 0) {
+    console.warn(`${redactedScripts} script(s) had leaked credentials redacted`);
   }
   if (errors.length > 0) {
     console.warn(`Source warnings:\n- ${errors.join("\n- ")}`);
