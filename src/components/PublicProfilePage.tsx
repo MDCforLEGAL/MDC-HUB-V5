@@ -4,7 +4,9 @@ import { cn } from "../lib/cn";
 import { timeAgo } from "../lib/format";
 import { useI18n, type MessageKey } from "../i18n";
 import { ACHIEVEMENT_ICONS, levelTitle } from "./AccountPage";
-import { ArrowLeft, Link2, Loader, Share2 } from "./Icons";
+import { resolveCustomization } from "../lib/customization";
+import { KOFI_URL } from "../lib/links";
+import { ArrowLeft, KoFi, Link2, Loader, Share2 } from "./Icons";
 import { UserAvatar } from "./UserAvatar";
 import { VerifiedMark } from "./VerifiedMark";
 
@@ -67,6 +69,10 @@ export function PublicProfilePage({ username, onNotify }: PublicProfilePageProps
   }, [onNotify, profile, t]);
 
   const links = profile?.user.links ?? [];
+  const supporter = Boolean(profile?.user.supporter);
+  const custom = profile
+    ? resolveCustomization(profile.user.customization, profile.level, supporter)
+    : { frame: "", font: "", animated: false };
   const stats: Array<{ label: MessageKey; value: number }> = profile
     ? [
         { label: "account.statScripts", value: profile.stats.scripts },
@@ -105,17 +111,36 @@ export function PublicProfilePage({ username, onNotify }: PublicProfilePageProps
 
         {profile && (
           <>
-            <div className="profile-panel mt-6">
+            <div
+              className={cn(
+                "profile-panel mt-6",
+                custom.frame && `profile-panel--frame-${custom.frame}`,
+                custom.animated && "profile-panel--animated",
+              )}
+            >
               <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-7">
-                <UserAvatar user={profile.user} className="h-16 w-16 text-[20px]" />
+                <span
+                  className={cn(
+                    "profile-avatar",
+                    custom.frame && `profile-avatar--${custom.frame}`,
+                  )}
+                >
+                  <UserAvatar user={profile.user} className="h-16 w-16 text-[20px]" />
+                </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="truncate font-display text-[1.55rem] font-bold tracking-[-0.04em] text-[var(--ink)] sm:text-[1.85rem]">
+                    <h1
+                      className={cn(
+                        "truncate font-display text-[1.55rem] font-bold tracking-[-0.04em] text-[var(--ink)] sm:text-[1.85rem]",
+                        custom.font && `profile-font--${custom.font}`,
+                      )}
+                    >
                       {profile.user.displayName}
                     </h1>
                     <VerifiedMark
                       role={profile.user.role}
                       verified={profile.verification.met}
+                      supporter={supporter}
                       className="h-5 w-5"
                     />
                   </div>
@@ -146,16 +171,35 @@ export function PublicProfilePage({ username, onNotify }: PublicProfilePageProps
                     <span className="border border-[var(--line)] bg-[var(--surface-2)] px-2 py-0.5 font-mono text-[0.55rem] uppercase tracking-[0.06em] text-[var(--muted)]">
                       {t("account.xp", { xp: profile.xp })}
                     </span>
+                    {supporter && (
+                      <span className="profile-kofi-badge">
+                        <KoFi className="h-3 w-3" />
+                        {t("profile.kofiSupporter")}
+                      </span>
+                    )}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => void share()}
-                  className="btn btn-secondary text-[var(--accent)]"
-                >
-                  <Share2 className="h-3.5 w-3.5" />
-                  {t("profile.share")}
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void share()}
+                    className="btn btn-secondary text-[var(--accent)]"
+                  >
+                    <Share2 className="h-3.5 w-3.5" />
+                    {t("profile.share")}
+                  </button>
+                  {!supporter && (
+                    <a
+                      href={KOFI_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-secondary text-[#22c55e]"
+                    >
+                      <KoFi className="h-3.5 w-3.5" />
+                      {t("profile.supportKofi")}
+                    </a>
+                  )}
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-px border-t border-[var(--line)] bg-[var(--line)] sm:grid-cols-4">
@@ -175,7 +219,12 @@ export function PublicProfilePage({ username, onNotify }: PublicProfilePageProps
                 <p className="field-label text-[var(--accent)]">
                   {t("profile.about")}
                 </p>
-                <p className="mt-2 whitespace-pre-wrap text-[0.78rem] leading-relaxed text-[var(--ink-soft)]">
+                <p
+                  className={cn(
+                    "mt-2 whitespace-pre-wrap text-[0.78rem] leading-relaxed text-[var(--ink-soft)]",
+                    custom.font && `profile-font--${custom.font}`,
+                  )}
+                >
                   {profile.user.bio?.trim() || t("profile.bioEmpty")}
                 </p>
                 {links.length > 0 && (

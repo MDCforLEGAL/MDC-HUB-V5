@@ -24,6 +24,11 @@ export interface UserRow {
   role: string;
   bio?: string | null;
   links?: string | null;
+  profile_frame?: string | null;
+  profile_font?: string | null;
+  profile_animated?: number | null;
+  kofi_supporter?: number | null;
+  kofi_since?: string | null;
   github_login?: string | null;
   created_at: string;
   last_login_at: string;
@@ -52,6 +57,12 @@ export interface ProfileLink {
   url: string;
 }
 
+export interface ProfileCustomization {
+  frame: string;
+  font: string;
+  animated: boolean;
+}
+
 export interface PublicUser {
   id: string;
   provider: "discord" | "google" | "github";
@@ -61,8 +72,10 @@ export interface PublicUser {
   role: UserRole;
   createdAt: string;
   verified: boolean;
+  supporter: boolean;
   bio: string;
   links: ProfileLink[];
+  customization: ProfileCustomization;
   githubLogin?: string;
   scripts: number;
   comments: number;
@@ -124,8 +137,14 @@ export function toPublicUser(
     role: normalizeRole(row.role),
     createdAt: row.created_at,
     verified: isVerifiedAuthor(stats),
+    supporter: Boolean(row.kofi_supporter),
     bio: typeof row.bio === "string" ? row.bio.slice(0, 180) : "",
     links: parseProfileLinks(row.links),
+    customization: {
+      frame: typeof row.profile_frame === "string" ? row.profile_frame : "",
+      font: typeof row.profile_font === "string" ? row.profile_font : "",
+      animated: Boolean(row.profile_animated),
+    },
     githubLogin: row.github_login ?? undefined,
     ...stats,
   };
@@ -249,11 +268,63 @@ export async function updateUserProfile(
   userId: string,
   bio: string,
   links: ProfileLink[],
+  customization: ProfileCustomization,
 ): Promise<UserRow | null> {
   return (
     (await db
-      .prepare("UPDATE users SET bio = ?, links = ? WHERE id = ? RETURNING *")
-      .bind(bio, JSON.stringify(links), userId)
+      .prepare(
+        `UPDATE users
+            SET bio = ?, links = ?, profile_frame = ?, profile_font = ?, profile_animated = ?
+          WHERE id = ?
+        RETURNING *`,
+      )
+      .bind(
+        bio,
+        JSON.stringify(links),
+        customization.frame,
+        customization.font,
+        customization.animated ? 1 : 0,
+        userId,
+      )
+      .first<UserRow>()) ?? null
+  );
+}
+
+/** Marks or clears the Ko-fi supporter flag that unlocks the green check. */
+export async function setKofiSupporter(
+  db: D1Database,
+  userId: string,
+  supporter: boolean,
+  now: string,
+): Promise<UserRow | null> {
+  return (
+    (await db
+      .prepare(
+        `UPDATE users
+            SET kofi_supporter = ?,
+                kofi_since = CASE WHEN ? = 1 THEN (CASE WHEN kofi_since = '' THEN ? ELSE kofi_since END) ELSE '' END
+          WHERE id = ?
+        RETURNING *`,
+      )
+      .bind(supporter ? 1 : 0, supporter ? 1 : 0, now, userId)
+      .first<UserRow>()) ?? null
+  );
+}
+
+/** Finds the member a Ko-fi payment refers to by username or display name. */
+export async function findUserForKofi(
+  db: D1Database,
+  fromName: string,
+): Promise<UserRow | null> {
+  return (
+    (await db
+      .prepare(
+        `SELECT * FROM users
+          WHERE lower(username) = lower(?)
+             OR lower(coalesce(display_name, '')) = lower(?)
+          LIMIT 1`,
+      )
+      .bind(fromName, fromName)
       .first<UserRow>()) ?? null
   );
 }
@@ -452,6 +523,7 @@ export interface PublicAuthor {
   avatarUrl: string | null;
   role: UserRole;
   verified: boolean;
+  supporter: boolean;
   scripts: number;
   comments: number;
   likesGiven: number;
@@ -469,6 +541,9 @@ export interface CommunityScriptRow {
   link: string;
   premium: number;
   keyless: number;
+  banner_url?: string;
+  thumbnail_url?: string;
+  kofi_supporter?: number;
   created_at: string;
   updated_at: string;
   username: string;
@@ -494,6 +569,8 @@ export interface PublicCommunityScript {
   code: string;
   tags: string[];
   link: string;
+  bannerUrl: string;
+  thumbnailUrl: string;
   premium: boolean;
   keyless: boolean;
   createdAt: string;
@@ -521,6 +598,7 @@ export function toPublicAuthor(
     display_name: string | null;
     avatar_url: string | null;
     role: string;
+    kofi_supporter?: number | null;
   },
   stats: VerificationStats = { scripts: 0, comments: 0, likesGiven: 0 },
 ): PublicAuthor {
@@ -537,6 +615,7 @@ export function toPublicAuthor(
     avatarUrl: row.avatar_url,
     role: normalizeRole(row.role),
     verified: isVerifiedAuthor(counts),
+    supporter: Boolean(row.kofi_supporter),
     ...counts,
   };
 }
@@ -555,6 +634,8 @@ export function toPublicCommunityScript(row: CommunityScriptRow): PublicCommunit
     code: row.code,
     tags: parseTags(row.tags),
     link: typeof row.link === "string" ? row.link : "",
+    bannerUrl: typeof row.banner_url === "string" ? row.banner_url : "",
+    thumbnailUrl: typeof row.thumbnail_url === "string" ? row.thumbnail_url : "",
     premium: Boolean(row.premium),
     keyless: row.keyless === undefined || row.keyless === null ? true : Boolean(row.keyless),
     createdAt: row.created_at,
@@ -566,6 +647,7 @@ export function toPublicCommunityScript(row: CommunityScriptRow): PublicCommunit
         display_name: row.display_name,
         avatar_url: row.avatar_url,
         role: row.role,
+        kofi_supporter: row.kofi_supporter,
       },
       {
         scripts: Number(row.author_scripts ?? 0),
@@ -581,8 +663,8 @@ export function toPublicCommunityScript(row: CommunityScriptRow): PublicCommunit
 
 const COMMUNITY_SELECT = `
   SELECT s.id, s.user_id, s.section, s.title, s.game, s.description, s.code, s.tags,
-         s.link, s.premium, s.keyless, s.created_at, s.updated_at,
-         u.username, u.display_name, u.avatar_url, u.role,
+         s.link, s.premium, s.keyless, s.banner_url, s.thumbnail_url, s.created_at, s.updated_at,
+         u.username, u.display_name, u.avatar_url, u.role, u.kofi_supporter,
          (SELECT COUNT(*) FROM script_reactions r
            WHERE r.script_id = s.id AND r.value = 1) AS likes,
          (SELECT COUNT(*) FROM script_reactions r
@@ -609,6 +691,8 @@ export interface NewCommunityScript {
   code: string;
   tags: string[];
   link: string;
+  bannerUrl: string;
+  thumbnailUrl: string;
   premium: boolean;
   keyless: boolean;
   now: string;
@@ -621,8 +705,8 @@ export async function createCommunityScript(
   await db
     .prepare(
       `INSERT INTO community_scripts
-         (id, user_id, section, title, game, description, code, tags, link, premium, keyless, hidden, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
+         (id, user_id, section, title, game, description, code, tags, link, banner_url, thumbnail_url, premium, keyless, hidden, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
     )
     .bind(
       script.id,
@@ -634,6 +718,8 @@ export async function createCommunityScript(
       script.code,
       JSON.stringify(script.tags),
       script.link,
+      script.bannerUrl,
+      script.thumbnailUrl,
       script.premium ? 1 : 0,
       script.keyless ? 1 : 0,
       script.now,
@@ -989,6 +1075,7 @@ export interface CommentRow {
   display_name: string | null;
   avatar_url: string | null;
   role: string;
+  kofi_supporter?: number;
   author_scripts: number;
   author_comments: number;
   author_likes_given: number;
@@ -1004,7 +1091,7 @@ export async function listComments(
   const result = await db
     .prepare(
       `SELECT c.id, c.script_id, c.user_id, c.body, c.hidden, c.created_at,
-              u.username, u.display_name, u.avatar_url, u.role,
+              u.username, u.display_name, u.avatar_url, u.role, u.kofi_supporter,
               (SELECT COUNT(*) FROM community_scripts mine
                 WHERE mine.user_id = c.user_id AND mine.hidden = 0) AS author_scripts,
               (SELECT COUNT(*) FROM script_comments mine_comment
@@ -1031,7 +1118,7 @@ export async function findComment(
     (await db
       .prepare(
         `SELECT c.id, c.script_id, c.user_id, c.body, c.hidden, c.created_at,
-                u.username, u.display_name, u.avatar_url, u.role
+                u.username, u.display_name, u.avatar_url, u.role, u.kofi_supporter
            FROM script_comments c
            JOIN users u ON u.id = c.user_id
           WHERE c.id = ?`,
@@ -1299,6 +1386,7 @@ export interface AdminUserSummary {
   role: UserRole;
   createdAt: string;
   verified: boolean;
+  supporter: boolean;
   level: number;
   xp: number;
   stats: UserStats;
@@ -1339,6 +1427,7 @@ export async function listUsersForAdmin(
       role: normalizeRole(row.role),
       createdAt: row.created_at,
       verified: isVerifiedAuthor(stats),
+      supporter: Boolean(row.kofi_supporter),
       level: levelFromXp(xp).level,
       xp,
       stats,

@@ -92,6 +92,19 @@ export function ScriptModal({ script, onClose, onNotify }: ScriptModalProps) {
         </button>
 
         <div className="code-scroll flex-1 overflow-y-auto">
+          {isHttpUrl(script.bannerUrl) && (
+            <div className="script-modal__banner">
+              <img
+                src={script.bannerUrl}
+                alt=""
+                referrerPolicy="no-referrer"
+                onError={(event) => {
+                  const banner = event.currentTarget.parentElement;
+                  if (banner) banner.style.display = "none";
+                }}
+              />
+            </div>
+          )}
           <div className="p-5 pr-14 sm:p-7 sm:pr-16">
             <div className="flex items-center gap-3">
               <span
@@ -101,6 +114,17 @@ export function ScriptModal({ script, onClose, onNotify }: ScriptModalProps) {
                 )}
               >
                 <GameGlyph name={script.glyph} className="h-6 w-6" />
+                {isHttpUrl(script.thumbnailUrl) && (
+                  <img
+                    src={script.thumbnailUrl}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    className="absolute inset-0 h-full w-full object-cover"
+                    onError={(event) => {
+                      event.currentTarget.style.display = "none";
+                    }}
+                  />
+                )}
               </span>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
@@ -143,6 +167,7 @@ export function ScriptModal({ script, onClose, onNotify }: ScriptModalProps) {
                   <VerifiedMark
                     role={script.authorRole}
                     verified={script.verified}
+                    supporter={script.authorSupporter}
                     className="h-3.5 w-3.5"
                   />
                 </a>
@@ -155,6 +180,7 @@ export function ScriptModal({ script, onClose, onNotify }: ScriptModalProps) {
                   <VerifiedMark
                     role={script.authorRole}
                     verified={script.verified}
+                    supporter={script.authorSupporter}
                     className="h-3.5 w-3.5"
                   />
                 </span>

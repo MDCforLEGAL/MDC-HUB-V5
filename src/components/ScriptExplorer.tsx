@@ -424,7 +424,7 @@ export function ScriptExplorer({
         ) : (
           <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {visibleScripts.map((script, index) => (
-              <Reveal key={script.id} delay={Math.min(index * 40, 200)} className="h-full">
+              <Reveal key={script.id} delay={Math.min(index * 55, 280)} className="h-full">
                 <ScriptCard script={script} onOpen={onOpenScript} onNotify={onNotify} />
               </Reveal>
             ))}

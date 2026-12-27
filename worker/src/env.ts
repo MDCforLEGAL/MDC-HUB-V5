@@ -33,4 +33,7 @@ export interface Env {
 
   /** Fine-grained GitHub token used by the scheduled sync trigger. */
   SYNC_TRIGGER_TOKEN?: string;
+
+  /** Ko-fi webhook verification token. Set with `wrangler secret put`. */
+  KOFI_VERIFICATION_TOKEN?: string;
 }

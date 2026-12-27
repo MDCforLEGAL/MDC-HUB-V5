@@ -16,6 +16,10 @@ import {
   findCommunityScript,
   findPublicProfile,
   findUserById,
+  findUserForKofi,
+  levelFromXp,
+  setKofiSupporter,
+  xpFromStats,
   isProtectedAccount,
   findSessionUser,
   listComments,
@@ -43,7 +47,13 @@ import {
   upsertDiscordUser,
   userStats,
 } from "./db";
-import type { ProfileLink, ScriptSection, SessionRow, UserRole } from "./db";
+import type {
+  ProfileCustomization,
+  ProfileLink,
+  ScriptSection,
+  SessionRow,
+  UserRole,
+} from "./db";
 import { buildAuthorizeUrl, discordConfigured, exchangeDiscordCode, fetchDiscordProfile } from "./discord";
 import { firebaseConfigured } from "./firebase";
 import { handleFirebaseLogin } from "./firebase-route";
@@ -435,6 +445,44 @@ const MAX_JSON_BYTES = 120_000;
 const PRESENCE_ACTIVE_MS = 90_000;
 const VISITOR_ID_PATTERN = /^[a-zA-Z0-9_-]{16,64}$/;
 
+/* Profile customization catalog. Keep in sync with src/lib/customization.ts. */
+const FRAME_LEVELS: Record<string, number> = {
+  "": 1,
+  ember: 2,
+  aurora: 4,
+  gold: 6,
+  crimson: 8,
+};
+const FONT_LEVELS: Record<string, number> = {
+  "": 1,
+  grotesk: 3,
+  mono: 4,
+  serif: 6,
+};
+const KOFI_ONLY_FRAME = "kofi";
+const KOFI_ONLY_FONT = "kofi";
+const ANIMATED_PROFILE_LEVEL = 5;
+
+function frameAllowed(frame: string, level: number, supporter: boolean): boolean {
+  if (frame === KOFI_ONLY_FRAME) return supporter;
+  const required = FRAME_LEVELS[frame];
+  return required !== undefined && level >= required;
+}
+
+function fontAllowed(font: string, level: number, supporter: boolean): boolean {
+  if (font === KOFI_ONLY_FONT) return supporter;
+  const required = FONT_LEVELS[font];
+  return required !== undefined && level >= required;
+}
+
+function customizationFromUser(user: SessionRow): ProfileCustomization {
+  return {
+    frame: typeof user.profile_frame === "string" ? user.profile_frame : "",
+    font: typeof user.profile_font === "string" ? user.profile_font : "",
+    animated: Boolean(user.profile_animated),
+  };
+}
+
 function isScriptId(value: string | null): value is string {
   return Boolean(value && SCRIPT_ID_PATTERN.test(value));
 }
@@ -569,6 +617,8 @@ async function handleCommunityCreate(request: Request, env: Env): Promise<Respon
   const description = field(payload, "description", 600);
   const code = field(payload, "code", 80_000);
   const link = field(payload, "link", 400);
+  const bannerUrl = field(payload, "bannerUrl", 400);
+  const thumbnailUrl = field(payload, "thumbnailUrl", 400);
   const premium = (payload as { premium?: unknown }).premium === true;
   const keyless = (payload as { keyless?: unknown }).keyless !== false;
 
@@ -588,6 +638,15 @@ async function handleCommunityCreate(request: Request, env: Env): Promise<Respon
       request,
       env,
       "Script link must start with http:// or https://.",
+    );
+  }
+  if ((bannerUrl && !isHttpUrl(bannerUrl)) || (thumbnailUrl && !isHttpUrl(thumbnailUrl))) {
+    return apiError(
+      "invalid_media",
+      400,
+      request,
+      env,
+      "Banner and small image links must start with http:// or https://.",
     );
   }
 
@@ -625,6 +684,8 @@ async function handleCommunityCreate(request: Request, env: Env): Promise<Respon
     code,
     tags: scriptTags(payload),
     link,
+    bannerUrl,
+    thumbnailUrl,
     premium,
     keyless,
     now,
@@ -770,20 +831,21 @@ async function handleCommentsList(
     body: row.body,
     createdAt: row.created_at,
     hidden: row.hidden === 1,
-    author: toPublicAuthor(
-      {
-        id: row.user_id,
-        username: row.username,
-        display_name: row.display_name,
-        avatar_url: row.avatar_url,
-        role: row.role,
-      },
-      {
-        scripts: Number(row.author_scripts ?? 0),
-        comments: Number(row.author_comments ?? 0),
-        likesGiven: Number(row.author_likes_given ?? 0),
-      },
-    ),
+          author: toPublicAuthor(
+        {
+          id: row.user_id,
+          username: row.username,
+          display_name: row.display_name,
+          avatar_url: row.avatar_url,
+          role: row.role,
+          kofi_supporter: row.kofi_supporter,
+        },
+        {
+          scripts: Number(row.author_scripts ?? 0),
+          comments: Number(row.author_comments ?? 0),
+          likesGiven: Number(row.author_likes_given ?? 0),
+        },
+      ),
     mine: Boolean(user && (row.user_id === user.id || isStaffRole(user.role))),
   }));
 
@@ -945,18 +1007,130 @@ async function handleProfileUpdate(request: Request, env: Env): Promise<Response
     );
   }
 
-  const updated = await updateUserProfile(env.DB, user.id, bio, links);
+  const stats = await userStats(env.DB, user.id);
+  const level = levelFromXp(xpFromStats(stats)).level;
+  const supporter = Boolean(user.kofi_supporter);
+  const current = customizationFromUser(user);
+
+  const rawFrame = (payload as { frame?: unknown }).frame;
+  const rawFont = (payload as { font?: unknown }).font;
+  const rawAnimated = (payload as { animated?: unknown }).animated;
+  const frame = typeof rawFrame === "string" ? rawFrame.trim().slice(0, 16) : current.frame;
+  const font = typeof rawFont === "string" ? rawFont.trim().slice(0, 16) : current.font;
+  const animated = typeof rawAnimated === "boolean" ? rawAnimated : current.animated;
+
+  if (!frameAllowed(frame, level, supporter) || !fontAllowed(font, level, supporter)) {
+    return apiError(
+      "invalid_customization",
+      400,
+      request,
+      env,
+      "That profile style is not valid.",
+    );
+  }
+  if (animated && level < ANIMATED_PROFILE_LEVEL && !supporter) {
+    return apiError(
+      "locked_customization",
+      403,
+      request,
+      env,
+      "The animated profile page unlocks at level 5 or with Ko-fi support.",
+    );
+  }
+
+  const updated = await updateUserProfile(env.DB, user.id, bio, links, {
+    frame,
+    font,
+    animated,
+  });
   if (!updated) {
     return apiError("not_found", 404, request, env);
   }
 
-  const stats = await userStats(env.DB, user.id);
   return json(
     { user: toPublicUser(updated), ...buildProfile(stats) },
     200,
     request,
     env,
   );
+}
+
+/** Ko-fi calls this webhook after a payment; the token comes from Ko-fi settings. */
+async function handleKofiWebhook(request: Request, env: Env): Promise<Response> {
+  if (request.method !== "POST") {
+    return apiError("method_not_allowed", 405, request, env);
+  }
+
+  const configured = (env.KOFI_VERIFICATION_TOKEN ?? "").trim();
+  if (!configured) {
+    return apiError(
+      "kofi_not_configured",
+      503,
+      request,
+      env,
+      "Set KOFI_VERIFICATION_TOKEN on the API to accept Ko-fi webhooks.",
+    );
+  }
+
+  let payload: unknown = null;
+  try {
+    const contentType = request.headers.get("content-type") ?? "";
+    if (contentType.includes("application/json")) {
+      payload = await request.json();
+    } else {
+      const form = await request.formData();
+      const raw = form.get("data");
+      payload = typeof raw === "string" ? JSON.parse(raw) : null;
+    }
+  } catch {
+    return apiError("invalid_body", 400, request, env);
+  }
+
+  const data = payload && typeof payload === "object" ? (payload as Record<string, unknown>) : null;
+  const token = typeof data?.verification_token === "string" ? data.verification_token : "";
+  if (!token || !timingSafeEqual(await sha256Hex(token), await sha256Hex(configured))) {
+    return apiError("invalid_token", 401, request, env, "Ko-fi verification token did not match.");
+  }
+
+  const fromName = typeof data?.from_name === "string" ? data.from_name.trim() : "";
+  const user = fromName ? await findUserForKofi(env.DB, fromName) : null;
+  if (user) {
+    await setKofiSupporter(env.DB, user.id, true, iso(Date.now()));
+  }
+
+  return json({ ok: true, matched: Boolean(user) }, 200, request, env);
+}
+
+async function handleAdminSupporter(request: Request, env: Env): Promise<Response> {
+  if (request.method !== "POST") {
+    return apiError("method_not_allowed", 405, request, env);
+  }
+
+  const user = await sessionUser(request, env);
+  if (!user) {
+    return apiError("unauthorized", 401, request, env);
+  }
+  if (user.role !== "admin") {
+    return apiError("forbidden", 403, request, env, "Admin access required.");
+  }
+
+  const payload = await readJsonBody(request);
+  if (!payload || typeof payload !== "object") {
+    return apiError("invalid_body", 400, request, env);
+  }
+
+  const userId = field(payload, "userId", 80);
+  const supporter = (payload as { supporter?: unknown }).supporter;
+  if (!userId || typeof supporter !== "boolean") {
+    return apiError("invalid_body", 400, request, env, "A user and a supporter value are required.");
+  }
+
+  const updated = await setKofiSupporter(env.DB, userId, supporter, iso(Date.now()));
+  if (!updated) {
+    return apiError("not_found", 404, request, env);
+  }
+
+  return json({ ok: true, user: toPublicUser(updated) }, 200, request, env);
 }
 
 async function handlePublicProfile(
@@ -1206,6 +1380,10 @@ export default {
         response = await handleAdminUsers(request, env, url);
       } else if (url.pathname === "/api/admin/roles") {
         response = await handleAdminRoles(request, env);
+      } else if (url.pathname === "/api/admin/supporter") {
+        response = await handleAdminSupporter(request, env);
+      } else if (url.pathname === "/api/kofi/webhook") {
+        response = await handleKofiWebhook(request, env);
       } else if (url.pathname === "/api/admin/rename") {
         response = await handleAdminRename(request, env);
       } else if (url.pathname.startsWith("/api/social/comments/")) {

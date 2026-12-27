@@ -310,6 +310,7 @@ export function ScriptSocial({ scriptId, fallbackLikes, onNotify }: ScriptSocial
                     <VerifiedMark
                       role={comment.author.role}
                       verified={comment.author.verified}
+                      supporter={comment.author.supporter}
                       className="h-3 w-3"
                     />
                     <span className="font-mono text-[0.52rem] uppercase tracking-[0.05em] text-[var(--faint)]">

@@ -9,6 +9,7 @@ import {
   fetchProfile,
   getStoredToken,
   renameAccount,
+  setKofiSupporter,
   updateProfile,
   updateUserRole,
   type AchievementId,
@@ -16,12 +17,24 @@ import {
   type AdminUserSummary,
   type AuthRole,
   type Profile,
+  type ProfileFontId,
+  type ProfileFrameId,
   type ProfileLink,
 } from "../lib/api";
+import {
+  PROFILE_FONTS,
+  PROFILE_FRAMES,
+  animatedUnlocked,
+  fontUnlocked,
+  frameUnlocked,
+  resolveCustomization,
+} from "../lib/customization";
+import { KOFI_URL } from "../lib/links";
 import {
   ArrowRight,
   BadgeCheck,
   Check,
+  KoFi,
   Link2,
   Loader,
   Lock,
@@ -98,6 +111,9 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
   const [draftDisplayName, setDraftDisplayName] = useState("");
   const [draftBio, setDraftBio] = useState("");
   const [draftLinks, setDraftLinks] = useState<ProfileLink[]>([]);
+  const [draftFrame, setDraftFrame] = useState<ProfileFrameId>("");
+  const [draftFont, setDraftFont] = useState<ProfileFontId>("");
+  const [draftAnimated, setDraftAnimated] = useState(false);
   const [saving, setSaving] = useState(false);
   const [unlockQueue, setUnlockQueue] = useState<AchievementState[]>([]);
 
@@ -183,6 +199,7 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
   const [adminQuery, setAdminQuery] = useState("");
   const [adminLoading, setAdminLoading] = useState(false);
   const [roleBusy, setRoleBusy] = useState<string | null>(null);
+  const [supporterBusy, setSupporterBusy] = useState<string | null>(null);
 
   useEffect(() => {
     if (!admin) return;
@@ -234,8 +251,36 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
     [onNotify, roleBusy, t],
   );
 
+  const toggleSupporter = useCallback(
+    async (target: AdminUserSummary) => {
+      const token = await getStoredToken();
+      if (!token || supporterBusy) return;
+
+      setSupporterBusy(target.id);
+      try {
+        const updated = await setKofiSupporter(token, target.id, !target.supporter);
+        setAdminUsers((previous) =>
+          previous.map((row) =>
+            row.id === target.id ? { ...row, supporter: Boolean(updated.supporter) } : row,
+          ),
+        );
+        onNotify(t("account.kofiUpdated", { name: target.displayName }));
+      } catch {
+        onNotify(t("account.roleFailed"));
+      } finally {
+        setSupporterBusy(null);
+      }
+    },
+    [onNotify, supporterBusy, t],
+  );
+
   const startEditing = useCallback(() => {
     if (!profile) return;
+    const resolved = resolveCustomization(
+      profile.user.customization,
+      profile.level,
+      Boolean(profile.user.supporter),
+    );
     setDraftUsername(profile.user.username);
     setDraftDisplayName(profile.user.displayName);
     setDraftBio(profile.user.bio ?? "");
@@ -244,6 +289,9 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
         ? profile.user.links.map((link) => ({ ...link }))
         : [{ label: "", url: "" }],
     );
+    setDraftFrame(resolved.frame);
+    setDraftFont(resolved.font);
+    setDraftAnimated(resolved.animated);
     setEditing(true);
   }, [profile]);
 
@@ -327,7 +375,13 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
         await renameAccount(token, profile.user.id, nextUsername, nextDisplayName);
       }
 
-      const next = await updateProfile(token, { bio: draftBio.trim(), links });
+      const next = await updateProfile(token, {
+        bio: draftBio.trim(),
+        links,
+        frame: draftFrame,
+        font: draftFont,
+        animated: draftAnimated,
+      });
       setProfile(next);
       setEditing(false);
       if (canEditName) await refresh();
@@ -343,8 +397,25 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
     } finally {
       setSaving(false);
     }
-  }, [draftBio, draftDisplayName, draftLinks, draftUsername, onNotify, profile, refresh, saving, t]);
+  }, [
+    draftAnimated,
+    draftBio,
+    draftDisplayName,
+    draftFont,
+    draftFrame,
+    draftLinks,
+    draftUsername,
+    onNotify,
+    profile,
+    refresh,
+    saving,
+    t,
+  ]);
 
+  const supporter = Boolean(profile?.user.supporter);
+  const custom = profile
+    ? resolveCustomization(profile.user.customization, profile.level, supporter)
+    : { frame: "" as ProfileFrameId, font: "" as ProfileFontId, animated: false };
   const stats = profile?.stats;
   const profileLinks = profile?.user.links ?? [];
   const unlockToast = unlockQueue[0] ?? null;
@@ -432,17 +503,36 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
 
         {profile && (
           <>
-            <div className="profile-panel mt-8">
+            <div
+              className={cn(
+                "profile-panel mt-8",
+                custom.frame && `profile-panel--frame-${custom.frame}`,
+                custom.animated && "profile-panel--animated",
+              )}
+            >
               <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-7">
-                <UserAvatar user={profile.user} className="h-16 w-16 text-[20px]" />
+                <span
+                  className={cn(
+                    "profile-avatar",
+                    custom.frame && `profile-avatar--${custom.frame}`,
+                  )}
+                >
+                  <UserAvatar user={profile.user} className="h-16 w-16 text-[20px]" />
+                </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="truncate font-display text-[1.45rem] font-bold tracking-[-0.04em] text-[var(--ink)] sm:text-[1.7rem]">
+                    <h2
+                      className={cn(
+                        "truncate font-display text-[1.45rem] font-bold tracking-[-0.04em] text-[var(--ink)] sm:text-[1.7rem]",
+                        custom.font && `profile-font--${custom.font}`,
+                      )}
+                    >
                       {profile.user.displayName}
                     </h2>
                     <VerifiedMark
                       role={profile.user.role}
                       verified={profile.verification.met}
+                      supporter={supporter}
                       className="h-5 w-5"
                     />
                   </div>
@@ -474,6 +564,12 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
                     <span className="border border-[var(--line)] bg-[var(--surface-2)] px-2 py-0.5 font-mono text-[0.55rem] uppercase tracking-[0.06em] text-[var(--muted)]">
                       {t("account.xp", { xp: profile.xp })}
                     </span>
+                    {supporter && (
+                      <span className="profile-kofi-badge">
+                        <KoFi className="h-3 w-3" />
+                        {t("profile.kofiSupporter")}
+                      </span>
+                    )}
                   </div>
                   {!editing && (
                     <div className="mt-3 flex flex-wrap gap-2">
@@ -493,6 +589,17 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
                         <Pencil className="h-3 w-3" />
                         {t("profile.edit")}
                       </button>
+                      {!supporter && (
+                        <a
+                          href={KOFI_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn-secondary btn-sm text-[#22c55e]"
+                        >
+                          <KoFi className="h-3 w-3" />
+                          {t("profile.supportKofi")}
+                        </a>
+                      )}
                     </div>
                   )}
                 </div>
@@ -633,6 +740,113 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
                         ))}
                       </div>
                     </div>
+                    <div className="border-t border-[var(--line)] pt-3">
+                      <p className="field-label">{t("profile.customizeTitle")}</p>
+                      <p className="mt-1 text-[0.62rem] leading-relaxed text-[var(--faint)]">
+                        {t("profile.customizeHint")}
+                      </p>
+
+                      <p className="mt-3 font-mono text-[0.55rem] uppercase tracking-[0.06em] text-[var(--muted)]">
+                        {t("profile.frameLabel")}
+                      </p>
+                      <div className="mt-1.5 flex flex-wrap gap-2">
+                        {PROFILE_FRAMES.map((option) => {
+                          const unlocked = frameUnlocked(option, profile.level, supporter);
+                          const active = draftFrame === option.id;
+                          return (
+                            <button
+                              key={option.id || "none"}
+                              type="button"
+                              disabled={!unlocked}
+                              aria-pressed={active}
+                              onClick={() => setDraftFrame(option.id)}
+                              title={
+                                unlocked
+                                  ? undefined
+                                  : option.kofiOnly
+                                    ? t("profile.kofiOnly")
+                                    : t("profile.levelRequired", { level: option.level })
+                              }
+                              className={cn(
+                                "profile-option",
+                                active && "is-active",
+                                !unlocked && "is-locked",
+                                option.kofiOnly && "is-kofi",
+                              )}
+                            >
+                              {t(option.labelKey)}
+                              {!unlocked && <Lock className="h-2.5 w-2.5" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <p className="mt-3 font-mono text-[0.55rem] uppercase tracking-[0.06em] text-[var(--muted)]">
+                        {t("profile.fontLabel")}
+                      </p>
+                      <div className="mt-1.5 flex flex-wrap gap-2">
+                        {PROFILE_FONTS.map((option) => {
+                          const unlocked = fontUnlocked(option, profile.level, supporter);
+                          const active = draftFont === option.id;
+                          return (
+                            <button
+                              key={option.id || "default"}
+                              type="button"
+                              disabled={!unlocked}
+                              aria-pressed={active}
+                              onClick={() => setDraftFont(option.id)}
+                              title={
+                                unlocked
+                                  ? undefined
+                                  : option.kofiOnly
+                                    ? t("profile.kofiOnly")
+                                    : t("profile.levelRequired", { level: option.level })
+                              }
+                              className={cn(
+                                "profile-option",
+                                active && "is-active",
+                                !unlocked && "is-locked",
+                                option.kofiOnly && "is-kofi",
+                                option.id && `profile-font--${option.id}`,
+                              )}
+                            >
+                              {t(option.labelKey)}
+                              {!unlocked && <Lock className="h-2.5 w-2.5" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <p className="mt-3 font-mono text-[0.55rem] uppercase tracking-[0.06em] text-[var(--muted)]">
+                        {t("profile.animatedLabel")}
+                      </p>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={!animatedUnlocked(profile.level, supporter)}
+                          aria-pressed={draftAnimated}
+                          onClick={() => setDraftAnimated((value) => !value)}
+                          className={cn(
+                            "profile-option",
+                            draftAnimated && "is-active",
+                            !animatedUnlocked(profile.level, supporter) && "is-locked",
+                          )}
+                        >
+                          {draftAnimated ? t("profile.animatedOn") : t("profile.animatedOff")}
+                          {!animatedUnlocked(profile.level, supporter) && (
+                            <Lock className="h-2.5 w-2.5" />
+                          )}
+                        </button>
+                        <span className="text-[0.6rem] text-[var(--faint)]">
+                          {animatedUnlocked(profile.level, supporter)
+                            ? supporter
+                              ? t("profile.kofiPerk")
+                              : t("profile.levelRequired", { level: 5 })
+                            : t("profile.levelRequired", { level: 5 })}
+                        </span>
+                      </div>
+                    </div>
+
                     <div className="flex flex-wrap gap-2">
                       <button
                         type="button"
@@ -658,7 +872,12 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
                     <p className="field-label text-[var(--accent)]">
                       {t("profile.about")}
                     </p>
-                    <p className="mt-2 whitespace-pre-wrap text-[0.78rem] leading-relaxed text-[var(--ink-soft)]">
+                    <p
+                      className={cn(
+                        "mt-2 whitespace-pre-wrap text-[0.78rem] leading-relaxed text-[var(--ink-soft)]",
+                        custom.font && `profile-font--${custom.font}`,
+                      )}
+                    >
                       {profile.user.bio?.trim() || t("profile.bioEmpty")}
                     </p>
                     {profileLinks.length > 0 && (
@@ -881,6 +1100,7 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
                                 <VerifiedMark
                                   role={row.role}
                                   verified={row.verified}
+                                  supporter={row.supporter}
                                   className="h-3 w-3"
                                 />
                               </p>
@@ -911,6 +1131,22 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
                                   ? t("auth.roleModerator")
                                   : t("auth.roleMember")}
                             </span>
+                            <button
+                              type="button"
+                              onClick={() => void toggleSupporter(row)}
+                              disabled={supporterBusy === row.id}
+                              aria-pressed={row.supporter}
+                              title={t("account.kofiToggle")}
+                              className={cn(
+                                "inline-flex items-center gap-1 border px-2 py-1 font-mono text-[0.52rem] uppercase tracking-[0.05em] transition-colors disabled:opacity-50",
+                                row.supporter
+                                  ? "border-[#22c55e] bg-[#22c55e]/10 text-[#22c55e]"
+                                  : "border-[var(--line)] bg-[var(--surface)] text-[var(--muted)]",
+                              )}
+                            >
+                              <KoFi className="h-3 w-3" />
+                              Ko-fi
+                            </button>
                             {busyRow ? (
                               <Loader className="h-3.5 w-3.5 animate-spin text-[var(--muted)]" />
                             ) : (

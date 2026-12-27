@@ -7,6 +7,15 @@ export interface ProfileLink {
   url: string;
 }
 
+export type ProfileFrameId = "" | "ember" | "aurora" | "gold" | "crimson" | "kofi";
+export type ProfileFontId = "" | "grotesk" | "mono" | "serif" | "kofi";
+
+export interface ProfileCustomization {
+  frame: ProfileFrameId;
+  font: ProfileFontId;
+  animated: boolean;
+}
+
 export interface AuthUser {
   id: string;
   provider?: OAuthProvider;
@@ -17,6 +26,10 @@ export interface AuthUser {
   createdAt: string;
   /** Community blue check, computed from the published script count. */
   verified?: boolean;
+  /** Ko-fi supporter: green check and exclusive profile styles. */
+  supporter?: boolean;
+  /** Level-gated profile styles chosen by the member. */
+  customization?: ProfileCustomization;
   /** Number of scripts this author published from the site. */
   scripts?: number;
   bio?: string;
@@ -260,6 +273,7 @@ export interface PublicAuthor {
   avatarUrl: string | null;
   role: AuthRole;
   verified?: boolean;
+  supporter?: boolean;
   scripts?: number;
   comments?: number;
   likesGiven?: number;
@@ -274,6 +288,8 @@ export interface CommunityScript {
   code: string;
   tags: string[];
   link: string;
+  bannerUrl?: string;
+  thumbnailUrl?: string;
   premium: boolean;
   keyless: boolean;
   createdAt: string;
@@ -299,6 +315,8 @@ export interface PublishScriptInput {
   code: string;
   tags: string[];
   link: string;
+  bannerUrl: string;
+  thumbnailUrl: string;
   premium: boolean;
   keyless: boolean;
 }
@@ -560,6 +578,9 @@ export async function fetchProfile(token: string, signal?: AbortSignal): Promise
 export interface ProfileInput {
   bio: string;
   links: ProfileLink[];
+  frame?: ProfileFrameId;
+  font?: ProfileFontId;
+  animated?: boolean;
 }
 
 export async function updateProfile(
@@ -588,6 +609,7 @@ export interface AdminUserSummary {
   role: AuthRole;
   createdAt: string;
   verified: boolean;
+  supporter: boolean;
   level: number;
   xp: number;
   stats: UserStats;
@@ -603,6 +625,19 @@ export async function fetchAdminUsers(
     { token, signal },
   );
   return Array.isArray(payload.users) ? payload.users : [];
+}
+
+export async function setKofiSupporter(
+  token: string,
+  userId: string,
+  supporter: boolean,
+): Promise<AuthUser> {
+  const payload = await request<{ ok: boolean; user: AuthUser }>("/api/admin/supporter", {
+    method: "POST",
+    token,
+    body: { userId, supporter },
+  });
+  return payload.user;
 }
 
 export async function updateUserRole(

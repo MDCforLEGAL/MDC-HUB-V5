@@ -78,7 +78,12 @@ function AccountMenu({ onEditor }: { onEditor: () => void }) {
         <span className="hidden max-w-[7rem] truncate text-[0.7rem] sm:block">
           {user.displayName}
         </span>
-        <VerifiedMark role={user.role} verified={user.verified} className="h-3.5 w-3.5" />
+        <VerifiedMark
+          role={user.role}
+          verified={user.verified}
+          supporter={user.supporter}
+          className="h-3.5 w-3.5"
+        />
         <ChevronDown
           className={cn("h-3 w-3 text-[var(--faint)] transition-transform", open && "rotate-180")}
         />
@@ -223,7 +228,11 @@ export function Header({ onAuth, onPublish, onEditor }: HeaderProps) {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={cn("nav-link", active && "is-active")}
+                className={cn(
+                  "nav-link",
+                  active && "is-active",
+                  item.page === "mdc" && "nav-link--mdc",
+                )}
               >
                 {t(item.labelKey)}
               </a>

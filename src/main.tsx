@@ -2,10 +2,16 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/space-grotesk";
 import App from "./App";
 import { AuthProvider } from "./auth/AuthProvider";
 import { I18nProvider } from "./i18n";
+import { installSmoothScroll } from "./lib/smoothScroll";
+import { installCardTilt } from "./lib/cardTilt";
 import "./index.css";
+
+installSmoothScroll();
+installCardTilt();
 
 // The service worker is what lets Chrome offer "Install app". It is skipped in
 // development so hot reload never fights with a worker.

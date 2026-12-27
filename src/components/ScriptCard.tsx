@@ -1,6 +1,6 @@
 import type { ScriptEntry } from "../data/scripts";
 import { cn } from "../lib/cn";
-import { formatCompact, timeAgo } from "../lib/format";
+import { formatCompact, isHttpUrl, timeAgo } from "../lib/format";
 import { useCopy } from "../hooks/useCopy";
 import { useI18n } from "../i18n";
 import { GameGlyph } from "./GameGlyph";
@@ -38,11 +38,43 @@ export function ScriptCard({ script, onOpen, onNotify }: ScriptCardProps) {
     : script.category;
 
   return (
-    <article className={cn("script-card", working ? "is-working" : "is-patched")}>
+    <article
+      className={cn(
+        "script-card",
+        working ? "is-working" : "is-patched",
+        script.official && "is-official",
+      )}
+    >
+      {isHttpUrl(script.bannerUrl) && (
+        <div className="script-card__banner">
+          <img
+            src={script.bannerUrl}
+            alt=""
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            onError={(event) => {
+              const banner = event.currentTarget.parentElement;
+              if (banner) banner.style.display = "none";
+            }}
+          />
+        </div>
+      )}
       <div className="script-card__top">
         <div className="script-card__identity">
           <span className="script-card__icon">
             <GameGlyph name={script.glyph} className="h-5 w-5" />
+            {isHttpUrl(script.thumbnailUrl) && (
+              <img
+                src={script.thumbnailUrl}
+                alt=""
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="absolute inset-0 h-full w-full object-cover"
+                onError={(event) => {
+                  event.currentTarget.style.display = "none";
+                }}
+              />
+            )}
             {script.gameImage && (
               <img
                 src={script.gameImage}
@@ -83,6 +115,7 @@ export function ScriptCard({ script, onOpen, onNotify }: ScriptCardProps) {
             <VerifiedMark
               role={script.authorRole}
               verified={script.verified}
+              supporter={script.authorSupporter}
               className="h-3.5 w-3.5"
             />
           </a>
@@ -95,6 +128,7 @@ export function ScriptCard({ script, onOpen, onNotify }: ScriptCardProps) {
             <VerifiedMark
               role={script.authorRole}
               verified={script.verified}
+              supporter={script.authorSupporter}
               className="h-3.5 w-3.5"
             />
           </span>
@@ -158,6 +192,8 @@ export function ScriptCard({ script, onOpen, onNotify }: ScriptCardProps) {
           </button>
         </div>
       </div>
+      <span className="script-card__glare" aria-hidden="true" />
+      <span className="script-card__spotlight" aria-hidden="true" />
     </article>
   );
 }

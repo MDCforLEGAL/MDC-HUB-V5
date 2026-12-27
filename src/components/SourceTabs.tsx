@@ -31,7 +31,11 @@ export function SourceTabs({
             key={tab.id}
             href={tab.href}
             aria-current={active ? "page" : undefined}
-            className={cn("source-tab", active && "is-active")}
+            className={cn(
+              "source-tab",
+              active && "is-active",
+              tab.id === "mdc" && "source-tab--mdc",
+            )}
           >
             {t(tab.labelKey)}
           </a>

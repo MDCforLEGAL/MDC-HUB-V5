@@ -25,8 +25,14 @@ export interface ScriptEntry {
   code: string;
   source?: ScriptSource;
   sourceLabel?: string;
+  /** Published from the site into the official MDC Scripts section. */
+  official?: boolean;
+  /** Author is a Ko-fi supporter (green check). */
+  authorSupporter?: boolean;
   sourceUrl?: string;
   link?: string;
+  bannerUrl?: string;
+  thumbnailUrl?: string;
   gameImage?: string;
   likes?: number;
   views?: number;

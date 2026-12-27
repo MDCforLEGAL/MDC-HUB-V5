@@ -113,11 +113,17 @@ export default function App() {
     document.getElementById("kesfet")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
 
+  // Official site-published scripts live only in the MDC Scripts section.
+  const discoverScripts = useMemo(
+    () => library.scripts.filter((script) => !script.official),
+    [library.scripts],
+  );
+
   const heroResultCount = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    if (!needle) return library.scripts.length;
+    if (!needle) return discoverScripts.length;
 
-    return library.scripts.filter((script) => {
+    return discoverScripts.filter((script) => {
       const haystack = [
         script.game,
         script.title,
@@ -130,13 +136,13 @@ export default function App() {
         .toLowerCase();
       return haystack.includes(needle);
     }).length;
-  }, [library.scripts, query]);
+  }, [discoverScripts, query]);
 
   const workingRate = useMemo(() => {
-    if (library.scripts.length === 0) return 0;
-    const working = library.scripts.filter((script) => script.status === "working").length;
-    return Math.round((working / library.scripts.length) * 1000) / 10;
-  }, [library.scripts]);
+    if (discoverScripts.length === 0) return 0;
+    const working = discoverScripts.filter((script) => script.status === "working").length;
+    return Math.round((working / discoverScripts.length) * 1000) / 10;
+  }, [discoverScripts]);
 
   const popularSearches = useMemo(() => {
     const gameTerms = library.games.slice(0, 3);
@@ -146,13 +152,16 @@ export default function App() {
   // Each section keeps its own feed: official MDC scripts never mix with
   // community uploads.
   const pageScripts = useMemo(() => {
-    if (sourcePage === "all") return library.scripts;
+    if (sourcePage === "all") return discoverScripts;
     return library.scripts.filter((script) => script.source === sourcePage);
-  }, [library.scripts, sourcePage]);
+  }, [discoverScripts, library.scripts, sourcePage]);
 
   const pageCategories = useMemo(() => {
-    if (sourcePage === "all") return library.categories;
-    return library.categories
+    const base =
+      sourcePage === "all"
+        ? library.categories.filter((category) => category.id !== "mdc")
+        : library.categories;
+    return base
       .map((category) => ({
         ...category,
         count: pageScripts.filter((script) =>
@@ -227,7 +236,7 @@ export default function App() {
               onQueryChange={setQuery}
               onSubmitSearch={scrollToResults}
               resultCount={heroResultCount}
-              scriptCount={library.scripts.length}
+              scriptCount={discoverScripts.length}
               workingRate={workingRate}
               lastSync={library.generatedAt}
               libraryState={library.state}

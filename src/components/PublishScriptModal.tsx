@@ -36,6 +36,8 @@ export function PublishScriptModal({ onClose, onPublished, onNotify }: PublishSc
   const [game, setGame] = useState("");
   const [description, setDescription] = useState("");
   const [link, setLink] = useState("");
+  const [bannerUrl, setBannerUrl] = useState("");
+  const [thumbnailUrl, setThumbnailUrl] = useState("");
   const [premium, setPremium] = useState(false);
   const [keyless, setKeyless] = useState(true);
   const [tags, setTags] = useState("");
@@ -78,6 +80,16 @@ export function PublishScriptModal({ onClose, onPublished, onNotify }: PublishSc
       return;
     }
 
+    const trimmedBanner = bannerUrl.trim();
+    const trimmedThumbnail = thumbnailUrl.trim();
+    if (
+      (trimmedBanner && !isHttpUrl(trimmedBanner)) ||
+      (trimmedThumbnail && !isHttpUrl(trimmedThumbnail))
+    ) {
+      setError(t("publish.invalidMedia"));
+      return;
+    }
+
     setBusy(true);
     setError(null);
 
@@ -89,6 +101,8 @@ export function PublishScriptModal({ onClose, onPublished, onNotify }: PublishSc
         description: description.trim(),
         code,
         link: trimmedLink,
+        bannerUrl: trimmedBanner,
+        thumbnailUrl: trimmedThumbnail,
         premium,
         keyless,
         tags: tags
@@ -273,6 +287,70 @@ export function PublishScriptModal({ onClose, onPublished, onNotify }: PublishSc
               className={inputClass}
             />
           </label>
+
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <label className="block">
+              <span className="field-label mb-1.5">
+                {t("publish.bannerLabel")}
+              </span>
+              <input
+                value={bannerUrl}
+                onChange={(event) => setBannerUrl(event.target.value)}
+                placeholder={t("publish.bannerPlaceholder")}
+                maxLength={400}
+                inputMode="url"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                className={inputClass}
+              />
+              {isHttpUrl(bannerUrl.trim()) && (
+                <span className="publish-media-preview publish-media-preview--banner">
+                  <img
+                    src={bannerUrl.trim()}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    onError={(event) => {
+                      const box = event.currentTarget.parentElement;
+                      if (box) box.style.display = "none";
+                    }}
+                  />
+                </span>
+              )}
+            </label>
+            <label className="block">
+              <span className="field-label mb-1.5">
+                {t("publish.thumbnailLabel")}
+              </span>
+              <input
+                value={thumbnailUrl}
+                onChange={(event) => setThumbnailUrl(event.target.value)}
+                placeholder={t("publish.thumbnailPlaceholder")}
+                maxLength={400}
+                inputMode="url"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                className={inputClass}
+              />
+              {isHttpUrl(thumbnailUrl.trim()) && (
+                <span className="publish-media-preview publish-media-preview--thumb">
+                  <img
+                    src={thumbnailUrl.trim()}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    onError={(event) => {
+                      const box = event.currentTarget.parentElement;
+                      if (box) box.style.display = "none";
+                    }}
+                  />
+                </span>
+              )}
+            </label>
+          </div>
+          <p className="mt-1.5 font-mono text-[0.55rem] uppercase tracking-[0.06em] text-[var(--faint)]">
+            {t("publish.mediaHint")}
+          </p>
 
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <div>
