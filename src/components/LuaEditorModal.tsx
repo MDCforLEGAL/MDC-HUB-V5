@@ -12,8 +12,20 @@ import { useCopy } from "../hooks/useCopy";
 import { useI18n } from "../i18n";
 import { cn } from "../lib/cn";
 import { highlightLua } from "../lib/highlight";
+import { analyzeLua, type LuaDoctorResult } from "../lib/luaDoctor";
 import { CodeBlock } from "./CodeBlock";
-import { Check, Code2, Copy, Download, Loader, Trash, X, Zap } from "./Icons";
+import {
+  AlertTriangle,
+  Check,
+  Code2,
+  Copy,
+  Download,
+  Loader,
+  ShieldCheck,
+  Trash,
+  X,
+  Zap,
+} from "./Icons";
 
 interface LuaEditorModalProps {
   onClose: () => void;
@@ -47,6 +59,9 @@ export function LuaEditorModal({ onClose, onNotify }: LuaEditorModalProps) {
   const [fileName, setFileName] = useState("script.lua");
   const [wrapLoadstring, setWrapLoadstring] = useState(false);
   const [reading, setReading] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [doctor, setDoctor] = useState<LuaDoctorResult | null>(null);
+  const [doctorFailed, setDoctorFailed] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const highlightRef = useRef<HTMLPreElement>(null);
@@ -58,6 +73,34 @@ export function LuaEditorModal({ onClose, onNotify }: LuaEditorModalProps) {
     () => (wrapLoadstring ? toLoadstring(code, fileName) : code),
     [code, fileName, wrapLoadstring],
   );
+
+  const updateCode = useCallback((next: string) => {
+    setCode(next);
+    setDoctor(null);
+    setDoctorFailed(false);
+  }, []);
+
+  const runDoctor = async () => {
+    if (checking || code.trim().length === 0) return;
+    setChecking(true);
+    setDoctorFailed(false);
+    try {
+      const result = await analyzeLua(code);
+      setDoctor(result);
+      if (result.changed) {
+        setCode(result.fixed);
+        onNotify(t("editor.doctorFixed", { count: result.fixedCount }));
+      } else if (result.diagnostics.length === 0) {
+        onNotify(t("editor.doctorClean"));
+      }
+    } catch {
+      setDoctor(null);
+      setDoctorFailed(true);
+      onNotify(t("editor.doctorUnavailable"));
+    } finally {
+      setChecking(false);
+    }
+  };
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -87,7 +130,7 @@ export function LuaEditorModal({ onClose, onNotify }: LuaEditorModalProps) {
     const end = input.selectionEnd;
     const value = input.value;
     const next = `${value.slice(0, start)}  ${value.slice(end)}`;
-    setCode(next);
+    updateCode(next);
 
     window.requestAnimationFrame(() => {
       input.selectionStart = start + 2;
@@ -111,7 +154,7 @@ export function LuaEditorModal({ onClose, onNotify }: LuaEditorModalProps) {
         onNotify(t("editor.fileTooLarge"));
         return;
       }
-      setCode(text);
+      updateCode(text);
       setFileName(file.name || "script.lua");
       window.requestAnimationFrame(() => textareaRef.current?.focus());
     } catch {
@@ -137,7 +180,7 @@ export function LuaEditorModal({ onClose, onNotify }: LuaEditorModalProps) {
   };
 
   const clear = () => {
-    setCode("");
+    updateCode("");
     setFileName("script.lua");
     onNotify(t("editor.cleared"));
     window.requestAnimationFrame(() => textareaRef.current?.focus());
@@ -254,7 +297,7 @@ export function LuaEditorModal({ onClose, onNotify }: LuaEditorModalProps) {
           </button>
           <button
             type="button"
-            onClick={() => setCode(SAMPLE_CODE)}
+            onClick={() => updateCode(SAMPLE_CODE)}
             className="btn btn-secondary btn-sm"
           >
             <Code2 className="h-3 w-3" />
@@ -267,6 +310,19 @@ export function LuaEditorModal({ onClose, onNotify }: LuaEditorModalProps) {
           >
             <Trash className="h-3 w-3" />
             {t("editor.clear")}
+          </button>
+          <button
+            type="button"
+            onClick={() => void runDoctor()}
+            disabled={checking || code.trim().length === 0}
+            className="btn btn-secondary btn-sm disabled:opacity-50"
+          >
+            {checking ? (
+              <Loader className="h-3 w-3 animate-spin" />
+            ) : (
+              <ShieldCheck className="h-3 w-3" />
+            )}
+            {checking ? t("editor.doctorChecking") : t("editor.doctor")}
           </button>
 
           <button
@@ -319,7 +375,7 @@ export function LuaEditorModal({ onClose, onNotify }: LuaEditorModalProps) {
                 <textarea
                   ref={textareaRef}
                   value={code}
-                  onChange={(event) => setCode(event.target.value)}
+                  onChange={(event) => updateCode(event.target.value)}
                   onScroll={syncScroll}
                   onKeyDown={handleKeyDown}
                   spellCheck={false}
@@ -340,6 +396,61 @@ export function LuaEditorModal({ onClose, onNotify }: LuaEditorModalProps) {
             </div>
           </div>
 
+          {doctor && (
+            <div className="mt-4 border border-[var(--line)] bg-[var(--surface)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] px-3 py-2">
+                <p className="field-label">{t("editor.doctorPanelTitle")}</p>
+                <span
+                  className={cn(
+                    "font-mono text-[0.6rem] uppercase tracking-[0.06em]",
+                    doctor.errors > 0
+                      ? "text-[#ff8f8f]"
+                      : doctor.warnings > 0
+                        ? "text-[var(--accent)]"
+                        : "text-[var(--info)]",
+                  )}
+                >
+                  {doctor.diagnostics.length === 0
+                    ? t("editor.doctorClean")
+                    : t("editor.doctorIssues", { count: doctor.diagnostics.length })}
+                </span>
+              </div>
+              {doctor.diagnostics.length > 0 && (
+                <ul className="max-h-[180px] divide-y divide-[var(--line)] overflow-y-auto">
+                  {doctor.diagnostics.map((item, index) => (
+                    <li
+                      key={`${item.code}-${item.line}-${item.column}-${index}`}
+                      className="flex items-start gap-2 px-3 py-2 text-[0.68rem] leading-relaxed"
+                    >
+                      <AlertTriangle
+                        className={cn(
+                          "mt-0.5 h-3 w-3 shrink-0",
+                          item.severity === "error" ? "text-[#ff8f8f]" : "text-[var(--accent)]",
+                        )}
+                      />
+                      <div className="min-w-0">
+                        <p className="text-[var(--ink)]">{item.message}</p>
+                        <p className="mt-0.5 font-mono text-[0.58rem] uppercase tracking-[0.05em] text-[var(--muted)]">
+                          {t("editor.doctorLine", { line: item.line, column: item.column })} ·{" "}
+                          {item.severity === "error"
+                            ? t("editor.doctorError")
+                            : t("editor.doctorWarning")}{" "}
+                          · {item.code}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+
+          {doctorFailed && (
+            <p className="mt-3 border border-blood/35 bg-blood-deep/25 px-3 py-2 text-[0.68rem] text-[#ffc4c4]/80">
+              {t("editor.doctorUnavailable")}
+            </p>
+          )}
+
           {wrapLoadstring && (
             <div className="mt-4">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -349,6 +460,15 @@ export function LuaEditorModal({ onClose, onNotify }: LuaEditorModalProps) {
                     {t("editor.outputHint")}
                   </p>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => void copy(output, t("editor.copiedLoadstring"))}
+                  disabled={output.length === 0}
+                  className="inline-flex items-center gap-1.5 border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-1.5 text-[0.64rem] font-semibold text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-black disabled:opacity-40"
+                >
+                  <Copy className="h-3 w-3" />
+                  {t("editor.copyLoadstring")}
+                </button>
               </div>
               <div data-keep-dark className="code-window">
                 <CodeBlock code={output} className="max-h-[180px]" />
@@ -368,7 +488,11 @@ export function LuaEditorModal({ onClose, onNotify }: LuaEditorModalProps) {
             )}
           >
             {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            {copied ? t("editor.copied") : t("editor.copy")}
+            {copied
+              ? t("editor.copied")
+              : wrapLoadstring
+                ? t("editor.copyLoadstring")
+                : t("editor.copy")}
           </button>
           <button
             type="button"

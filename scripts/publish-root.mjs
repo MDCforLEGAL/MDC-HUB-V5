@@ -40,6 +40,11 @@ if (existsSync("dist/data")) {
   await cp("dist/data", "data", { recursive: true });
 }
 
+if (existsSync("dist/wasm")) {
+  await rm("wasm", { recursive: true, force: true });
+  await cp("dist/wasm", "wasm", { recursive: true });
+}
+
 const html = await readFile("index.html", "utf8");
 if (!html.startsWith(marker)) {
   await writeFile("index.html", `${marker}\n${html}`);

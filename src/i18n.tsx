@@ -609,6 +609,18 @@ const en = {
   "editor.signInBody": "The Lua editor is available only to members with an account.",
   "editor.signIn": "Sign in",
   "editor.closeAria": "Close Lua editor",
+  "editor.doctor": "Find & fix errors",
+  "editor.doctorChecking": "Checking…",
+  "editor.doctorPanelTitle": "Code check · selene + full-moon (Rust)",
+  "editor.doctorClean": "No errors found",
+  "editor.doctorFixed": "{count} fix(es) applied",
+  "editor.doctorIssues": "{count} issue(s) left",
+  "editor.doctorUnavailable": "Code checker could not be loaded.",
+  "editor.doctorLine": "Line {line}:{column}",
+  "editor.doctorError": "Error",
+  "editor.doctorWarning": "Warning",
+  "editor.copyLoadstring": "Copy loadstring",
+  "editor.copiedLoadstring": "Loadstring copied",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -1212,6 +1224,18 @@ const tr: Record<MessageKey, string> = {
   "editor.signInBody": "Lua editörü yalnızca hesabı olan üyeler içindir.",
   "editor.signIn": "Giriş yap",
   "editor.closeAria": "Lua editörünü kapat",
+  "editor.doctor": "Hataları bul ve düzelt",
+  "editor.doctorChecking": "Denetleniyor…",
+  "editor.doctorPanelTitle": "Kod denetimi · selene + full-moon (Rust)",
+  "editor.doctorClean": "Hata bulunamadı",
+  "editor.doctorFixed": "{count} düzeltme uygulandı",
+  "editor.doctorIssues": "{count} sorun kaldı",
+  "editor.doctorUnavailable": "Kod denetleyici yüklenemedi.",
+  "editor.doctorLine": "Satır {line}:{column}",
+  "editor.doctorError": "Hata",
+  "editor.doctorWarning": "Uyarı",
+  "editor.copyLoadstring": "Loadstring kopyala",
+  "editor.copiedLoadstring": "Loadstring kopyalandı",
 };
 
 const messages: Record<Locale, Record<MessageKey, string>> = { en, tr };
