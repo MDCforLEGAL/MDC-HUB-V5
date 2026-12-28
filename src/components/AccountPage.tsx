@@ -99,9 +99,10 @@ function Bar({ value }: { value: number }) {
 interface AccountPageProps {
   onAuth: () => void;
   onNotify: (message: string) => void;
+  onStartTour?: () => void;
 }
 
-export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
+export function AccountPage({ onAuth, onNotify, onStartTour }: AccountPageProps) {
   const { t, locale } = useI18n();
   const { user, signedIn, status, signIn, refresh } = useAuth();
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -557,6 +558,21 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
           <span className="text-accent">{t("account.titleHighlight")}</span>
         </h1>
         <p className="section-lead">{t("account.description")}</p>
+
+        {onStartTour && (
+          <button
+            type="button"
+            onClick={onStartTour}
+            className="mt-5 flex w-fit items-center gap-2 border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-left text-[0.7rem] text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--ink)]"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" />
+            <span>
+              <strong className="font-semibold text-[var(--ink)]">{t("tour.reopen")}</strong>
+              <span className="ml-2 hidden text-[var(--faint)] sm:inline">{t("tour.reopenHint")}</span>
+            </span>
+            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--faint)]" />
+          </button>
+        )}
 
         {loading && !profile && (
           <div className="panel mt-10 flex items-center gap-3 px-5 py-6 text-[0.76rem] text-[var(--muted)]">

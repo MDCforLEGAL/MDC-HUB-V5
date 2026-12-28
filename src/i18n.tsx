@@ -704,6 +704,36 @@ const en = {
   "editor.doctorWarning": "Warning",
   "editor.copyLoadstring": "Copy loadstring",
   "editor.copiedLoadstring": "Loadstring copied",
+  "tour.kicker": "Page tour",
+  "tour.step": "Step {current} of {total}",
+  "tour.skip": "Skip",
+  "tour.back": "Back",
+  "tour.next": "Next",
+  "tour.finish": "Finish",
+  "tour.closeAria": "Close page tour",
+  "tour.reopen": "Start the page tour again",
+  "tour.reopenHint": "See the main page sections again in order.",
+  "tour.header.title": "Top bar",
+  "tour.header.body":
+    "Use the menu to switch between Discover, ScriptBlox, MDC Scripts, Rscripts and Community. The icons on the right change the theme, mono mode and language. The download icon installs the app, and Share Script publishes your own script.",
+  "tour.hero.title": "Search and summary",
+  "tour.hero.body":
+    "Search by game, script name or tag. The tabs above the search change the source. The counters show how many scripts are listed and how many work.",
+  "tour.catalog.title": "Script catalog",
+  "tour.catalog.body":
+    "Filter by category, status and game. Every card shows the author, tags and status. Copy takes the code; Details opens the full script with comments and download.",
+  "tour.code.title": "Code preview",
+  "tour.code.body":
+    "See a sample loader and a config file. Copy each block, and signed-in members can also open the Lua editor.",
+  "tour.repos.title": "GitHub repositories",
+  "tour.repos.body":
+    "Browse public repositories and import one to your account. The Import button opens the repository import window.",
+  "tour.community.title": "Community and links",
+  "tour.community.body":
+    "Join the Discord, read the guide, report issues or support the project. The legal links are here too.",
+  "tour.account.title": "Your account",
+  "tour.account.body":
+    "Open your account menu here to reach your profile, the Lua editor and sign out. In My Account you can edit your profile, track achievements and start this tour again at any time.",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -1402,6 +1432,36 @@ const tr: Record<MessageKey, string> = {
   "editor.doctorWarning": "Uyarı",
   "editor.copyLoadstring": "Loadstring kopyala",
   "editor.copiedLoadstring": "Loadstring kopyalandı",
+  "tour.kicker": "Sayfa turu",
+  "tour.step": "Adım {current} / {total}",
+  "tour.skip": "Atla",
+  "tour.back": "Geri",
+  "tour.next": "İleri",
+  "tour.finish": "Bitir",
+  "tour.closeAria": "Sayfa turunu kapat",
+  "tour.reopen": "Sayfa turunu tekrar başlat",
+  "tour.reopenHint": "Ana sayfanın bölümlerini sırayla tekrar gör.",
+  "tour.header.title": "Üst menü",
+  "tour.header.body":
+    "Menüden Keşfet, ScriptBlox, MDC Scripts, Rscripts ve Topluluk bölümlerine geç. Sağdaki simgeler temayı, mono modu ve dili değiştirir. İndirme simgesi uygulamayı kurar, Script Paylaş ise kendi scriptini yayınlar.",
+  "tour.hero.title": "Arama ve özet",
+  "tour.hero.body":
+    "Oyun, script adı veya etiketle ara. Aramanın üstündeki sekmeler kaynağı değiştirir. Sayaçlar listelenen script sayısını ve çalışan oranını gösterir.",
+  "tour.catalog.title": "Script kataloğu",
+  "tour.catalog.body":
+    "Kategori, durum ve oyuna göre filtrele. Her kartta yazar, etiketler ve durum görünür. Kopyala kodu alır; Detay ise scripti yorumlar ve indirme ile birlikte açar.",
+  "tour.code.title": "Kod önizleme",
+  "tour.code.body":
+    "Örnek bir yükleyici ve ayar dosyası gör. Her bloğu kopyalayabilirsin; giriş yapan üyeler Lua editörünü de açabilir.",
+  "tour.repos.title": "GitHub repoları",
+  "tour.repos.body":
+    "Herkese açık repolara göz at ve birini hesabına aktar. İçe Aktar düğmesi repo aktarma penceresini açar.",
+  "tour.community.title": "Topluluk ve bağlantılar",
+  "tour.community.body":
+    "Discord'a katıl, rehberi oku, sorun bildir veya projeye destek ol. Yasal bağlantılar da burada.",
+  "tour.account.title": "Hesabın",
+  "tour.account.body":
+    "Hesap menünü buradan aç; profiline, Lua editörüne ve çıkışa ulaş. Hesabım sayfasında profilini düzenleyebilir, başarımlarını görebilir ve bu turu istediğin zaman yeniden başlatabilirsin.",
 };
 
 const messages: Record<Locale, Record<MessageKey, string>> = { en, tr };

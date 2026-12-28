@@ -19,6 +19,7 @@ import { AdminPanel } from "./components/AdminPanel";
 import { AdsterraNativeBanner } from "./components/AdsterraNativeBanner";
 import { PublicProfilePage } from "./components/PublicProfilePage";
 import { LayoutPrompt } from "./components/LayoutPrompt";
+import { OnboardingTour, TOUR_STORAGE_PREFIX } from "./components/OnboardingTour";
 import { LuaEditorModal } from "./components/LuaEditorModal";
 import { IntroSplash } from "./components/IntroSplash";
 import { DiscordFloat } from "./components/DiscordFloat";
@@ -53,7 +54,20 @@ export default function App() {
   const [introVisible, setIntroVisible] = useState(true);
   const [repoImportOpen, setRepoImportOpen] = useState(false);
   const [repoVersion, setRepoVersion] = useState(0);
+  const [tourOpen, setTourOpen] = useState(false);
   const repoPrompted = useRef(false);
+  const tourOpening = useRef(false);
+  const tourShown = useRef<string | null>(null);
+
+  const openTour = useCallback(() => {
+    tourOpening.current = true;
+    setTourOpen(true);
+  }, []);
+
+  const closeTour = useCallback(() => {
+    tourOpening.current = false;
+    setTourOpen(false);
+  }, []);
 
   const notify = useCallback((message: string) => {
     setToast({ id: Date.now(), message });
@@ -96,8 +110,30 @@ export default function App() {
 
   // A GitHub sign-in is the moment when importing a repo is most useful, so
   // ask once per browser session instead of nagging on every reload.
+  // A newly signed-in member gets a short page tour once per browser.
+  useEffect(() => {
+    if (!signedIn || !user || introVisible || layoutMode === null) return;
+    if (tourShown.current === user.id) return;
+    tourShown.current = user.id;
+
+    const key = `${TOUR_STORAGE_PREFIX}${user.id}`;
+    try {
+      if (window.localStorage.getItem(key)) return;
+      window.localStorage.setItem(key, "1");
+    } catch {
+      // Private browsing can block storage; the tour still shows once.
+    }
+
+    openTour();
+  }, [introVisible, layoutMode, openTour, signedIn, user]);
+
+  useEffect(() => {
+    if (status !== "loading" && !signedIn && tourOpen) closeTour();
+  }, [closeTour, signedIn, status, tourOpen]);
+
   useEffect(() => {
     if (!signedIn || user?.provider !== "github" || repoPrompted.current) return;
+    if (tourOpen || tourOpening.current) return;
     repoPrompted.current = true;
 
     try {
@@ -109,7 +145,7 @@ export default function App() {
     }
 
     setRepoImportOpen(true);
-  }, [signedIn, user]);
+  }, [signedIn, tourOpen, user]);
 
   const scrollToResults = useCallback(() => {
     document.getElementById("kesfet")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -229,7 +265,11 @@ export default function App() {
         {adminPage ? (
           <AdminPanel onAuth={() => setAuthMode("login")} onNotify={notify} />
         ) : accountPage ? (
-          <AccountPage onAuth={() => setAuthMode("login")} onNotify={notify} />
+          <AccountPage
+            onAuth={() => setAuthMode("login")}
+            onNotify={notify}
+            onStartTour={openTour}
+          />
         ) : profileUsername ? (
           <PublicProfilePage username={profileUsername} onNotify={notify} />
         ) : (
@@ -327,6 +367,8 @@ export default function App() {
 
       <DiscordFloat />
       <PerformanceGuard onNotify={notify} />
+
+      {tourOpen && <OnboardingTour open={tourOpen} onClose={closeTour} />}
 
       {layoutMode === null && <LayoutPrompt onChoose={chooseLayout} />}
 
