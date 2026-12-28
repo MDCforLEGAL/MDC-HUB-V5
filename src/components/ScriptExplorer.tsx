@@ -386,7 +386,25 @@ export function ScriptExplorer({
               </button>
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {filtered.length > 12 && (
+              <button
+                type="button"
+                onClick={() => {
+                  autoTriggeredRef.current = false;
+                  setAutoLoad((value) => !value);
+                }}
+                aria-pressed={autoLoad}
+                aria-label={t("explorer.autoLoad")}
+                className={cn("btn btn-sm", autoLoad ? "btn-primary" : "btn-secondary")}
+              >
+                <Zap className="h-3 w-3" />
+                Auto
+                <span className="font-mono text-[0.55rem] uppercase tracking-[0.04em] opacity-70">
+                  {autoLoad ? t("explorer.autoOn") : t("explorer.autoOff")}
+                </span>
+              </button>
+            )}
             {user && (
               <button type="button" onClick={onEditor} className="btn btn-secondary btn-sm">
                 <Code2 className="h-3 w-3" />
@@ -441,24 +459,6 @@ export function ScriptExplorer({
                     +{filtered.length - visibleCount}
                   </span>
                   <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              )}
-              {filtered.length > 12 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    autoTriggeredRef.current = false;
-                    setAutoLoad((value) => !value);
-                  }}
-                  aria-pressed={autoLoad}
-                  aria-label={t("explorer.autoLoad")}
-                  className={cn("btn", autoLoad ? "btn-primary" : "btn-secondary")}
-                >
-                  <Zap className="h-3 w-3" />
-                  Auto
-                  <span className="font-mono text-[0.55rem] uppercase tracking-[0.04em] opacity-70">
-                    {autoLoad ? t("explorer.autoOn") : t("explorer.autoOff")}
-                  </span>
                 </button>
               )}
             </div>

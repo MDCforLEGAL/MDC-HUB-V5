@@ -24,7 +24,7 @@ comments, reactions, achievements, and a blue-check system into one interface.
 - **Comment moderation** — administrators can hide or restore comments; hidden
   comments are removed from public lists and counts. Admins carry a red check
   next to their name.
-- **Loading and performance** — an Auto control beside Load more keeps fetching
+- **Loading and performance** — an Auto control in the results toolbar keeps fetching
   the next page when it scrolls into view. On slower phones the site can offer a
   low-graphics mode after measuring real frame delivery.
 - **Interface options** — Turkish/English language switching, a light or night
