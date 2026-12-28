@@ -140,6 +140,9 @@ export function getRuntimeConfig(): Promise<RuntimeConfig> {
 interface RequestOptions {
   method?: string;
   body?: unknown;
+  /** Raw request body (for file uploads); takes precedence over `body`. */
+  rawBody?: BodyInit;
+  rawContentType?: string;
   token?: string | null;
   signal?: AbortSignal;
 }
@@ -151,7 +154,11 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   }
 
   const headers: Record<string, string> = { Accept: "application/json" };
-  if (options.body !== undefined) headers["Content-Type"] = "application/json";
+  if (options.rawBody !== undefined) {
+    headers["Content-Type"] = options.rawContentType ?? "application/octet-stream";
+  } else if (options.body !== undefined) {
+    headers["Content-Type"] = "application/json";
+  }
   if (options.token) headers.Authorization = `Bearer ${options.token}`;
 
   let response: Response;
@@ -159,7 +166,12 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     response = await fetch(`${apiBaseUrl}${path}`, {
       method: options.method ?? "GET",
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body:
+        options.rawBody !== undefined
+          ? options.rawBody
+          : options.body === undefined
+            ? undefined
+            : JSON.stringify(options.body),
       signal: options.signal,
       mode: "cors",
       credentials: "omit",
@@ -594,6 +606,25 @@ export async function updateProfile(
     token,
     body: input,
   });
+}
+
+export const PROFILE_BANNER_TYPES = ["image/png", "image/jpeg", "image/gif"];
+export const PROFILE_BANNER_MAX_BYTES = 1_400_000;
+
+/** Uploads a PNG, JPG or GIF banner file and returns the saved banner URL. */
+export async function uploadProfileBanner(token: string, file: File): Promise<string> {
+  const payload = await request<{ bannerUrl: string }>("/api/profile/banner", {
+    method: "POST",
+    token,
+    rawBody: file,
+    rawContentType: file.type,
+  });
+  return payload.bannerUrl;
+}
+
+/** Removes the uploaded banner file and clears the profile banner URL. */
+export async function removeProfileBanner(token: string): Promise<void> {
+  await request<{ bannerUrl: string }>("/api/profile/banner", { method: "DELETE", token });
 }
 
 export async function fetchPublicProfile(

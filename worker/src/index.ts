@@ -46,6 +46,10 @@ import {
   updateUserProfile,
   upsertDiscordUser,
   userStats,
+  saveProfileBanner,
+  getProfileBanner,
+  deleteProfileBanner,
+  setProfileBannerUrl,
 } from "./db";
 import type {
   ProfileCustomization,
@@ -85,6 +89,26 @@ const SESSION_REFRESH_MS = 20 * 24 * 60 * 60 * 1000;
 const LOGIN_CODE_TTL_MS = 60 * 1000;
 const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;
 const MAX_BODY_BYTES = 2048;
+
+const BANNER_MAX_BYTES = 1_400_000;
+type BannerKind = "png" | "jpeg" | "gif";
+const BANNER_CONTENT_TYPES: Record<string, BannerKind> = {
+  "image/png": "png",
+  "image/jpeg": "jpeg",
+  "image/gif": "gif",
+};
+const BANNER_SIGNATURES: Record<BannerKind, number[]> = {
+  png: [0x89, 0x50, 0x4e, 0x47],
+  jpeg: [0xff, 0xd8, 0xff],
+  gif: [0x47, 0x49, 0x46, 0x38],
+};
+
+function bannerMatchesSignature(bytes: Uint8Array, kind: BannerKind): boolean {
+  const signature = BANNER_SIGNATURES[kind];
+  return (
+    bytes.length >= signature.length && signature.every((value, index) => bytes[index] === value)
+  );
+}
 
 const STATE_COOKIE = "mdc_oauth";
 const STATE_COOKIE_PATH = "/auth";
@@ -1073,6 +1097,96 @@ async function handleProfileUpdate(request: Request, env: Env): Promise<Response
   );
 }
 
+async function handleProfileBanner(request: Request, env: Env): Promise<Response> {
+  if (request.method !== "POST" && request.method !== "DELETE") {
+    return apiError("method_not_allowed", 405, request, env);
+  }
+
+  const user = await sessionUser(request, env);
+  if (!user) {
+    return apiError("unauthorized", 401, request, env, "Sign in to edit your profile.");
+  }
+
+  if (request.method === "DELETE") {
+    await deleteProfileBanner(env.DB, user.id);
+    await setProfileBannerUrl(env.DB, user.id, "");
+    return json({ bannerUrl: "" }, 200, request, env);
+  }
+
+  const contentType = (request.headers.get("Content-Type") ?? "")
+    .split(";")[0]
+    .trim()
+    .toLowerCase();
+  const kind = BANNER_CONTENT_TYPES[contentType];
+  if (!kind) {
+    return apiError(
+      "invalid_banner_type",
+      400,
+      request,
+      env,
+      "Banner must be a PNG, JPG or GIF image.",
+    );
+  }
+
+  const declaredLength = Number(request.headers.get("Content-Length") ?? "0");
+  if (declaredLength > BANNER_MAX_BYTES) {
+    return apiError("banner_too_large", 413, request, env, "Banner image is too large.");
+  }
+
+  const buffer = await request.arrayBuffer();
+  if (buffer.byteLength === 0) {
+    return apiError("invalid_banner_file", 400, request, env, "Banner image is empty.");
+  }
+  if (buffer.byteLength > BANNER_MAX_BYTES) {
+    return apiError("banner_too_large", 413, request, env, "Banner image is too large.");
+  }
+  if (!bannerMatchesSignature(new Uint8Array(buffer), kind)) {
+    return apiError("invalid_banner_file", 400, request, env, "Banner file is not a valid image.");
+  }
+
+  const now = Date.now();
+  await saveProfileBanner(env.DB, user.id, contentType, buffer, iso(now));
+  const bannerUrl = `${new URL(request.url).origin}/banners/${encodeURIComponent(user.id)}?v=${now}`;
+  await setProfileBannerUrl(env.DB, user.id, bannerUrl);
+
+  return json({ bannerUrl }, 200, request, env);
+}
+
+async function handleProfileBannerFile(
+  request: Request,
+  env: Env,
+  rawUserId: string,
+): Promise<Response> {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return apiError("method_not_allowed", 405, request, env);
+  }
+
+  let userId: string;
+  try {
+    userId = decodeURIComponent(rawUserId);
+  } catch {
+    userId = rawUserId;
+  }
+
+  const row = await getProfileBanner(env.DB, userId);
+  if (!row) {
+    return new Response("Not found", {
+      status: 404,
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
+
+  return new Response(request.method === "HEAD" ? null : row.data, {
+    status: 200,
+    headers: {
+      "Content-Type": row.contentType,
+      "Content-Length": String(row.data.byteLength),
+      "Cache-Control": "public, max-age=31536000, immutable",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}
+
 /** Ko-fi calls this webhook after a payment; the token comes from Ko-fi settings. */
 async function handleKofiWebhook(request: Request, env: Env): Promise<Response> {
   if (request.method !== "POST") {
@@ -1383,6 +1497,14 @@ export default {
           request.method === "GET"
             ? await handleCommentsList(request, env, url)
             : await handleCommentsCreate(request, env);
+      } else if (url.pathname === "/api/profile/banner") {
+        response = await handleProfileBanner(request, env);
+      } else if (url.pathname.startsWith("/banners/")) {
+        response = await handleProfileBannerFile(
+          request,
+          env,
+          url.pathname.slice("/banners/".length),
+        );
       } else if (url.pathname === "/api/profile") {
         response =
           request.method === "PATCH"

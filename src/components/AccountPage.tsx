@@ -8,10 +8,14 @@ import {
   fetchAdminUsers,
   fetchProfile,
   getStoredToken,
+  removeProfileBanner,
   renameAccount,
   setKofiSupporter,
   updateProfile,
   updateUserRole,
+  uploadProfileBanner,
+  PROFILE_BANNER_MAX_BYTES,
+  PROFILE_BANNER_TYPES,
   type AchievementId,
   type AchievementState,
   type AdminUserSummary,
@@ -111,6 +115,7 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
   const [draftDisplayName, setDraftDisplayName] = useState("");
   const [draftBio, setDraftBio] = useState("");
   const [draftBannerUrl, setDraftBannerUrl] = useState("");
+  const [draftBannerFile, setDraftBannerFile] = useState<File | null>(null);
   const [draftLinks, setDraftLinks] = useState<ProfileLink[]>([]);
   const [draftFrame, setDraftFrame] = useState<ProfileFrameId>("");
   const [draftFont, setDraftFont] = useState<ProfileFontId>("");
@@ -285,7 +290,11 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
     setDraftUsername(profile.user.username);
     setDraftDisplayName(profile.user.displayName);
     setDraftBio(profile.user.bio ?? "");
-    setDraftBannerUrl(profile.user.customization?.bannerUrl ?? "");
+    setDraftBannerUrl((previous) => {
+      if (previous.startsWith("blob:")) URL.revokeObjectURL(previous);
+      return profile.user.customization?.bannerUrl ?? "";
+    });
+    setDraftBannerFile(null);
     setDraftLinks(
       profile.user.links?.length
         ? profile.user.links.map((link) => ({ ...link }))
@@ -321,6 +330,34 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
     }
   }, [onNotify, profile, t]);
 
+  const pickBannerFile = useCallback(
+    (file: File | null) => {
+      if (!file) return;
+      if (!PROFILE_BANNER_TYPES.includes(file.type)) {
+        onNotify(t("profile.bannerInvalidType"));
+        return;
+      }
+      if (file.size > PROFILE_BANNER_MAX_BYTES) {
+        onNotify(t("profile.bannerTooLarge"));
+        return;
+      }
+      setDraftBannerUrl((previous) => {
+        if (previous.startsWith("blob:")) URL.revokeObjectURL(previous);
+        return URL.createObjectURL(file);
+      });
+      setDraftBannerFile(file);
+    },
+    [onNotify, t],
+  );
+
+  const clearDraftBanner = useCallback(() => {
+    setDraftBannerUrl((previous) => {
+      if (previous.startsWith("blob:")) URL.revokeObjectURL(previous);
+      return "";
+    });
+    setDraftBannerFile(null);
+  }, []);
+
   const updateDraftLink = (index: number, key: "label" | "url", value: string) => {
     setDraftLinks((previous) =>
       previous.map((link, linkIndex) =>
@@ -350,19 +387,7 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
       }
     }
 
-    const nextBannerUrl = draftBannerUrl.trim();
-    if (nextBannerUrl) {
-      try {
-        const url = new URL(nextBannerUrl);
-        if (url.protocol !== "http:" && url.protocol !== "https:") {
-          onNotify(t("profile.invalidBanner"));
-          return;
-        }
-      } catch {
-        onNotify(t("profile.invalidBanner"));
-        return;
-      }
-    }
+    const savedBannerUrl = profile.user.customization?.bannerUrl ?? "";
 
     const links = draftLinks
       .map((link) => ({ label: link.label.trim(), url: link.url.trim() }))
@@ -391,6 +416,13 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
         await renameAccount(token, profile.user.id, nextUsername, nextDisplayName);
       }
 
+      let nextBannerUrl = draftBannerUrl.trim();
+      if (draftBannerFile) {
+        nextBannerUrl = await uploadProfileBanner(token, draftBannerFile);
+      } else if (!nextBannerUrl && savedBannerUrl) {
+        await removeProfileBanner(token);
+      }
+
       const next = await updateProfile(token, {
         bio: draftBio.trim(),
         links,
@@ -401,6 +433,11 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
       });
       setProfile(next);
       setEditing(false);
+      setDraftBannerFile(null);
+      setDraftBannerUrl((previous) => {
+        if (previous.startsWith("blob:")) URL.revokeObjectURL(previous);
+        return next.user.customization?.bannerUrl ?? "";
+      });
       if (canEditName) await refresh();
       onNotify(t("profile.saved"));
     } catch (error) {
@@ -409,13 +446,19 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
           ? t("profile.usernameTaken")
           : error instanceof ApiError && error.code === "invalid_username"
             ? t("profile.invalidUsername")
-            : t("profile.saveFailed"),
+            : error instanceof ApiError && error.code === "banner_too_large"
+              ? t("profile.bannerTooLarge")
+              : error instanceof ApiError &&
+                  (error.code === "invalid_banner_type" || error.code === "invalid_banner_file")
+                ? t("profile.bannerInvalidType")
+                : t("profile.saveFailed"),
       );
     } finally {
       setSaving(false);
     }
   }, [
     draftAnimated,
+    draftBannerFile,
     draftBannerUrl,
     draftBio,
     draftDisplayName,
@@ -528,17 +571,6 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
                 custom.animated && "profile-panel--animated",
               )}
             >
-              {custom.bannerUrl && (
-                <div className="profile-banner">
-                  <img
-                    src={custom.bannerUrl}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                  />
-                </div>
-              )}
               <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-7">
                 <span
                   className={cn(
@@ -653,6 +685,18 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
                 </div>
               </div>
 
+              {(editing ? draftBannerUrl : custom.bannerUrl) && (
+                <div className="profile-banner">
+                  <img
+                    src={editing ? draftBannerUrl : custom.bannerUrl}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                  />
+                </div>
+              )}
+
               <div className="border-t border-white/[0.07] px-5 py-4 sm:px-7">
                 {editing ? (
                   <div className="space-y-3">
@@ -714,33 +758,32 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
                       <label className="field-label">
                         {t("profile.bannerLabel")}
                       </label>
-                      <input
-                        value={draftBannerUrl}
-                        onChange={(event) =>
-                          setDraftBannerUrl(event.target.value.slice(0, 400))
-                        }
-                        maxLength={400}
-                        placeholder={t("profile.bannerPlaceholder")}
-                        inputMode="url"
-                        autoCapitalize="none"
-                        autoCorrect="off"
-                        spellCheck={false}
-                        className="field mt-1.5"
-                      />
+                      <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                        <label className="btn btn-secondary btn-sm cursor-pointer">
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/gif"
+                            className="hidden"
+                            onChange={(event) => {
+                              pickBannerFile(event.target.files?.[0] ?? null);
+                              event.target.value = "";
+                            }}
+                          />
+                          {t("profile.bannerChoose")}
+                        </label>
+                        {draftBannerUrl && (
+                          <button
+                            type="button"
+                            onClick={clearDraftBanner}
+                            className="btn btn-secondary btn-sm"
+                          >
+                            {t("profile.bannerRemove")}
+                          </button>
+                        )}
+                      </div>
                       <p className="mt-1 text-[0.6rem] text-[var(--faint)]">
                         {t("profile.bannerHint")}
                       </p>
-                      {/^https?:\/\//i.test(draftBannerUrl.trim()) && (
-                        <div className="profile-banner mt-2">
-                          <img
-                            src={draftBannerUrl.trim()}
-                            alt=""
-                            loading="lazy"
-                            decoding="async"
-                            referrerPolicy="no-referrer"
-                          />
-                        </div>
-                      )}
                     </div>
                     <div>
                       <div className="flex flex-wrap items-center justify-between gap-2">

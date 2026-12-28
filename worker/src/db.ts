@@ -294,6 +294,67 @@ export async function updateUserProfile(
   );
 }
 
+/** Stores an uploaded profile banner image (PNG, JPEG or GIF bytes) for a member. */
+export async function saveProfileBanner(
+  db: D1Database,
+  userId: string,
+  contentType: string,
+  data: ArrayBuffer,
+  now: string,
+): Promise<void> {
+  await db
+    .prepare(
+      `INSERT INTO profile_banners (user_id, content_type, data, updated_at)
+       VALUES (?, ?, ?, ?)
+       ON CONFLICT(user_id) DO UPDATE SET
+         content_type = excluded.content_type,
+         data = excluded.data,
+         updated_at = excluded.updated_at`,
+    )
+    .bind(userId, contentType, data, now)
+    .run();
+}
+
+export async function getProfileBanner(
+  db: D1Database,
+  userId: string,
+): Promise<{ contentType: string; data: ArrayBuffer } | null> {
+  const row = await db
+    .prepare("SELECT content_type, data FROM profile_banners WHERE user_id = ?")
+    .bind(userId)
+    .first<{ content_type: string; data: ArrayBuffer | ArrayBufferView | number[] }>();
+  if (!row) return null;
+
+  let data: ArrayBuffer;
+  if (row.data instanceof ArrayBuffer) {
+    data = row.data;
+  } else if (ArrayBuffer.isView(row.data)) {
+    const view = new Uint8Array(row.data.buffer, row.data.byteOffset, row.data.byteLength);
+    data = view.slice().buffer;
+  } else {
+    data = new Uint8Array(row.data as number[]).buffer;
+  }
+  return { contentType: row.content_type, data };
+}
+
+export async function deleteProfileBanner(db: D1Database, userId: string): Promise<void> {
+  await db.prepare("DELETE FROM profile_banners WHERE user_id = ?").bind(userId).run();
+}
+
+/** Sets or clears the profile banner URL without touching the other profile fields. */
+export async function setProfileBannerUrl(
+  db: D1Database,
+  userId: string,
+  bannerUrl: string,
+): Promise<UserRow | null> {
+  return (
+    (await db
+      .prepare("UPDATE users SET profile_banner_url = ? WHERE id = ? RETURNING *")
+      .bind(bannerUrl, userId)
+      .first<UserRow>()) ?? null
+  );
+}
+
 /** Marks or clears the Ko-fi supporter flag that unlocks the green check. */
 export async function setKofiSupporter(
   db: D1Database,
