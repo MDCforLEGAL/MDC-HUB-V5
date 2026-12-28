@@ -35,6 +35,11 @@ for (const file of [
   }
 }
 
+if (existsSync("dist/banners")) {
+  await rm("banners", { recursive: true, force: true });
+  await cp("dist/banners", "banners", { recursive: true });
+}
+
 if (existsSync("dist/data")) {
   await rm("data", { recursive: true, force: true });
   await cp("dist/data", "data", { recursive: true });

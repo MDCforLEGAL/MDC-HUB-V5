@@ -118,7 +118,24 @@ export function PublicProfilePage({ username, onNotify }: PublicProfilePageProps
                 custom.animated && "profile-panel--animated",
               )}
             >
-              <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-7">
+              <div className="profile-hero">
+              {custom.bannerUrl && (
+                <div className="profile-banner">
+                  <img
+                    src={custom.bannerUrl}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                  />
+                </div>
+              )}
+              <div
+                className={cn(
+                  "flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-7",
+                  custom.bannerUrl && "profile-hero__body--banner",
+                )}
+              >
                 <span
                   className={cn(
                     "profile-avatar",
@@ -202,17 +219,7 @@ export function PublicProfilePage({ username, onNotify }: PublicProfilePageProps
                 </div>
               </div>
 
-              {custom.bannerUrl && (
-                <div className="profile-banner">
-                  <img
-                    src={custom.bannerUrl}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                  />
-                </div>
-              )}
+              </div>
 
               <div className="grid grid-cols-2 gap-px border-t border-[var(--line)] bg-[var(--line)] sm:grid-cols-4">
                 {stats.map((item) => (

@@ -571,7 +571,24 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
                 custom.animated && "profile-panel--animated",
               )}
             >
-              <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-7">
+              <div className="profile-hero">
+              {(editing ? draftBannerUrl : custom.bannerUrl) && (
+                <div className="profile-banner">
+                  <img
+                    src={editing ? draftBannerUrl : custom.bannerUrl}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                  />
+                </div>
+              )}
+              <div
+                className={cn(
+                  "flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-7",
+                  (editing ? draftBannerUrl : custom.bannerUrl) && "profile-hero__body--banner",
+                )}
+              >
                 <span
                   className={cn(
                     "profile-avatar",
@@ -685,17 +702,7 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
                 </div>
               </div>
 
-              {(editing ? draftBannerUrl : custom.bannerUrl) && (
-                <div className="profile-banner">
-                  <img
-                    src={editing ? draftBannerUrl : custom.bannerUrl}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                  />
-                </div>
-              )}
+              </div>
 
               <div className="border-t border-white/[0.07] px-5 py-4 sm:px-7">
                 {editing ? (
