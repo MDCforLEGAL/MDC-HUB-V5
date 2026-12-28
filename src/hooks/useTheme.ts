@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 export type Theme = "dark" | "light" | "mono";
 
-const THEME_KEY = "mdc-hub.theme";
+const THEME_KEY = "mdc-hub.theme.v2";
 const THEME_COLORS: Record<Theme, string> = {
   dark: "#0a0a0b",
   light: "#f3f1ec",
@@ -10,19 +10,19 @@ const THEME_COLORS: Record<Theme, string> = {
 };
 
 function parseTheme(value: string | null | undefined): Theme {
-  return value === "light" || value === "mono" ? value : "dark";
+  return value === "dark" || value === "light" || value === "mono" ? value : "mono";
 }
 
 function readTheme(): Theme {
   if (typeof document !== "undefined") {
     const initial = document.documentElement.dataset.theme;
-    if (initial === "light" || initial === "mono") return initial;
+    if (initial === "dark" || initial === "light" || initial === "mono") return initial;
   }
 
   try {
     return parseTheme(window.localStorage.getItem(THEME_KEY));
   } catch {
-    return "dark";
+    return "mono";
   }
 }
 

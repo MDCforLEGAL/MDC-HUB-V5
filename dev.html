@@ -13,23 +13,25 @@
       content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
     />
     <link rel="canonical" href="https://mdcforlegal.github.io/MDC-HUB-V5/" />
-    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="theme-color" content="#050505" />
     <style>
-      html { background: #0a0a0b; }
+      html { background: #050505; }
+      html[data-theme="dark"] { background: #0a0a0b; }
       html[data-theme="light"] { background: #f3f1ec; }
       html[data-theme="mono"] { background: #050505; }
     </style>
     <script>
       try {
-        var savedTheme = localStorage.getItem("mdc-hub.theme");
-        if (savedTheme === "light" || savedTheme === "mono") {
-          document.documentElement.dataset.theme = savedTheme;
-        }
+        var savedTheme = localStorage.getItem("mdc-hub.theme.v2");
+        document.documentElement.dataset.theme =
+          savedTheme === "dark" || savedTheme === "light" || savedTheme === "mono"
+            ? savedTheme
+            : "mono";
         if (localStorage.getItem("mdc-hub.graphics") === "low") {
           document.documentElement.dataset.graphics = "low";
         }
       } catch (error) {
-        // Keep the default night theme when storage is unavailable.
+        document.documentElement.dataset.theme = "mono";
       }
     </script>
     <link rel="manifest" href="/manifest.webmanifest" />
