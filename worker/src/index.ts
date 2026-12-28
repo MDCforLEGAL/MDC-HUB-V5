@@ -441,6 +441,7 @@ const PROFILE_BIO_MAX = 180;
 const PROFILE_LINKS_MAX = 3;
 const PROFILE_LINK_LABEL_MAX = 28;
 const PROFILE_LINK_URL_MAX = 240;
+const PROFILE_BANNER_URL_MAX = 400;
 const MAX_JSON_BYTES = 120_000;
 const PRESENCE_ACTIVE_MS = 90_000;
 const VISITOR_ID_PATTERN = /^[a-zA-Z0-9_-]{16,64}$/;
@@ -480,6 +481,7 @@ function customizationFromUser(user: SessionRow): ProfileCustomization {
     frame: typeof user.profile_frame === "string" ? user.profile_frame : "",
     font: typeof user.profile_font === "string" ? user.profile_font : "",
     animated: Boolean(user.profile_animated),
+    bannerUrl: typeof user.profile_banner_url === "string" ? user.profile_banner_url : "",
   };
 }
 
@@ -1015,9 +1017,24 @@ async function handleProfileUpdate(request: Request, env: Env): Promise<Response
   const rawFrame = (payload as { frame?: unknown }).frame;
   const rawFont = (payload as { font?: unknown }).font;
   const rawAnimated = (payload as { animated?: unknown }).animated;
+  const rawBanner = (payload as { bannerUrl?: unknown }).bannerUrl;
   const frame = typeof rawFrame === "string" ? rawFrame.trim().slice(0, 16) : current.frame;
   const font = typeof rawFont === "string" ? rawFont.trim().slice(0, 16) : current.font;
   const animated = typeof rawAnimated === "boolean" ? rawAnimated : current.animated;
+  const bannerUrl =
+    typeof rawBanner === "string"
+      ? rawBanner.trim().slice(0, PROFILE_BANNER_URL_MAX)
+      : current.bannerUrl;
+
+  if (bannerUrl && !isHttpUrl(bannerUrl)) {
+    return apiError(
+      "invalid_banner",
+      400,
+      request,
+      env,
+      "Banner link must start with http:// or https://.",
+    );
+  }
 
   if (!frameAllowed(frame, level, supporter) || !fontAllowed(font, level, supporter)) {
     return apiError(
@@ -1042,6 +1059,7 @@ async function handleProfileUpdate(request: Request, env: Env): Promise<Response
     frame,
     font,
     animated,
+    bannerUrl,
   });
   if (!updated) {
     return apiError("not_found", 404, request, env);

@@ -110,6 +110,7 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
   const [draftUsername, setDraftUsername] = useState("");
   const [draftDisplayName, setDraftDisplayName] = useState("");
   const [draftBio, setDraftBio] = useState("");
+  const [draftBannerUrl, setDraftBannerUrl] = useState("");
   const [draftLinks, setDraftLinks] = useState<ProfileLink[]>([]);
   const [draftFrame, setDraftFrame] = useState<ProfileFrameId>("");
   const [draftFont, setDraftFont] = useState<ProfileFontId>("");
@@ -284,6 +285,7 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
     setDraftUsername(profile.user.username);
     setDraftDisplayName(profile.user.displayName);
     setDraftBio(profile.user.bio ?? "");
+    setDraftBannerUrl(profile.user.customization?.bannerUrl ?? "");
     setDraftLinks(
       profile.user.links?.length
         ? profile.user.links.map((link) => ({ ...link }))
@@ -348,6 +350,20 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
       }
     }
 
+    const nextBannerUrl = draftBannerUrl.trim();
+    if (nextBannerUrl) {
+      try {
+        const url = new URL(nextBannerUrl);
+        if (url.protocol !== "http:" && url.protocol !== "https:") {
+          onNotify(t("profile.invalidBanner"));
+          return;
+        }
+      } catch {
+        onNotify(t("profile.invalidBanner"));
+        return;
+      }
+    }
+
     const links = draftLinks
       .map((link) => ({ label: link.label.trim(), url: link.url.trim() }))
       .filter((link) => link.url.length > 0);
@@ -381,6 +397,7 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
         frame: draftFrame,
         font: draftFont,
         animated: draftAnimated,
+        bannerUrl: nextBannerUrl,
       });
       setProfile(next);
       setEditing(false);
@@ -399,6 +416,7 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
     }
   }, [
     draftAnimated,
+    draftBannerUrl,
     draftBio,
     draftDisplayName,
     draftFont,
@@ -415,7 +433,7 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
   const supporter = Boolean(profile?.user.supporter);
   const custom = profile
     ? resolveCustomization(profile.user.customization, profile.level, supporter)
-    : { frame: "" as ProfileFrameId, font: "" as ProfileFontId, animated: false };
+    : { frame: "" as ProfileFrameId, font: "" as ProfileFontId, animated: false, bannerUrl: "" };
   const stats = profile?.stats;
   const profileLinks = profile?.user.links ?? [];
   const unlockToast = unlockQueue[0] ?? null;
@@ -510,6 +528,17 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
                 custom.animated && "profile-panel--animated",
               )}
             >
+              {custom.bannerUrl && (
+                <div className="profile-banner">
+                  <img
+                    src={custom.bannerUrl}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                  />
+                </div>
+              )}
               <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-7">
                 <span
                   className={cn(
@@ -680,6 +709,38 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
                       <p className="mt-1 text-right font-mono text-[0.55rem] text-[var(--faint)]">
                         {draftBio.length}/180
                       </p>
+                    </div>
+                    <div>
+                      <label className="field-label">
+                        {t("profile.bannerLabel")}
+                      </label>
+                      <input
+                        value={draftBannerUrl}
+                        onChange={(event) =>
+                          setDraftBannerUrl(event.target.value.slice(0, 400))
+                        }
+                        maxLength={400}
+                        placeholder={t("profile.bannerPlaceholder")}
+                        inputMode="url"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        className="field mt-1.5"
+                      />
+                      <p className="mt-1 text-[0.6rem] text-[var(--faint)]">
+                        {t("profile.bannerHint")}
+                      </p>
+                      {/^https?:\/\//i.test(draftBannerUrl.trim()) && (
+                        <div className="profile-banner mt-2">
+                          <img
+                            src={draftBannerUrl.trim()}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            referrerPolicy="no-referrer"
+                          />
+                        </div>
+                      )}
                     </div>
                     <div>
                       <div className="flex flex-wrap items-center justify-between gap-2">

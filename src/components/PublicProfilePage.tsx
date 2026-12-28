@@ -72,7 +72,7 @@ export function PublicProfilePage({ username, onNotify }: PublicProfilePageProps
   const supporter = Boolean(profile?.user.supporter);
   const custom = profile
     ? resolveCustomization(profile.user.customization, profile.level, supporter)
-    : { frame: "", font: "", animated: false };
+    : { frame: "", font: "", animated: false, bannerUrl: "" };
   const stats: Array<{ label: MessageKey; value: number }> = profile
     ? [
         { label: "account.statScripts", value: profile.stats.scripts },
@@ -118,6 +118,17 @@ export function PublicProfilePage({ username, onNotify }: PublicProfilePageProps
                 custom.animated && "profile-panel--animated",
               )}
             >
+              {custom.bannerUrl && (
+                <div className="profile-banner">
+                  <img
+                    src={custom.bannerUrl}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                  />
+                </div>
+              )}
               <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-7">
                 <span
                   className={cn(

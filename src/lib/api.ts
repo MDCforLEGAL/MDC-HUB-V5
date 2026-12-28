@@ -14,6 +14,7 @@ export interface ProfileCustomization {
   frame: ProfileFrameId;
   font: ProfileFontId;
   animated: boolean;
+  bannerUrl: string;
 }
 
 export interface AuthUser {
@@ -581,6 +582,7 @@ export interface ProfileInput {
   frame?: ProfileFrameId;
   font?: ProfileFontId;
   animated?: boolean;
+  bannerUrl?: string;
 }
 
 export async function updateProfile(

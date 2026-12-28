@@ -47,6 +47,16 @@ export function animatedUnlocked(level: number, supporter: boolean): boolean {
   return supporter || level >= ANIMATED_PROFILE_LEVEL;
 }
 
+function bannerUrlValid(value: unknown): value is string {
+  if (typeof value !== "string" || !value) return false;
+  try {
+    const url = new URL(value);
+    return (url.protocol === "http:" || url.protocol === "https:") && Boolean(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
 /** Falls back to default styles when a saved option is no longer unlocked. */
 export function resolveCustomization(
   value: ProfileCustomization | undefined,
@@ -60,5 +70,6 @@ export function resolveCustomization(
       frameOption && frameUnlocked(frameOption, level, supporter) ? frameOption.id : "",
     font: fontOption && fontUnlocked(fontOption, level, supporter) ? fontOption.id : "",
     animated: Boolean(value?.animated) && animatedUnlocked(level, supporter),
+    bannerUrl: bannerUrlValid(value?.bannerUrl) ? value.bannerUrl : "",
   };
 }

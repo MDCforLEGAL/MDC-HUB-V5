@@ -27,6 +27,7 @@ export interface UserRow {
   profile_frame?: string | null;
   profile_font?: string | null;
   profile_animated?: number | null;
+  profile_banner_url?: string | null;
   kofi_supporter?: number | null;
   kofi_since?: string | null;
   github_login?: string | null;
@@ -61,6 +62,7 @@ export interface ProfileCustomization {
   frame: string;
   font: string;
   animated: boolean;
+  bannerUrl: string;
 }
 
 export interface PublicUser {
@@ -144,6 +146,7 @@ export function toPublicUser(
       frame: typeof row.profile_frame === "string" ? row.profile_frame : "",
       font: typeof row.profile_font === "string" ? row.profile_font : "",
       animated: Boolean(row.profile_animated),
+      bannerUrl: typeof row.profile_banner_url === "string" ? row.profile_banner_url : "",
     },
     githubLogin: row.github_login ?? undefined,
     ...stats,
@@ -274,7 +277,7 @@ export async function updateUserProfile(
     (await db
       .prepare(
         `UPDATE users
-            SET bio = ?, links = ?, profile_frame = ?, profile_font = ?, profile_animated = ?
+            SET bio = ?, links = ?, profile_frame = ?, profile_font = ?, profile_animated = ?, profile_banner_url = ?
           WHERE id = ?
         RETURNING *`,
       )
@@ -284,6 +287,7 @@ export async function updateUserProfile(
         customization.frame,
         customization.font,
         customization.animated ? 1 : 0,
+        customization.bannerUrl,
         userId,
       )
       .first<UserRow>()) ?? null
