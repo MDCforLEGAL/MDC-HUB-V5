@@ -31,6 +31,9 @@ export interface UserRow {
   profile_avatar_url?: string | null;
   kofi_supporter?: number | null;
   kofi_since?: string | null;
+  granted_level?: number | null;
+  granted_verified?: number | null;
+  granted_achievements?: string | null;
   github_login?: string | null;
   created_at: string;
   last_login_at: string;
@@ -149,7 +152,7 @@ export function toPublicUser(
     avatarUrl: effectiveAvatarUrl(row),
     role: normalizeRole(row.role),
     createdAt: row.created_at,
-    verified: isVerifiedAuthor(stats),
+    verified: Boolean(row.granted_verified) || isVerifiedAuthor(stats),
     supporter: Boolean(row.kofi_supporter),
     bio: typeof row.bio === "string" ? row.bio.slice(0, 180) : "",
     links: parseProfileLinks(row.links),
@@ -677,6 +680,7 @@ export interface CommunityScriptRow {
   banner_url?: string;
   thumbnail_url?: string;
   kofi_supporter?: number;
+  granted_verified?: number;
   created_at: string;
   updated_at: string;
   username: string;
@@ -734,6 +738,7 @@ export function toPublicAuthor(
     profile_avatar_url?: string | null;
     role: string;
     kofi_supporter?: number | null;
+    granted_verified?: number | null;
   },
   stats: VerificationStats = { scripts: 0, comments: 0, likesGiven: 0 },
 ): PublicAuthor {
@@ -749,7 +754,7 @@ export function toPublicAuthor(
     displayName: row.display_name || row.username,
     avatarUrl: effectiveAvatarUrl(row),
     role: normalizeRole(row.role),
-    verified: isVerifiedAuthor(counts),
+    verified: Boolean(row.granted_verified) || isVerifiedAuthor(counts),
     supporter: Boolean(row.kofi_supporter),
     ...counts,
   };
@@ -784,6 +789,7 @@ export function toPublicCommunityScript(row: CommunityScriptRow): PublicCommunit
         profile_avatar_url: row.profile_avatar_url,
         role: row.role,
         kofi_supporter: row.kofi_supporter,
+        granted_verified: row.granted_verified,
       },
       {
         scripts: Number(row.author_scripts ?? 0),
@@ -800,7 +806,7 @@ export function toPublicCommunityScript(row: CommunityScriptRow): PublicCommunit
 const COMMUNITY_SELECT = `
   SELECT s.id, s.user_id, s.section, s.title, s.game, s.description, s.code, s.tags,
          s.link, s.premium, s.keyless, s.banner_url, s.thumbnail_url, s.created_at, s.updated_at,
-         u.username, u.display_name, u.avatar_url, u.profile_avatar_url, u.role, u.kofi_supporter,
+         u.username, u.display_name, u.avatar_url, u.profile_avatar_url, u.role, u.kofi_supporter, u.granted_verified,
          (SELECT COUNT(*) FROM script_reactions r
            WHERE r.script_id = s.id AND r.value = 1) AS likes,
          (SELECT COUNT(*) FROM script_reactions r
@@ -1213,6 +1219,7 @@ export interface CommentRow {
   profile_avatar_url?: string | null;
   role: string;
   kofi_supporter?: number;
+  granted_verified?: number;
   author_scripts: number;
   author_comments: number;
   author_likes_given: number;
@@ -1228,7 +1235,7 @@ export async function listComments(
   const result = await db
     .prepare(
       `SELECT c.id, c.script_id, c.user_id, c.body, c.hidden, c.created_at,
-              u.username, u.display_name, u.avatar_url, u.profile_avatar_url, u.role, u.kofi_supporter,
+              u.username, u.display_name, u.avatar_url, u.profile_avatar_url, u.role, u.kofi_supporter, u.granted_verified,
               (SELECT COUNT(*) FROM community_scripts mine
                 WHERE mine.user_id = c.user_id AND mine.hidden = 0) AS author_scripts,
               (SELECT COUNT(*) FROM script_comments mine_comment
@@ -1255,7 +1262,7 @@ export async function findComment(
     (await db
       .prepare(
         `SELECT c.id, c.script_id, c.user_id, c.body, c.hidden, c.created_at,
-                u.username, u.display_name, u.avatar_url, u.profile_avatar_url, u.role, u.kofi_supporter
+                u.username, u.display_name, u.avatar_url, u.profile_avatar_url, u.role, u.kofi_supporter, u.granted_verified
            FROM script_comments c
            JOIN users u ON u.id = c.user_id
           WHERE c.id = ?`,
@@ -1322,17 +1329,50 @@ export async function setCommentHidden(
 /** XP needed for levels 1 to 10. */
 export const LEVEL_THRESHOLDS = [0, 80, 200, 400, 750, 1300, 2200, 3500, 5500, 8500] as const;
 
-export type AchievementId =
-  | "first_script"
-  | "scripts_20"
-  | "comments_5"
-  | "comments_25"
-  | "likes_10"
-  | "likes_100"
-  | "critic_10"
-  | "popular_25"
-  | "level_5"
-  | "verified";
+export const ACHIEVEMENT_IDS = [
+  "first_script",
+  "scripts_20",
+  "comments_5",
+  "comments_25",
+  "likes_10",
+  "likes_100",
+  "critic_10",
+  "popular_25",
+  "level_5",
+  "verified",
+] as const;
+
+export type AchievementId = (typeof ACHIEVEMENT_IDS)[number];
+
+export interface ProfileGrants {
+  level: number;
+  verified: boolean;
+  achievements: AchievementId[];
+}
+
+/** Reads the admin-granted rewards stored on a user row. */
+export function grantsFromRow(row: {
+  granted_level?: number | null;
+  granted_verified?: number | null;
+  granted_achievements?: string | null;
+}): ProfileGrants {
+  const rawLevel = Number(row.granted_level ?? 0);
+  const level = Number.isFinite(rawLevel) ? Math.min(10, Math.max(0, Math.trunc(rawLevel))) : 0;
+
+  let achievements: AchievementId[] = [];
+  if (typeof row.granted_achievements === "string" && row.granted_achievements) {
+    try {
+      const parsed: unknown = JSON.parse(row.granted_achievements);
+      if (Array.isArray(parsed)) {
+        achievements = ACHIEVEMENT_IDS.filter((id) => parsed.includes(id));
+      }
+    } catch {
+      achievements = [];
+    }
+  }
+
+  return { level, verified: Boolean(row.granted_verified), achievements };
+}
 
 export interface AchievementState {
   id: AchievementId;
@@ -1447,10 +1487,27 @@ export function achievementsFor(
   return rows.map((row) => ({ ...row, unlocked: row.progress >= row.target }));
 }
 
-export function buildProfile(stats: UserStats): ReputationProfile {
+export function buildProfile(
+  stats: UserStats,
+  grants: ProfileGrants = { level: 0, verified: false, achievements: [] },
+): ReputationProfile {
   const xp = xpFromStats(stats);
-  const { level, nextLevelXp, levelProgress } = levelFromXp(xp);
-  const verified = isVerifiedAuthor(stats);
+  const natural = levelFromXp(xp);
+  const grantedLevel = grants.level > natural.level;
+  const level = Math.max(natural.level, grants.level);
+  const nextLevelXp = grantedLevel
+    ? level < LEVEL_THRESHOLDS.length
+      ? LEVEL_THRESHOLDS[level]
+      : null
+    : natural.nextLevelXp;
+  const levelProgress = grantedLevel ? 0 : natural.levelProgress;
+  const verified = grants.verified || isVerifiedAuthor(stats);
+
+  const achievements = achievementsFor(stats, level, verified).map((achievement) =>
+    grants.achievements.includes(achievement.id) && !achievement.unlocked
+      ? { ...achievement, progress: achievement.target, unlocked: true }
+      : achievement,
+  );
 
   return {
     stats,
@@ -1458,7 +1515,7 @@ export function buildProfile(stats: UserStats): ReputationProfile {
     level,
     nextLevelXp,
     levelProgress,
-    achievements: achievementsFor(stats, level, verified),
+    achievements,
     verification: {
       met: verified,
       requirements: {
@@ -1511,7 +1568,7 @@ export async function findPublicProfile(
       comment_count: stats.comments,
       likes_given_count: stats.likesGiven,
     }),
-    ...buildProfile(stats),
+    ...buildProfile(stats, grantsFromRow(row)),
   };
 }
 
@@ -1527,6 +1584,34 @@ export interface AdminUserSummary {
   level: number;
   xp: number;
   stats: UserStats;
+  grantedLevel: number;
+  grantedVerified: boolean;
+  grantedAchievements: AchievementId[];
+  achievements: AchievementState[];
+}
+
+function toAdminUserSummary(row: UserRow & UserStatsRow): AdminUserSummary {
+  const stats = toUserStats(row);
+  const grants = grantsFromRow(row);
+  const profile = buildProfile(stats, grants);
+
+  return {
+    id: row.id,
+    username: row.username,
+    displayName: row.display_name || row.username,
+    avatarUrl: effectiveAvatarUrl(row),
+    role: normalizeRole(row.role),
+    createdAt: row.created_at,
+    verified: profile.verification.met,
+    supporter: Boolean(row.kofi_supporter),
+    level: profile.level,
+    xp: profile.xp,
+    stats,
+    grantedLevel: grants.level,
+    grantedVerified: grants.verified,
+    grantedAchievements: grants.achievements,
+    achievements: profile.achievements,
+  };
 }
 
 export async function listUsersForAdmin(
@@ -1552,24 +1637,52 @@ export async function listUsersForAdmin(
 
   const result = await statement.all<UserRow & UserStatsRow>();
 
-  return (result.results ?? []).map((row) => {
-    const stats = toUserStats(row);
-    const xp = xpFromStats(stats);
+  return (result.results ?? []).map(toAdminUserSummary);
+}
 
-    return {
-      id: row.id,
-      username: row.username,
-      displayName: row.display_name || row.username,
-      avatarUrl: effectiveAvatarUrl(row),
-      role: normalizeRole(row.role),
-      createdAt: row.created_at,
-      verified: isVerifiedAuthor(stats),
-      supporter: Boolean(row.kofi_supporter),
-      level: levelFromXp(xp).level,
-      xp,
-      stats,
-    };
-  });
+export async function getAdminUserSummary(
+  db: D1Database,
+  userId: string,
+): Promise<AdminUserSummary | null> {
+  const row = await db
+    .prepare(`SELECT u.*, ${USER_STATS_COLUMNS} FROM users u WHERE u.id = ? LIMIT 1`)
+    .bind(userId)
+    .first<UserRow & UserStatsRow>();
+
+  return row ? toAdminUserSummary(row) : null;
+}
+
+export interface UserGrantsInput {
+  level?: number;
+  verified?: boolean;
+  achievements?: AchievementId[];
+}
+
+/** Admin override for level, blue check and achievements. */
+export async function updateUserGrants(
+  db: D1Database,
+  userId: string,
+  input: UserGrantsInput,
+): Promise<boolean> {
+  const row = await findUserById(db, userId);
+  if (!row) return false;
+
+  const current = grantsFromRow(row);
+  const level =
+    typeof input.level === "number" ? Math.min(10, Math.max(0, Math.trunc(input.level))) : current.level;
+  const verified = typeof input.verified === "boolean" ? input.verified : current.verified;
+  const achievements = input.achievements
+    ? ACHIEVEMENT_IDS.filter((id) => input.achievements?.includes(id))
+    : current.achievements;
+
+  await db
+    .prepare(
+      "UPDATE users SET granted_level = ?, granted_verified = ?, granted_achievements = ? WHERE id = ?",
+    )
+    .bind(level, verified ? 1 : 0, JSON.stringify(achievements), userId)
+    .run();
+
+  return true;
 }
 
 export async function findUserById(db: D1Database, userId: string): Promise<UserRow | null> {

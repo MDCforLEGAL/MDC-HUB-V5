@@ -5,14 +5,11 @@ import { cn } from "../lib/cn";
 import { timeAgo } from "../lib/format";
 import {
   ApiError,
-  fetchAdminUsers,
   fetchProfile,
   getStoredToken,
   removeProfileBanner,
   renameAccount,
-  setKofiSupporter,
   updateProfile,
-  updateUserRole,
   uploadProfileAvatar,
   uploadProfileBanner,
   PROFILE_AVATAR_MAX_BYTES,
@@ -21,8 +18,6 @@ import {
   PROFILE_BANNER_TYPES,
   type AchievementId,
   type AchievementState,
-  type AdminUserSummary,
-  type AuthRole,
   type Profile,
   type ProfileFontId,
   type ProfileFrameId,
@@ -48,7 +43,6 @@ import {
   MessageCircle,
   Pencil,
   Plus,
-  Search,
   Share2,
   ShieldCheck,
   Sparkles,
@@ -210,85 +204,6 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
   const admin = user?.role === "admin";
   const canEditName =
     profile?.user.role === "admin" || profile?.user.role === "moderator";
-  const [adminUsers, setAdminUsers] = useState<AdminUserSummary[]>([]);
-  const [adminQuery, setAdminQuery] = useState("");
-  const [adminLoading, setAdminLoading] = useState(false);
-  const [roleBusy, setRoleBusy] = useState<string | null>(null);
-  const [supporterBusy, setSupporterBusy] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!admin) return;
-
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => {
-      void (async () => {
-        const token = await getStoredToken();
-        if (!token) return;
-
-        setAdminLoading(true);
-        fetchAdminUsers(token, adminQuery, controller.signal)
-          .then((rows) => setAdminUsers(rows))
-          .catch(() => {
-            // Keep the previous list when the API is offline.
-          })
-          .finally(() => setAdminLoading(false));
-      })();
-    }, 250);
-
-    return () => {
-      window.clearTimeout(timer);
-      controller.abort();
-    };
-  }, [admin, adminQuery]);
-
-  const changeRole = useCallback(
-    async (target: AdminUserSummary, next: AuthRole) => {
-      const token = await getStoredToken();
-      if (!token || roleBusy || next === target.role) return;
-
-      setRoleBusy(target.id);
-      try {
-        await updateUserRole(token, target.id, next);
-        setAdminUsers((previous) =>
-          previous.map((row) => (row.id === target.id ? { ...row, role: next } : row)),
-        );
-        onNotify(t("account.roleUpdated", { name: target.displayName }));
-      } catch (error) {
-        onNotify(
-          error instanceof ApiError && error.code === "protected_account"
-            ? t("account.roleProtected")
-            : t("account.roleFailed"),
-        );
-      } finally {
-        setRoleBusy(null);
-      }
-    },
-    [onNotify, roleBusy, t],
-  );
-
-  const toggleSupporter = useCallback(
-    async (target: AdminUserSummary) => {
-      const token = await getStoredToken();
-      if (!token || supporterBusy) return;
-
-      setSupporterBusy(target.id);
-      try {
-        const updated = await setKofiSupporter(token, target.id, !target.supporter);
-        setAdminUsers((previous) =>
-          previous.map((row) =>
-            row.id === target.id ? { ...row, supporter: Boolean(updated.supporter) } : row,
-          ),
-        );
-        onNotify(t("account.kofiUpdated", { name: target.displayName }));
-      } catch {
-        onNotify(t("account.roleFailed"));
-      } finally {
-        setSupporterBusy(null);
-      }
-    },
-    [onNotify, supporterBusy, t],
-  );
-
   const startEditing = useCallback(() => {
     if (!profile) return;
     const resolved = resolveCustomization(
@@ -1347,132 +1262,23 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
             </div>
 
             {admin && (
-              <div className="mt-4 border border-[var(--accent)] bg-[var(--accent-soft)] p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h3 className="font-display text-[1.15rem] font-bold text-[var(--ink)]">
-                      {t("account.adminTitle")}
-                    </h3>
-                    <p className="mt-1 text-[0.7rem] text-[var(--muted)]">
-                      {t("account.adminDescription")}
-                    </p>
-                  </div>
-                  {adminLoading && <Loader className="h-4 w-4 animate-spin text-white/30" />}
+              <a
+                href="#/admin"
+                className="mt-4 flex flex-wrap items-center justify-between gap-3 border border-[var(--accent)] bg-[var(--accent-soft)] p-5 transition-colors hover:bg-[var(--surface-2)]"
+              >
+                <div>
+                  <h3 className="font-display text-[1.15rem] font-bold text-[var(--ink)]">
+                    {t("account.adminTitle")}
+                  </h3>
+                  <p className="mt-1 text-[0.7rem] text-[var(--muted)]">
+                    {t("account.adminDescription")}
+                  </p>
                 </div>
-
-                <div className="mt-3.5 flex items-center gap-2 border border-[var(--line)] bg-[var(--surface-2)] px-3 py-2">
-                  <Search className="h-3.5 w-3.5 shrink-0 text-[var(--faint)]" />
-                  <input
-                    value={adminQuery}
-                    onChange={(event) => setAdminQuery(event.target.value.slice(0, 60))}
-                    placeholder={t("account.searchPlaceholder")}
-                    className="w-full bg-transparent text-[0.76rem] text-[var(--ink)] placeholder:text-[var(--faint)] focus:outline-none"
-                  />
-                </div>
-
-                <ul className="mt-3 space-y-2">
-                  {adminUsers.length === 0 ? (
-                    <li className="py-3 text-center font-mono text-[0.58rem] uppercase tracking-[0.06em] text-[var(--faint)]">
-                      {t("account.noUsers")}
-                    </li>
-                  ) : (
-                    adminUsers.map((row) => {
-                      const self = row.id === profile.user.id;
-                      const busyRow = roleBusy === row.id;
-                      const protectedRow =
-                        row.id === "discord:1213116842521137205" ||
-                        row.username.toLowerCase() === "mudacher";
-                      return (
-                        <li
-                          key={row.id}
-                          className="flex flex-col gap-3 border border-[var(--line)] bg-[var(--surface-2)] px-3 py-3 sm:flex-row sm:items-center"
-                        >
-                          <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                            <UserAvatar user={row} className="h-8 w-8 shrink-0" />
-                            <div className="min-w-0 flex-1">
-                              <p className="flex items-center gap-1.5 truncate text-[0.72rem] font-semibold text-[var(--ink)]" translate="no">
-                                {row.displayName}
-                                <VerifiedMark
-                                  role={row.role}
-                                  verified={row.verified}
-                                  supporter={row.supporter}
-                                  className="h-3 w-3"
-                                />
-                              </p>
-                              <p className="truncate font-mono text-[0.55rem] text-[var(--faint)]">
-                                <span translate="no">@{row.username}</span> · {t("account.level", { level: row.level })}
-                              </p>
-                              {protectedRow && (
-                                <p className="mt-1 font-mono text-[0.5rem] uppercase tracking-[0.05em] text-[var(--accent)]">
-                                  {t("account.roleProtected")}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line)] pt-3 sm:justify-end sm:border-0 sm:pt-0">
-                            <span
-                              className={cn(
-                                "border px-2 py-0.5 font-mono text-[0.52rem] uppercase tracking-[0.05em]",
-                                row.role === "admin"
-                                  ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                                  : row.role === "moderator"
-                                    ? "border-[var(--info)] bg-[var(--info-soft)] text-[var(--info)]"
-                                    : "border-[var(--line)] bg-[var(--surface)] text-[var(--muted)]",
-                              )}
-                            >
-                              {row.role === "admin"
-                                ? t("auth.roleAdmin")
-                                : row.role === "moderator"
-                                  ? t("auth.roleModerator")
-                                  : t("auth.roleMember")}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => void toggleSupporter(row)}
-                              disabled={supporterBusy === row.id}
-                              aria-pressed={row.supporter}
-                              title={t("account.kofiToggle")}
-                              className={cn(
-                                "inline-flex items-center gap-1 border px-2 py-1 font-mono text-[0.52rem] uppercase tracking-[0.05em] transition-colors disabled:opacity-50",
-                                row.supporter
-                                  ? "border-[#22c55e] bg-[#22c55e]/10 text-[#22c55e]"
-                                  : "border-[var(--line)] bg-[var(--surface)] text-[var(--muted)]",
-                              )}
-                            >
-                              <KoFi className="h-3 w-3" />
-                              Ko-fi
-                            </button>
-                            {busyRow ? (
-                              <Loader className="h-3.5 w-3.5 animate-spin text-[var(--muted)]" />
-                            ) : (
-                              <select
-                                value={row.role}
-                                onChange={(event) =>
-                                  void changeRole(row, event.target.value as AuthRole)
-                                }
-                                disabled={self || protectedRow}
-                                aria-label={t("account.roleLabel")}
-                                title={
-                                  protectedRow
-                                    ? t("account.roleProtected")
-                                    : self
-                                      ? t("account.roleSelf")
-                                      : t("account.roleLabel")
-                                }
-                                className="field h-8 w-auto min-w-[8.5rem] py-1 text-[0.68rem] disabled:opacity-50"
-                              >
-                                <option value="member">{t("auth.roleMember")}</option>
-                                <option value="moderator">{t("auth.roleModerator")}</option>
-                                <option value="admin">{t("auth.roleAdmin")}</option>
-                              </select>
-                            )}
-                          </div>
-                        </li>
-                      );
-                    })
-                  )}
-                </ul>
-              </div>
+                <span className="inline-flex items-center gap-1.5 font-mono text-[0.58rem] uppercase tracking-[0.06em] text-[var(--accent)]">
+                  {t("nav.admin")}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </a>
             )}
           </>
         )}

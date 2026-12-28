@@ -13,8 +13,9 @@ import { Toast } from "./components/Toast";
 import type { ScriptEntry } from "./data/scripts";
 import { usePresence } from "./hooks/usePresence";
 import { useScriptLibrary } from "./hooks/useScriptLibrary";
-import { useAccountPage, useProfileUsername, useSourcePage } from "./hooks/useSourcePage";
+import { useAccountPage, useAdminPage, useProfileUsername, useSourcePage } from "./hooks/useSourcePage";
 import { AccountPage } from "./components/AccountPage";
+import { AdminPanel } from "./components/AdminPanel";
 import { AdsterraNativeBanner } from "./components/AdsterraNativeBanner";
 import { PublicProfilePage } from "./components/PublicProfilePage";
 import { LayoutPrompt } from "./components/LayoutPrompt";
@@ -37,6 +38,7 @@ export default function App() {
   const presence = usePresence();
   const sourcePage = useSourcePage();
   const accountPage = useAccountPage();
+  const adminPage = useAdminPage();
   const profileUsername = useProfileUsername();
   const { user, signedIn, status, error: authError } = useAuth();
   const { t } = useI18n();
@@ -195,7 +197,7 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
-  }, [accountPage, profileUsername]);
+  }, [accountPage, adminPage, profileUsername]);
 
   useEffect(() => {
     if (!toast) return;
@@ -224,7 +226,9 @@ export default function App() {
       />
 
       <main>
-        {accountPage ? (
+        {adminPage ? (
+          <AdminPanel onAuth={() => setAuthMode("login")} onNotify={notify} />
+        ) : accountPage ? (
           <AccountPage onAuth={() => setAuthMode("login")} onNotify={notify} />
         ) : profileUsername ? (
           <PublicProfilePage username={profileUsername} onNotify={notify} />

@@ -59,6 +59,25 @@ export function useAccountPage(): boolean {
   return active;
 }
 
+function readAdminPage(): boolean {
+  if (typeof window === "undefined") return false;
+  const slug = window.location.hash.replace(/^#\/?/, "").trim().toLowerCase();
+  return slug === "admin" || slug === "yonetici";
+}
+
+/** `#/admin` opens the admin-only control panel. */
+export function useAdminPage(): boolean {
+  const [active, setActive] = useState(() => readAdminPage());
+
+  useEffect(() => {
+    const onHashChange = () => setActive(readAdminPage());
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  return active;
+}
+
 /** `#/u/<username>` opens a public, shareable profile. */
 export function readProfileUsername(): string | null {
   if (typeof window === "undefined") return null;

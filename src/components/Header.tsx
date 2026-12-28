@@ -20,6 +20,7 @@ import {
   Menu,
   Moon,
   Plus,
+  ShieldCheck,
   Sun,
   User,
   X,
@@ -146,6 +147,13 @@ function AccountMenu({ onEditor }: { onEditor: () => void }) {
             <User className="h-3.5 w-3.5" />
             {t("nav.accountPage")}
           </a>
+
+          {user.role === "admin" && (
+            <a role="menuitem" href="#/admin" onClick={() => setOpen(false)} className="menu-item">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              {t("nav.admin")}
+            </a>
+          )}
 
           <button
             type="button"
@@ -405,6 +413,20 @@ export function Header({ onAuth, onPublish, onEditor }: HeaderProps) {
                 <span className="flex items-center gap-2">
                   <User className="h-3.5 w-3.5" />
                   {t("nav.accountPage")}
+                </span>
+                <span>→</span>
+              </a>
+            )}
+
+            {signedIn && user?.role === "admin" && (
+              <a
+                href="#/admin"
+                onClick={() => setMobileOpen(false)}
+                className="mobile-row"
+              >
+                <span className="flex items-center gap-2">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  {t("nav.admin")}
                 </span>
                 <span>→</span>
               </a>

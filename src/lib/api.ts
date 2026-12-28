@@ -661,6 +661,30 @@ export interface AdminUserSummary {
   level: number;
   xp: number;
   stats: UserStats;
+  grantedLevel: number;
+  grantedVerified: boolean;
+  grantedAchievements: AchievementId[];
+  achievements: AchievementState[];
+}
+
+export interface UserGrantsInput {
+  level?: number;
+  verified?: boolean;
+  achievements?: AchievementId[];
+}
+
+/** Admin override for level, blue check and achievements. */
+export async function updateUserGrants(
+  token: string,
+  userId: string,
+  input: UserGrantsInput,
+): Promise<AdminUserSummary> {
+  const payload = await request<{ ok: boolean; user: AdminUserSummary }>("/api/admin/grants", {
+    method: "POST",
+    token,
+    body: { userId, ...input },
+  });
+  return payload.user;
 }
 
 export async function fetchAdminUsers(

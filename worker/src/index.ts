@@ -1,6 +1,7 @@
 import type { Env } from "./env";
 import { randomToken, sha256Hex, timingSafeEqual } from "./crypto";
 import {
+  ACHIEVEMENT_IDS,
   buildProfile,
   clearSecretLoginFailures,
   consumeLoginCode,
@@ -17,11 +18,11 @@ import {
   findPublicProfile,
   findUserById,
   findUserForKofi,
-  levelFromXp,
   setKofiSupporter,
-  xpFromStats,
   isProtectedAccount,
   findSessionUser,
+  getAdminUserSummary,
+  grantsFromRow,
   listComments,
   listCommunityScripts,
   listUsersForAdmin,
@@ -43,6 +44,7 @@ import {
   toPublicUser,
   touchPresence,
   touchSession,
+  updateUserGrants,
   updateUserProfile,
   upsertDiscordUser,
   userStats,
@@ -55,6 +57,7 @@ import {
   setProfileAvatarUrl,
 } from "./db";
 import type {
+  AchievementId,
   ProfileCustomization,
   ProfileLink,
   ScriptSection,
@@ -869,6 +872,7 @@ async function handleCommentsList(
           profile_avatar_url: row.profile_avatar_url,
           role: row.role,
           kofi_supporter: row.kofi_supporter,
+          granted_verified: row.granted_verified,
         },
         {
           scripts: Number(row.author_scripts ?? 0),
@@ -1001,7 +1005,7 @@ async function handleProfile(request: Request, env: Env): Promise<Response> {
   const stats = await userStats(env.DB, user.id);
 
   return json(
-    { user: toPublicUser(user), ...buildProfile(stats) },
+    { user: toPublicUser(user), ...buildProfile(stats, grantsFromRow(user)) },
     200,
     request,
     env,
@@ -1038,7 +1042,7 @@ async function handleProfileUpdate(request: Request, env: Env): Promise<Response
   }
 
   const stats = await userStats(env.DB, user.id);
-  const level = levelFromXp(xpFromStats(stats)).level;
+  const level = buildProfile(stats, grantsFromRow(user)).level;
   const supporter = Boolean(user.kofi_supporter);
   const current = customizationFromUser(user);
 
@@ -1109,7 +1113,7 @@ async function handleProfileUpdate(request: Request, env: Env): Promise<Response
   }
 
   return json(
-    { user: toPublicUser(updated), ...buildProfile(stats) },
+    { user: toPublicUser(updated), ...buildProfile(stats, grantsFromRow(updated)) },
     200,
     request,
     env,
@@ -1424,6 +1428,68 @@ async function handleAdminUsers(
   return json({ users }, 200, request, env);
 }
 
+async function handleAdminGrants(request: Request, env: Env): Promise<Response> {
+  if (request.method !== "POST") {
+    return apiError("method_not_allowed", 405, request, env);
+  }
+
+  const user = await sessionUser(request, env);
+  if (!user) {
+    return apiError("unauthorized", 401, request, env);
+  }
+  if (user.role !== "admin") {
+    return apiError("forbidden", 403, request, env, "Admin access required.");
+  }
+
+  const payload = await readJsonBody(request);
+  if (!payload || typeof payload !== "object") {
+    return apiError("invalid_body", 400, request, env);
+  }
+
+  const userId = field(payload, "userId", 80);
+  if (!userId) {
+    return apiError("invalid_body", 400, request, env, "A user is required.");
+  }
+
+  const rawLevel = (payload as { level?: unknown }).level;
+  const rawVerified = (payload as { verified?: unknown }).verified;
+  const rawAchievements = (payload as { achievements?: unknown }).achievements;
+
+  if (
+    rawLevel !== undefined &&
+    (typeof rawLevel !== "number" || !Number.isInteger(rawLevel) || rawLevel < 0 || rawLevel > 10)
+  ) {
+    return apiError("invalid_level", 400, request, env, "Level must be between 0 and 10.");
+  }
+  if (rawVerified !== undefined && typeof rawVerified !== "boolean") {
+    return apiError("invalid_body", 400, request, env, "Verified must be true or false.");
+  }
+  if (
+    rawAchievements !== undefined &&
+    (!Array.isArray(rawAchievements) ||
+      rawAchievements.some(
+        (value) => typeof value !== "string" || !(ACHIEVEMENT_IDS as readonly string[]).includes(value),
+      ))
+  ) {
+    return apiError("invalid_achievements", 400, request, env, "Unknown achievement id.");
+  }
+  if (rawLevel === undefined && rawVerified === undefined && rawAchievements === undefined) {
+    return apiError("invalid_body", 400, request, env, "Nothing to update.");
+  }
+
+  const ok = await updateUserGrants(env.DB, userId, {
+    level: rawLevel as number | undefined,
+    verified: rawVerified as boolean | undefined,
+    achievements: rawAchievements as AchievementId[] | undefined,
+  });
+  if (!ok) {
+    return apiError("not_found", 404, request, env);
+  }
+
+  const summary = await getAdminUserSummary(env.DB, userId);
+  return json({ ok: true, user: summary }, 200, request, env);
+}
+
 async function handleAdminRename(request: Request, env: Env): Promise<Response> {
   if (request.method !== "POST") {
     return apiError("method_not_allowed", 405, request, env);
@@ -1638,6 +1704,8 @@ export default {
         response = await handleAdminRoles(request, env);
       } else if (url.pathname === "/api/admin/supporter") {
         response = await handleAdminSupporter(request, env);
+      } else if (url.pathname === "/api/admin/grants") {
+        response = await handleAdminGrants(request, env);
       } else if (url.pathname === "/api/kofi/webhook") {
         response = await handleKofiWebhook(request, env);
       } else if (url.pathname === "/api/admin/rename") {
