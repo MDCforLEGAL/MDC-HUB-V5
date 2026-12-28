@@ -51,13 +51,15 @@ export function installSmoothScroll(): () => void {
   const tick = (now: number) => {
     const dt = last ? Math.min((now - last) / 1000, 1 / 30) : 1 / 60;
     last = now;
+    target = clamp(target);
 
     const h = 1 / 120;
     let remaining = dt;
     while (remaining > 0) {
       const slice = Math.min(h, remaining);
-      velocity += (-stiffness * (target - current) - damping * velocity) * slice;
+      velocity += (stiffness * (target - current) - damping * velocity) * slice;
       current += velocity * slice;
+      current = clamp(current);
       remaining -= slice;
     }
 
@@ -98,7 +100,7 @@ export function installSmoothScroll(): () => void {
       last = 0;
     }
 
-    target = clamp(target + delta);
+    target = Math.max(0, target + delta);
     if (!raf) raf = requestAnimationFrame(tick);
   };
 
