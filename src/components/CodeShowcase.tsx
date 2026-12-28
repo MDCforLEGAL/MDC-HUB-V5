@@ -174,7 +174,7 @@ export function CodeShowcase({ onNotify }: CodeShowcaseProps) {
                     <span />
                   </div>
                   <span aria-hidden="true" className="h-4 w-px bg-[#292c32]" />
-                  <span className="hidden items-center gap-1.5 font-mono text-[0.58rem] text-[#858b94] sm:flex">
+                  <span className="hidden items-center gap-1.5 font-mono text-[0.58rem] text-[#858b94] sm:flex" translate="no">
                     <span className="text-[#7ea6d8]">~/mdc</span>
                     <span className="text-[#4c5158]">/</span>
                     <span className="text-[#c5cbd4]">{active.name}</span>
@@ -210,6 +210,7 @@ export function CodeShowcase({ onNotify }: CodeShowcaseProps) {
                     type="button"
                     onClick={() => setActiveId(sample.id)}
                     aria-pressed={active.id === sample.id}
+                    translate="no"
                     className={cn(
                       "px-2.5 py-1.5 font-mono text-[0.58rem] transition-colors",
                       active.id === sample.id
@@ -229,7 +230,7 @@ export function CodeShowcase({ onNotify }: CodeShowcaseProps) {
               <CodeBlock code={active.code} className="max-h-[380px] bg-[#0c0e11]" />
 
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#24272c] bg-[#0a0c0f] px-4 py-2.5 font-mono text-[0.52rem] uppercase tracking-[0.04em] text-[#7d848e]">
-                <span>UTF-8 · Lua 5.1 · MDC v5.0.4</span>
+                <span translate="no">UTF-8 · Lua 5.1 · MDC v5.0.4</span>
                 <div className="flex items-center gap-3">
                   <span>{t("code.lines", { count: lineCount })}</span>
                   <span className="flex items-center gap-1.5 text-[#7ea6d8]">

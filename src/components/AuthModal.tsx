@@ -125,9 +125,9 @@ export function AuthModal({ mode, onClose }: AuthModalProps) {
                   id="auth-title"
                   className="truncate font-display text-[1.35rem] font-bold leading-tight tracking-[-0.03em] text-[var(--ink)]"
                 >
-                  {user.displayName}
+                  <span translate="no">{user.displayName}</span>
                 </h2>
-                <p className="truncate font-mono text-[0.62rem] text-[var(--muted)]">@{user.username}</p>
+                <p className="truncate font-mono text-[0.62rem] text-[var(--muted)]" translate="no">@{user.username}</p>
               </div>
             </div>
 

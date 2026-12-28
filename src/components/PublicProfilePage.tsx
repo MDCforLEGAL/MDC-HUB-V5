@@ -152,7 +152,7 @@ export function PublicProfilePage({ username, onNotify }: PublicProfilePageProps
                         custom.font && `profile-font--${custom.font}`,
                       )}
                     >
-                      {profile.user.displayName}
+                      <span translate="no">{profile.user.displayName}</span>
                     </h1>
                     <VerifiedMark
                       role={profile.user.role}
@@ -162,7 +162,7 @@ export function PublicProfilePage({ username, onNotify }: PublicProfilePageProps
                     />
                   </div>
                   <p className="mt-0.5 truncate font-mono text-[0.62rem] text-[var(--muted)]">
-                    @{profile.user.username} ·{" "}
+                    <span translate="no">@{profile.user.username}</span> ·{" "}
                     {t("account.joined", { time: timeAgo(profile.user.createdAt, locale) })}
                   </p>
                   <div className="mt-2.5 flex flex-wrap items-center gap-1.5">

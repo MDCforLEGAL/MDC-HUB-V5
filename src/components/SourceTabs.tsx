@@ -31,6 +31,11 @@ export function SourceTabs({
             key={tab.id}
             href={tab.href}
             aria-current={active ? "page" : undefined}
+            translate={
+              tab.id === "scriptblox" || tab.id === "rscripts" || tab.id === "mdc"
+                ? "no"
+                : undefined
+            }
             className={cn(
               "source-tab",
               active && "is-active",

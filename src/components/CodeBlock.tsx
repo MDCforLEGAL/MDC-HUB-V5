@@ -11,7 +11,10 @@ export function CodeBlock({ code, className }: CodeBlockProps) {
 
   return (
     <div className={cn("code-scroll overflow-auto", className)}>
-      <pre className="min-w-max py-4 font-mono text-[12px] leading-[23px] sm:text-[12.5px]">
+      <pre
+        translate="no"
+        className="min-w-max py-4 font-mono text-[12px] leading-[23px] sm:text-[12.5px]"
+      >
         <code className="block">
           {lines.map((line, index) => (
             <span key={index} className="flex px-4 hover:bg-white/[0.03]">

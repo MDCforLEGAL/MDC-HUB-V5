@@ -306,7 +306,9 @@ export function ScriptSocial({ scriptId, fallbackLikes, onNotify }: ScriptSocial
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px]">
-                    <span className="font-semibold text-[var(--ink)]">{comment.author.displayName}</span>
+                    <span className="font-semibold text-[var(--ink)]" translate="no">
+                      {comment.author.displayName}
+                    </span>
                     <VerifiedMark
                       role={comment.author.role}
                       verified={comment.author.verified}

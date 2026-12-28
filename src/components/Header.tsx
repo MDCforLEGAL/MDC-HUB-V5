@@ -76,7 +76,7 @@ function AccountMenu({ onEditor }: { onEditor: () => void }) {
         className="account-trigger"
       >
         <UserAvatar user={user} className="h-6 w-6" />
-        <span className="hidden max-w-[7rem] truncate text-[0.7rem] sm:block">
+        <span className="hidden max-w-[7rem] truncate text-[0.7rem] sm:block" translate="no">
           {user.displayName}
         </span>
         <VerifiedMark
@@ -95,10 +95,10 @@ function AccountMenu({ onEditor }: { onEditor: () => void }) {
           <div className="menu-panel__head">
             <UserAvatar user={user} className="h-8 w-8" />
             <div className="min-w-0">
-              <p className="truncate text-[0.76rem] font-semibold text-[var(--ink)]">
+              <p className="truncate text-[0.76rem] font-semibold text-[var(--ink)]" translate="no">
                 {user.displayName}
               </p>
-              <p className="truncate font-mono text-[0.58rem] text-[var(--faint)]">
+              <p className="truncate font-mono text-[0.58rem] text-[var(--faint)]" translate="no">
                 @{user.username}
               </p>
             </div>
@@ -229,6 +229,11 @@ export function Header({ onAuth, onPublish, onEditor }: HeaderProps) {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
+                translate={
+                  item.page === "scriptblox" || item.page === "rscripts" || item.page === "mdc"
+                    ? "no"
+                    : undefined
+                }
                 className={cn(
                   "nav-link",
                   active && "is-active",
@@ -432,10 +437,10 @@ export function Header({ onAuth, onPublish, onEditor }: HeaderProps) {
                 >
                   <UserAvatar user={user} className="h-8 w-8" />
                   <div className="min-w-0">
-                    <p className="truncate text-[0.72rem] font-medium text-[var(--ink)]">
+                    <p className="truncate text-[0.72rem] font-medium text-[var(--ink)]" translate="no">
                       {user.displayName}
                     </p>
-                    <p className="truncate font-mono text-[0.56rem] text-[var(--faint)]">
+                    <p className="truncate font-mono text-[0.56rem] text-[var(--faint)]" translate="no">
                       @{user.username}
                     </p>
                   </div>

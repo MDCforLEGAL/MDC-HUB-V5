@@ -128,7 +128,7 @@ export function ScriptModal({ script, onClose, onNotify }: ScriptModalProps) {
               </span>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-[12px] font-medium text-white/80">{script.game}</p>
+                  <p className="text-[12px] font-medium text-white/80" translate="no">{script.game}</p>
                   <span aria-hidden="true" className="h-3 w-px bg-white/10" />
                   <p className="font-mono text-[8.5px] uppercase tracking-[0.18em] text-white/28">
                     {categoryLabel}
@@ -147,6 +147,7 @@ export function ScriptModal({ script, onClose, onNotify }: ScriptModalProps) {
 
             <h2
               id={`script-title-${script.id}`}
+              translate="no"
               className="mt-5 font-display text-[24px] font-medium leading-tight tracking-[-0.025em] text-white sm:text-[28px]"
             >
               {script.title}
@@ -163,7 +164,7 @@ export function ScriptModal({ script, onClose, onNotify }: ScriptModalProps) {
                   <span className="grid h-4 w-4 place-items-center border border-[var(--line)] bg-[var(--surface-2)] text-[0.5rem] font-semibold uppercase text-[var(--muted)]">
                     {authorLabel.charAt(0)}
                   </span>
-                  <span>@{authorLabel}</span>
+                  <span translate="no">@{authorLabel}</span>
                   <VerifiedMark
                     role={script.authorRole}
                     verified={script.verified}
@@ -176,7 +177,7 @@ export function ScriptModal({ script, onClose, onNotify }: ScriptModalProps) {
                   <span className="grid h-4 w-4 place-items-center border border-[var(--line)] bg-[var(--surface-2)] text-[0.5rem] font-semibold uppercase text-[var(--muted)]">
                     {authorLabel.charAt(0)}
                   </span>
-                  <span>@{authorLabel}</span>
+                  <span translate="no">@{authorLabel}</span>
                   <VerifiedMark
                     role={script.authorRole}
                     verified={script.verified}
@@ -245,6 +246,7 @@ export function ScriptModal({ script, onClose, onNotify }: ScriptModalProps) {
               {script.tags.map((tag) => (
                 <span
                   key={tag}
+                  translate="no"
                   className="rounded-md border border-white/[0.07] bg-white/[0.03] px-2 py-1 text-[9px] font-medium uppercase tracking-[0.12em] text-white/50"
                 >
                   {tag}
@@ -309,7 +311,7 @@ export function ScriptModal({ script, onClose, onNotify }: ScriptModalProps) {
 
             <div data-keep-dark className="code-window mt-6">
               <div className="flex items-center justify-between border-b border-white/[0.06] px-3.5 py-2 font-mono text-[8.5px] uppercase tracking-[0.16em] text-white/25">
-                <span className="flex items-center gap-2">
+                <span className="flex items-center gap-2" translate="no">
                   <span className="flex gap-1" aria-hidden="true">
                     <span className="h-1.5 w-1.5 bg-[#d0263a]" />
                     <span className="h-1.5 w-1.5 bg-[#3b3e45]" />

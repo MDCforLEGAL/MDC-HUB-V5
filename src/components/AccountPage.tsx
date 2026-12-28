@@ -765,7 +765,7 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
                         custom.font && `profile-font--${custom.font}`,
                       )}
                     >
-                      {profile.user.displayName}
+                      <span translate="no">{profile.user.displayName}</span>
                     </h2>
                     <VerifiedMark
                       role={profile.user.role}
@@ -775,7 +775,7 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
                     />
                   </div>
                   <p className="mt-0.5 truncate font-mono text-[0.62rem] text-[var(--muted)]">
-                    @{profile.user.username} · {t("account.joined", {
+                    <span translate="no">@{profile.user.username}</span> · {t("account.joined", {
                       time: timeAgo(profile.user.createdAt, locale),
                     })}
                   </p>
@@ -1390,7 +1390,7 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
                           <div className="flex min-w-0 flex-1 items-center gap-2.5">
                             <UserAvatar user={row} className="h-8 w-8 shrink-0" />
                             <div className="min-w-0 flex-1">
-                              <p className="flex items-center gap-1.5 truncate text-[0.72rem] font-semibold text-[var(--ink)]">
+                              <p className="flex items-center gap-1.5 truncate text-[0.72rem] font-semibold text-[var(--ink)]" translate="no">
                                 {row.displayName}
                                 <VerifiedMark
                                   role={row.role}
@@ -1400,7 +1400,7 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
                                 />
                               </p>
                               <p className="truncate font-mono text-[0.55rem] text-[var(--faint)]">
-                                @{row.username} · {t("account.level", { level: row.level })}
+                                <span translate="no">@{row.username}</span> · {t("account.level", { level: row.level })}
                               </p>
                               {protectedRow && (
                                 <p className="mt-1 font-mono text-[0.5rem] uppercase tracking-[0.05em] text-[var(--accent)]">

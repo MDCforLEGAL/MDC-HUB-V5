@@ -189,7 +189,7 @@ export function Hero({
           <div className="hero-popular">
             <span className="hero-popular__label">{t("hero.popular")}</span>
             {popularSearches.map((term) => (
-              <button key={term} type="button" onClick={() => onQueryChange(term)}>
+              <button key={term} type="button" onClick={() => onQueryChange(term)} translate="no">
                 {term}
               </button>
             ))}

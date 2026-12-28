@@ -89,17 +89,22 @@ export function ScriptCard({ script, onOpen, onNotify }: ScriptCardProps) {
             )}
           </span>
           <div className="min-w-0">
-            <p className="script-card__game">{script.game}</p>
+            <p className="script-card__game" translate="no">{script.game}</p>
             <p className="script-card__kicker">
               {categoryLabel}
-              {externalSource ? ` / ${script.sourceLabel}` : ""}
+              {externalSource ? (
+                <>
+                  {" / "}
+                  <span translate="no">{script.sourceLabel}</span>
+                </>
+              ) : null}
             </p>
           </div>
         </div>
         <StatusBadge status={script.status} />
       </div>
 
-      <h3 className="script-card__title">{script.title}</h3>
+      <h3 className="script-card__title" translate="no">{script.title}</h3>
 
       <div className="script-card__byline">
         {script.authorUsername ? (
@@ -111,7 +116,7 @@ export function ScriptCard({ script, onOpen, onNotify }: ScriptCardProps) {
             <span className="grid h-4 w-4 place-items-center rounded-full border border-[var(--line)] bg-[var(--surface-2)] text-[7px] font-semibold uppercase text-[var(--muted)]">
               {authorLabel.charAt(0)}
             </span>
-            <b>@{authorLabel}</b>
+            <b translate="no">@{authorLabel}</b>
             <VerifiedMark
               role={script.authorRole}
               verified={script.verified}
@@ -124,7 +129,7 @@ export function ScriptCard({ script, onOpen, onNotify }: ScriptCardProps) {
             <span className="grid h-4 w-4 place-items-center rounded-full border border-[var(--line)] bg-[var(--surface-2)] text-[7px] font-semibold uppercase text-[var(--muted)]">
               {authorLabel.charAt(0)}
             </span>
-            <b>@{authorLabel}</b>
+            <b translate="no">@{authorLabel}</b>
             <VerifiedMark
               role={script.authorRole}
               verified={script.verified}
@@ -142,7 +147,7 @@ export function ScriptCard({ script, onOpen, onNotify }: ScriptCardProps) {
           <span className="script-tag script-tag--premium">{t("card.premium")}</span>
         )}
         {script.tags.map((tag) => (
-          <span key={tag} className="script-tag">
+          <span key={tag} className="script-tag" translate="no">
             {tag}
           </span>
         ))}
@@ -166,9 +171,9 @@ export function ScriptCard({ script, onOpen, onNotify }: ScriptCardProps) {
           </span>
           <span>
             <Code2 className="h-3 w-3" />
-            Lua
+            <span translate="no">Lua</span>
           </span>
-          <span className="source">{script.sourceLabel ?? "MDC"}</span>
+          <span className="source" translate="no">{script.sourceLabel ?? "MDC"}</span>
         </div>
 
         <div className="script-card__actions">
