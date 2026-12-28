@@ -90,7 +90,7 @@ import {
 } from "./http";
 
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
-const SECRET_LOGIN_MIN_LENGTH = 16;
+const SECRET_LOGIN_MIN_LENGTH = 8;
 const SESSION_REFRESH_MS = 20 * 24 * 60 * 60 * 1000;
 const LOGIN_CODE_TTL_MS = 60 * 1000;
 const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;
@@ -394,7 +394,7 @@ async function handleSecretLogin(request: Request, env: Env): Promise<Response> 
       503,
       request,
       env,
-      "Set a SECRET_LOGIN_CODE of at least 16 characters on the API.",
+      "Set a SECRET_LOGIN_CODE of at least 8 characters on the API.",
     );
   }
 

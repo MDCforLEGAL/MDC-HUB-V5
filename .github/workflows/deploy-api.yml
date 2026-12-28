@@ -96,8 +96,8 @@ jobs:
             echo "::notice title=Recovery login not configured::Add the SECRET_LOGIN_CODE repository secret to enable the hidden recovery login."
             exit 0
           fi
-          if [ "${#SECRET_LOGIN_CODE}" -lt 16 ]; then
-            echo "::error::SECRET_LOGIN_CODE must be at least 16 characters."
+          if [ "${#SECRET_LOGIN_CODE}" -lt 8 ]; then
+            echo "::error::SECRET_LOGIN_CODE must be at least 8 characters."
             exit 1
           fi
           printf '%s' "$SECRET_LOGIN_CODE" | npx wrangler secret put SECRET_LOGIN_CODE --config worker/wrangler.jsonc

@@ -69,7 +69,7 @@ npx wrangler secret put DISCORD_CLIENT_SECRET --config worker/wrangler.jsonc
 npx wrangler secret put SECRET_LOGIN_CODE --config worker/wrangler.jsonc
 ```
 
-`SECRET_LOGIN_CODE` powers the hidden recovery login. Use at least 16
+`SECRET_LOGIN_CODE` powers the hidden recovery login. Use at least 8
 characters (a random 32+ character value is recommended). It is checked only
 on the API; the browser never receives it. The deploy workflow can copy it from
 the `SECRET_LOGIN_CODE` GitHub Actions secret automatically. Set
