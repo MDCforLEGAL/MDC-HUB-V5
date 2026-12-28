@@ -595,6 +595,7 @@ export interface ProfileInput {
   font?: ProfileFontId;
   animated?: boolean;
   bannerUrl?: string;
+  avatarUrl?: string;
 }
 
 export async function updateProfile(
@@ -625,6 +626,20 @@ export async function uploadProfileBanner(token: string, file: File): Promise<st
 /** Removes the uploaded banner file and clears the profile banner URL. */
 export async function removeProfileBanner(token: string): Promise<void> {
   await request<{ bannerUrl: string }>("/api/profile/banner", { method: "DELETE", token });
+}
+
+export const PROFILE_AVATAR_TYPES = ["image/png", "image/jpeg", "image/gif"];
+export const PROFILE_AVATAR_MAX_BYTES = 1_400_000;
+
+/** Uploads a PNG, JPG or GIF profile photo and returns the saved photo URL. */
+export async function uploadProfileAvatar(token: string, file: File): Promise<string> {
+  const payload = await request<{ avatarUrl: string }>("/api/profile/avatar", {
+    method: "POST",
+    token,
+    rawBody: file,
+    rawContentType: file.type,
+  });
+  return payload.avatarUrl;
 }
 
 export async function fetchPublicProfile(

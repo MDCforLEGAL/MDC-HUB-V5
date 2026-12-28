@@ -50,6 +50,9 @@ import {
   getProfileBanner,
   deleteProfileBanner,
   setProfileBannerUrl,
+  saveProfileAvatar,
+  getProfileAvatar,
+  setProfileAvatarUrl,
 } from "./db";
 import type {
   ProfileCustomization,
@@ -863,6 +866,7 @@ async function handleCommentsList(
           username: row.username,
           display_name: row.display_name,
           avatar_url: row.avatar_url,
+          profile_avatar_url: row.profile_avatar_url,
           role: row.role,
           kofi_supporter: row.kofi_supporter,
         },
@@ -1042,6 +1046,9 @@ async function handleProfileUpdate(request: Request, env: Env): Promise<Response
   const rawFont = (payload as { font?: unknown }).font;
   const rawAnimated = (payload as { animated?: unknown }).animated;
   const rawBanner = (payload as { bannerUrl?: unknown }).bannerUrl;
+  const rawAvatar = (payload as { avatarUrl?: unknown }).avatarUrl;
+  const avatarUrl =
+    typeof rawAvatar === "string" ? rawAvatar.trim().slice(0, PROFILE_BANNER_URL_MAX) : undefined;
   const frame = typeof rawFrame === "string" ? rawFrame.trim().slice(0, 16) : current.frame;
   const font = typeof rawFont === "string" ? rawFont.trim().slice(0, 16) : current.font;
   const animated = typeof rawAnimated === "boolean" ? rawAnimated : current.animated;
@@ -1057,6 +1064,15 @@ async function handleProfileUpdate(request: Request, env: Env): Promise<Response
       request,
       env,
       "Banner link must start with http:// or https://.",
+    );
+  }
+  if (avatarUrl && !isHttpUrl(avatarUrl)) {
+    return apiError(
+      "invalid_avatar",
+      400,
+      request,
+      env,
+      "Profile photo link must start with http:// or https://.",
     );
   }
 
@@ -1079,7 +1095,7 @@ async function handleProfileUpdate(request: Request, env: Env): Promise<Response
     );
   }
 
-  const updated = await updateUserProfile(env.DB, user.id, bio, links, {
+  let updated = await updateUserProfile(env.DB, user.id, bio, links, {
     frame,
     font,
     animated,
@@ -1088,6 +1104,9 @@ async function handleProfileUpdate(request: Request, env: Env): Promise<Response
   if (!updated) {
     return apiError("not_found", 404, request, env);
   }
+  if (avatarUrl !== undefined) {
+    updated = (await setProfileAvatarUrl(env.DB, user.id, avatarUrl)) ?? updated;
+  }
 
   return json(
     { user: toPublicUser(updated), ...buildProfile(stats) },
@@ -1095,6 +1114,95 @@ async function handleProfileUpdate(request: Request, env: Env): Promise<Response
     request,
     env,
   );
+}
+
+async function handleProfileAvatar(request: Request, env: Env): Promise<Response> {
+  if (request.method !== "POST" && request.method !== "DELETE") {
+    return apiError("method_not_allowed", 405, request, env);
+  }
+
+  const user = await sessionUser(request, env);
+  if (!user) {
+    return apiError("unauthorized", 401, request, env, "Sign in to edit your profile.");
+  }
+
+  if (request.method === "DELETE") {
+    await setProfileAvatarUrl(env.DB, user.id, "");
+    return json({ avatarUrl: "" }, 200, request, env);
+  }
+
+  const contentType = (request.headers.get("Content-Type") ?? "")
+    .split(";")[0]
+    .trim()
+    .toLowerCase();
+  const kind = BANNER_CONTENT_TYPES[contentType];
+  if (!kind) {
+    return apiError(
+      "invalid_avatar_type",
+      400,
+      request,
+      env,
+      "Profile photo must be a PNG, JPG or GIF image.",
+    );
+  }
+
+  const declaredLength = Number(request.headers.get("Content-Length") ?? "0");
+  if (declaredLength > BANNER_MAX_BYTES) {
+    return apiError("avatar_too_large", 413, request, env, "Profile photo is too large.");
+  }
+
+  const buffer = await request.arrayBuffer();
+  if (buffer.byteLength === 0) {
+    return apiError("invalid_avatar_file", 400, request, env, "Profile photo is empty.");
+  }
+  if (buffer.byteLength > BANNER_MAX_BYTES) {
+    return apiError("avatar_too_large", 413, request, env, "Profile photo is too large.");
+  }
+  if (!bannerMatchesSignature(new Uint8Array(buffer), kind)) {
+    return apiError("invalid_avatar_file", 400, request, env, "Profile photo file is not a valid image.");
+  }
+
+  const now = Date.now();
+  await saveProfileAvatar(env.DB, user.id, contentType, buffer, iso(now));
+  const avatarUrl = `${new URL(request.url).origin}/avatars/${encodeURIComponent(user.id)}?v=${now}`;
+  await setProfileAvatarUrl(env.DB, user.id, avatarUrl);
+
+  return json({ avatarUrl }, 200, request, env);
+}
+
+async function handleProfileAvatarFile(
+  request: Request,
+  env: Env,
+  rawUserId: string,
+): Promise<Response> {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return apiError("method_not_allowed", 405, request, env);
+  }
+
+  let userId: string;
+  try {
+    userId = decodeURIComponent(rawUserId);
+  } catch {
+    userId = rawUserId;
+  }
+
+  const row = await getProfileAvatar(env.DB, userId);
+  if (!row) {
+    return new Response("Not found", {
+      status: 404,
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
+
+  return new Response(request.method === "HEAD" ? null : row.data, {
+    status: 200,
+    headers: {
+      "Content-Type": row.contentType,
+      "Content-Length": String(row.data.byteLength),
+      "Cache-Control": "public, max-age=31536000, immutable",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
 }
 
 async function handleProfileBanner(request: Request, env: Env): Promise<Response> {
@@ -1504,6 +1612,14 @@ export default {
           request,
           env,
           url.pathname.slice("/banners/".length),
+        );
+      } else if (url.pathname === "/api/profile/avatar") {
+        response = await handleProfileAvatar(request, env);
+      } else if (url.pathname.startsWith("/avatars/")) {
+        response = await handleProfileAvatarFile(
+          request,
+          env,
+          url.pathname.slice("/avatars/".length),
         );
       } else if (url.pathname === "/api/profile") {
         response =

@@ -13,7 +13,10 @@ import {
   setKofiSupporter,
   updateProfile,
   updateUserRole,
+  uploadProfileAvatar,
   uploadProfileBanner,
+  PROFILE_AVATAR_MAX_BYTES,
+  PROFILE_AVATAR_TYPES,
   PROFILE_BANNER_MAX_BYTES,
   PROFILE_BANNER_TYPES,
   type AchievementId,
@@ -116,6 +119,12 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
   const [draftBio, setDraftBio] = useState("");
   const [draftBannerUrl, setDraftBannerUrl] = useState("");
   const [draftBannerFile, setDraftBannerFile] = useState<File | null>(null);
+  const [draftAvatarUrl, setDraftAvatarUrl] = useState("");
+  const [draftAvatarFile, setDraftAvatarFile] = useState<File | null>(null);
+  const [draftAvatarLink, setDraftAvatarLink] = useState("");
+  const [avatarDirty, setAvatarDirty] = useState(false);
+  const [avatarMenuOpen, setAvatarMenuOpen] = useState(false);
+  const [avatarLinkOpen, setAvatarLinkOpen] = useState(false);
   const [draftLinks, setDraftLinks] = useState<ProfileLink[]>([]);
   const [draftFrame, setDraftFrame] = useState<ProfileFrameId>("");
   const [draftFont, setDraftFont] = useState<ProfileFontId>("");
@@ -295,6 +304,15 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
       return profile.user.customization?.bannerUrl ?? "";
     });
     setDraftBannerFile(null);
+    setDraftAvatarUrl((previous) => {
+      if (previous.startsWith("blob:")) URL.revokeObjectURL(previous);
+      return profile.user.avatarUrl ?? "";
+    });
+    setDraftAvatarFile(null);
+    setDraftAvatarLink("");
+    setAvatarDirty(false);
+    setAvatarMenuOpen(false);
+    setAvatarLinkOpen(false);
     setDraftLinks(
       profile.user.links?.length
         ? profile.user.links.map((link) => ({ ...link }))
@@ -358,6 +376,49 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
     setDraftBannerFile(null);
   }, []);
 
+  const pickAvatarFile = useCallback(
+    (file: File | null) => {
+      if (!file) return;
+      if (!PROFILE_AVATAR_TYPES.includes(file.type)) {
+        onNotify(t("profile.avatarInvalidType"));
+        return;
+      }
+      if (file.size > PROFILE_AVATAR_MAX_BYTES) {
+        onNotify(t("profile.avatarTooLarge"));
+        return;
+      }
+      setDraftAvatarUrl((previous) => {
+        if (previous.startsWith("blob:")) URL.revokeObjectURL(previous);
+        return URL.createObjectURL(file);
+      });
+      setDraftAvatarFile(file);
+      setAvatarDirty(true);
+      setAvatarMenuOpen(false);
+      setAvatarLinkOpen(false);
+    },
+    [onNotify, t],
+  );
+
+  const changeAvatarLink = useCallback((value: string) => {
+    setDraftAvatarLink(value);
+    const trimmed = value.trim();
+    let valid = false;
+    try {
+      const url = new URL(trimmed);
+      valid = (url.protocol === "http:" || url.protocol === "https:") && Boolean(url.hostname);
+    } catch {
+      valid = false;
+    }
+    setDraftAvatarFile(null);
+    if (valid) {
+      setDraftAvatarUrl(trimmed);
+      setAvatarDirty(true);
+    } else if (!trimmed) {
+      setDraftAvatarUrl(profile?.user.avatarUrl ?? "");
+      setAvatarDirty(false);
+    }
+  }, [profile]);
+
   const updateDraftLink = (index: number, key: "label" | "url", value: string) => {
     setDraftLinks((previous) =>
       previous.map((link, linkIndex) =>
@@ -388,6 +449,19 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
     }
 
     const savedBannerUrl = profile.user.customization?.bannerUrl ?? "";
+
+    if (avatarDirty && !draftAvatarFile) {
+      try {
+        const url = new URL(draftAvatarLink.trim());
+        if (url.protocol !== "http:" && url.protocol !== "https:") {
+          onNotify(t("profile.invalidAvatar"));
+          return;
+        }
+      } catch {
+        onNotify(t("profile.invalidAvatar"));
+        return;
+      }
+    }
 
     const links = draftLinks
       .map((link) => ({ label: link.label.trim(), url: link.url.trim() }))
@@ -423,6 +497,13 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
         await removeProfileBanner(token);
       }
 
+      let nextAvatarUrl: string | undefined;
+      if (avatarDirty) {
+        nextAvatarUrl = draftAvatarFile
+          ? await uploadProfileAvatar(token, draftAvatarFile)
+          : draftAvatarLink.trim();
+      }
+
       const next = await updateProfile(token, {
         bio: draftBio.trim(),
         links,
@@ -430,10 +511,20 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
         font: draftFont,
         animated: draftAnimated,
         bannerUrl: nextBannerUrl,
+        avatarUrl: nextAvatarUrl,
       });
       setProfile(next);
       setEditing(false);
       setDraftBannerFile(null);
+      setDraftAvatarFile(null);
+      setDraftAvatarLink("");
+      setAvatarDirty(false);
+      setAvatarMenuOpen(false);
+      setAvatarLinkOpen(false);
+      setDraftAvatarUrl((previous) => {
+        if (previous.startsWith("blob:")) URL.revokeObjectURL(previous);
+        return next.user.avatarUrl ?? "";
+      });
       setDraftBannerUrl((previous) => {
         if (previous.startsWith("blob:")) URL.revokeObjectURL(previous);
         return next.user.customization?.bannerUrl ?? "";
@@ -451,13 +542,23 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
               : error instanceof ApiError &&
                   (error.code === "invalid_banner_type" || error.code === "invalid_banner_file")
                 ? t("profile.bannerInvalidType")
-                : t("profile.saveFailed"),
+                : error instanceof ApiError &&
+                    (error.code === "invalid_avatar_type" || error.code === "invalid_avatar_file")
+                  ? t("profile.avatarInvalidType")
+                  : error instanceof ApiError && error.code === "avatar_too_large"
+                    ? t("profile.avatarTooLarge")
+                    : error instanceof ApiError && error.code === "invalid_avatar"
+                      ? t("profile.invalidAvatar")
+                      : t("profile.saveFailed"),
       );
     } finally {
       setSaving(false);
     }
   }, [
+    avatarDirty,
     draftAnimated,
+    draftAvatarFile,
+    draftAvatarLink,
     draftBannerFile,
     draftBannerUrl,
     draftBio,
@@ -595,7 +696,66 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
                     custom.frame && `profile-avatar--${custom.frame}`,
                   )}
                 >
-                  <UserAvatar user={profile.user} className="h-16 w-16 text-[20px]" />
+                  <UserAvatar
+                    user={{
+                      ...profile.user,
+                      avatarUrl:
+                        editing && avatarDirty ? draftAvatarUrl : profile.user.avatarUrl,
+                    }}
+                    className="h-16 w-16 text-[20px]"
+                  />
+                  {editing && (
+                    <>
+                      <button
+                        type="button"
+                        aria-label={t("profile.avatarEdit")}
+                        title={t("profile.avatarEdit")}
+                        aria-expanded={avatarMenuOpen}
+                        onClick={() => setAvatarMenuOpen((value) => !value)}
+                        className="profile-avatar__edit"
+                      >
+                        <Pencil className="h-2.5 w-2.5" />
+                      </button>
+                      {avatarMenuOpen && (
+                        <div
+                          role="menu"
+                          aria-label={t("profile.avatarEdit")}
+                          className="profile-avatar__menu"
+                        >
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => {
+                              setAvatarLinkOpen(true);
+                              setAvatarMenuOpen(false);
+                              setDraftAvatarLink(
+                                avatarDirty && draftAvatarUrl.startsWith("http")
+                                  ? draftAvatarUrl
+                                  : "",
+                              );
+                            }}
+                            className="profile-avatar__menu-item"
+                          >
+                            <Link2 className="h-3 w-3" />
+                            {t("profile.avatarLink")}
+                          </button>
+                          <label className="profile-avatar__menu-item cursor-pointer">
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg,image/gif"
+                              className="hidden"
+                              onChange={(event) => {
+                                pickAvatarFile(event.target.files?.[0] ?? null);
+                                event.target.value = "";
+                              }}
+                            />
+                            <Plus className="h-3 w-3" />
+                            {t("profile.avatarDevice")}
+                          </label>
+                        </div>
+                      )}
+                    </>
+                  )}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -707,6 +867,26 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
               <div className="border-t border-white/[0.07] px-5 py-4 sm:px-7">
                 {editing ? (
                   <div className="space-y-3">
+                    {avatarLinkOpen && (
+                      <div>
+                        <label className="field-label">
+                          {t("profile.avatarLinkLabel")}
+                        </label>
+                        <input
+                          value={draftAvatarLink}
+                          onChange={(event) => changeAvatarLink(event.target.value.slice(0, 400))}
+                          placeholder={t("profile.avatarLinkPlaceholder")}
+                          inputMode="url"
+                          autoCapitalize="none"
+                          autoCorrect="off"
+                          spellCheck={false}
+                          className="field mt-1.5"
+                        />
+                        <p className="mt-1 text-[0.6rem] text-[var(--faint)]">
+                          {t("profile.avatarHint")}
+                        </p>
+                      </div>
+                    )}
                     {canEditName && (
                       <div>
                         <div className="grid gap-3 sm:grid-cols-2">
@@ -970,7 +1150,11 @@ export function AccountPage({ onAuth, onNotify }: AccountPageProps) {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setEditing(false)}
+                        onClick={() => {
+                          setEditing(false);
+                          setAvatarMenuOpen(false);
+                          setAvatarLinkOpen(false);
+                        }}
                         disabled={saving}
                         className="btn btn-secondary btn-sm disabled:opacity-50"
                       >

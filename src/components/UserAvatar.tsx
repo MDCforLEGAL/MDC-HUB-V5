@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { AuthUser } from "../lib/api";
 import { cn } from "../lib/cn";
 
@@ -10,6 +10,10 @@ interface UserAvatarProps {
 export function UserAvatar({ user, className }: UserAvatarProps) {
   const [failed, setFailed] = useState(false);
   const initial = (user.displayName || user.username || "?").slice(0, 1).toUpperCase();
+
+  useEffect(() => {
+    setFailed(false);
+  }, [user.avatarUrl]);
 
   if (!user.avatarUrl || failed) {
     return (

@@ -28,6 +28,7 @@ export interface UserRow {
   profile_font?: string | null;
   profile_animated?: number | null;
   profile_banner_url?: string | null;
+  profile_avatar_url?: string | null;
   kofi_supporter?: number | null;
   kofi_since?: string | null;
   github_login?: string | null;
@@ -116,6 +117,16 @@ export function isVerifiedAuthor(stats: VerificationStats): boolean {
   );
 }
 
+/** Uses the custom profile photo when set, otherwise the sign-in provider photo. */
+export function effectiveAvatarUrl(row: {
+  avatar_url: string | null;
+  profile_avatar_url?: string | null;
+}): string | null {
+  return typeof row.profile_avatar_url === "string" && row.profile_avatar_url
+    ? row.profile_avatar_url
+    : row.avatar_url;
+}
+
 export function toPublicUser(
   row: UserRow & {
     script_count?: number;
@@ -135,7 +146,7 @@ export function toPublicUser(
       row.provider === "google" || row.provider === "github" ? row.provider : "discord",
     username: row.username,
     displayName: row.display_name || row.username,
-    avatarUrl: row.avatar_url,
+    avatarUrl: effectiveAvatarUrl(row),
     role: normalizeRole(row.role),
     createdAt: row.created_at,
     verified: isVerifiedAuthor(stats),
@@ -339,6 +350,63 @@ export async function getProfileBanner(
 
 export async function deleteProfileBanner(db: D1Database, userId: string): Promise<void> {
   await db.prepare("DELETE FROM profile_banners WHERE user_id = ?").bind(userId).run();
+}
+
+/** Stores an uploaded profile photo image (PNG, JPEG or GIF bytes) for a member. */
+export async function saveProfileAvatar(
+  db: D1Database,
+  userId: string,
+  contentType: string,
+  data: ArrayBuffer,
+  now: string,
+): Promise<void> {
+  await db
+    .prepare(
+      `INSERT INTO profile_avatars (user_id, content_type, data, updated_at)
+       VALUES (?, ?, ?, ?)
+       ON CONFLICT(user_id) DO UPDATE SET
+         content_type = excluded.content_type,
+         data = excluded.data,
+         updated_at = excluded.updated_at`,
+    )
+    .bind(userId, contentType, data, now)
+    .run();
+}
+
+export async function getProfileAvatar(
+  db: D1Database,
+  userId: string,
+): Promise<{ contentType: string; data: ArrayBuffer } | null> {
+  const row = await db
+    .prepare("SELECT content_type, data FROM profile_avatars WHERE user_id = ?")
+    .bind(userId)
+    .first<{ content_type: string; data: ArrayBuffer | ArrayBufferView | number[] }>();
+  if (!row) return null;
+
+  let data: ArrayBuffer;
+  if (row.data instanceof ArrayBuffer) {
+    data = row.data;
+  } else if (ArrayBuffer.isView(row.data)) {
+    const view = new Uint8Array(row.data.buffer, row.data.byteOffset, row.data.byteLength);
+    data = view.slice().buffer;
+  } else {
+    data = new Uint8Array(row.data as number[]).buffer;
+  }
+  return { contentType: row.content_type, data };
+}
+
+/** Sets or clears the custom profile photo link without touching other profile fields. */
+export async function setProfileAvatarUrl(
+  db: D1Database,
+  userId: string,
+  avatarUrl: string,
+): Promise<UserRow | null> {
+  return (
+    (await db
+      .prepare("UPDATE users SET profile_avatar_url = ? WHERE id = ? RETURNING *")
+      .bind(avatarUrl, userId)
+      .first<UserRow>()) ?? null
+  );
 }
 
 /** Sets or clears the profile banner URL without touching the other profile fields. */
@@ -614,6 +682,7 @@ export interface CommunityScriptRow {
   username: string;
   display_name: string | null;
   avatar_url: string | null;
+  profile_avatar_url?: string | null;
   role: string;
   likes: number;
   dislikes: number;
@@ -662,6 +731,7 @@ export function toPublicAuthor(
     username: string;
     display_name: string | null;
     avatar_url: string | null;
+    profile_avatar_url?: string | null;
     role: string;
     kofi_supporter?: number | null;
   },
@@ -677,7 +747,7 @@ export function toPublicAuthor(
     id: row.id,
     username: row.username,
     displayName: row.display_name || row.username,
-    avatarUrl: row.avatar_url,
+    avatarUrl: effectiveAvatarUrl(row),
     role: normalizeRole(row.role),
     verified: isVerifiedAuthor(counts),
     supporter: Boolean(row.kofi_supporter),
@@ -711,6 +781,7 @@ export function toPublicCommunityScript(row: CommunityScriptRow): PublicCommunit
         username: row.username,
         display_name: row.display_name,
         avatar_url: row.avatar_url,
+        profile_avatar_url: row.profile_avatar_url,
         role: row.role,
         kofi_supporter: row.kofi_supporter,
       },
@@ -729,7 +800,7 @@ export function toPublicCommunityScript(row: CommunityScriptRow): PublicCommunit
 const COMMUNITY_SELECT = `
   SELECT s.id, s.user_id, s.section, s.title, s.game, s.description, s.code, s.tags,
          s.link, s.premium, s.keyless, s.banner_url, s.thumbnail_url, s.created_at, s.updated_at,
-         u.username, u.display_name, u.avatar_url, u.role, u.kofi_supporter,
+         u.username, u.display_name, u.avatar_url, u.profile_avatar_url, u.role, u.kofi_supporter,
          (SELECT COUNT(*) FROM script_reactions r
            WHERE r.script_id = s.id AND r.value = 1) AS likes,
          (SELECT COUNT(*) FROM script_reactions r
@@ -1139,6 +1210,7 @@ export interface CommentRow {
   username: string;
   display_name: string | null;
   avatar_url: string | null;
+  profile_avatar_url?: string | null;
   role: string;
   kofi_supporter?: number;
   author_scripts: number;
@@ -1156,7 +1228,7 @@ export async function listComments(
   const result = await db
     .prepare(
       `SELECT c.id, c.script_id, c.user_id, c.body, c.hidden, c.created_at,
-              u.username, u.display_name, u.avatar_url, u.role, u.kofi_supporter,
+              u.username, u.display_name, u.avatar_url, u.profile_avatar_url, u.role, u.kofi_supporter,
               (SELECT COUNT(*) FROM community_scripts mine
                 WHERE mine.user_id = c.user_id AND mine.hidden = 0) AS author_scripts,
               (SELECT COUNT(*) FROM script_comments mine_comment
@@ -1183,7 +1255,7 @@ export async function findComment(
     (await db
       .prepare(
         `SELECT c.id, c.script_id, c.user_id, c.body, c.hidden, c.created_at,
-                u.username, u.display_name, u.avatar_url, u.role, u.kofi_supporter
+                u.username, u.display_name, u.avatar_url, u.profile_avatar_url, u.role, u.kofi_supporter
            FROM script_comments c
            JOIN users u ON u.id = c.user_id
           WHERE c.id = ?`,
@@ -1488,7 +1560,7 @@ export async function listUsersForAdmin(
       id: row.id,
       username: row.username,
       displayName: row.display_name || row.username,
-      avatarUrl: row.avatar_url,
+      avatarUrl: effectiveAvatarUrl(row),
       role: normalizeRole(row.role),
       createdAt: row.created_at,
       verified: isVerifiedAuthor(stats),
