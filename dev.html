@@ -17,11 +17,13 @@
     <style>
       html { background: #0a0a0b; }
       html[data-theme="light"] { background: #f3f1ec; }
+      html[data-theme="mono"] { background: #050505; }
     </style>
     <script>
       try {
-        if (localStorage.getItem("mdc-hub.theme") === "light") {
-          document.documentElement.dataset.theme = "light";
+        var savedTheme = localStorage.getItem("mdc-hub.theme");
+        if (savedTheme === "light" || savedTheme === "mono") {
+          document.documentElement.dataset.theme = savedTheme;
         }
         if (localStorage.getItem("mdc-hub.graphics") === "low") {
           document.documentElement.dataset.graphics = "low";

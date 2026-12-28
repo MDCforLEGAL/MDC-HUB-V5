@@ -15,6 +15,7 @@ import {
   Code2,
   Download,
   Globe,
+  Layers,
   LogOut,
   Menu,
   Moon,
@@ -170,7 +171,7 @@ export function Header({ onAuth, onPublish, onEditor }: HeaderProps) {
   const { user, signedIn, signOut, busy } = useAuth();
   const page = useSourcePage();
   const { canPrompt, installed, install } = useInstallPrompt();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, toggleMono } = useTheme();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [installHint, setInstallHint] = useState(false);
@@ -277,6 +278,17 @@ export function Header({ onAuth, onPublish, onEditor }: HeaderProps) {
 
           <button
             type="button"
+            onClick={toggleMono}
+            aria-label={t("nav.switchToMono")}
+            title={t("nav.switchToMono")}
+            aria-pressed={theme === "mono"}
+            className={cn("icon-btn header-theme header-glass", theme === "mono" && "is-active")}
+          >
+            <Layers className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
             onClick={toggleLocale}
             aria-label={locale === "tr" ? t("nav.switchToEnglish") : t("nav.switchToTurkish")}
             title={t("nav.switchLanguage")}
@@ -347,6 +359,19 @@ export function Header({ onAuth, onPublish, onEditor }: HeaderProps) {
                 {t("nav.theme")}
               </span>
               <span>{theme === "dark" ? t("nav.themeNight") : t("nav.themeLight")}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleMono}
+              aria-pressed={theme === "mono"}
+              className="mobile-row"
+            >
+              <span className="flex items-center gap-2">
+                <Layers className="h-3.5 w-3.5" />
+                {t("nav.themeMono")}
+              </span>
+              <span>{theme === "mono" ? t("nav.themeMonoOn") : t("nav.themeMonoOff")}</span>
             </button>
 
             {signedIn && (

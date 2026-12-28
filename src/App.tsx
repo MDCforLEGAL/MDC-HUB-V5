@@ -216,6 +216,7 @@ export default function App() {
 
   return (
     <div className="site-shell relative min-h-screen">
+      <div className="ambient-glow" aria-hidden="true" />
       <Header
         onAuth={setAuthMode}
         onPublish={() => setPublishOpen(true)}

@@ -8,10 +8,15 @@ import { AuthProvider } from "./auth/AuthProvider";
 import { I18nProvider } from "./i18n";
 import { installSmoothScroll } from "./lib/smoothScroll";
 import { installCardTilt } from "./lib/cardTilt";
+import { installAmbientGlow } from "./lib/ambientGlow";
+import { installSlidingPills } from "./lib/slidingPill";
 import "./index.css";
+import "./mono.css";
 
 installSmoothScroll();
 installCardTilt();
+installAmbientGlow();
+installSlidingPills();
 
 // The service worker is what lets Chrome offer "Install app". It is skipped in
 // development so hot reload never fights with a worker.

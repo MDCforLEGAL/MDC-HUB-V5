@@ -19,23 +19,23 @@ export function VerifiedMark({ role, verified, supporter, className }: VerifiedM
     <>
       {role === "admin" ? (
         <BadgeCheck
-          className={cn("shrink-0 text-[#d0263a]", className)}
+          className={cn("verified-mark shrink-0 text-[#d0263a]", className)}
           aria-label={t("card.adminBadge")}
         />
       ) : role === "moderator" ? (
         <BadgeCheck
-          className={cn("shrink-0 text-[var(--info)]", className)}
+          className={cn("verified-mark shrink-0 text-[var(--info)]", className)}
           aria-label={t("card.moderatorBadge")}
         />
       ) : verified ? (
         <BadgeCheck
-          className={cn("shrink-0 text-[var(--accent)]", className)}
+          className={cn("verified-mark shrink-0 text-[var(--accent)]", className)}
           aria-label={t("card.verifiedCommunity")}
         />
       ) : null}
       {supporter && (
         <BadgeCheck
-          className={cn("shrink-0 text-[#22c55e]", className)}
+          className={cn("verified-mark shrink-0 text-[#22c55e]", className)}
           aria-label={t("card.kofiBadge")}
         />
       )}

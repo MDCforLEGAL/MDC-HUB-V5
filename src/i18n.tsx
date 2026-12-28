@@ -50,6 +50,10 @@ const en = {
   "nav.themeLight": "Light",
   "nav.switchToLight": "Switch to light theme",
   "nav.switchToDark": "Switch to night theme",
+  "nav.themeMono": "Monochrome",
+  "nav.switchToMono": "Switch to monochrome glass theme",
+  "nav.themeMonoOn": "On",
+  "nav.themeMonoOff": "Off",
 
   "layout.kicker": "MDC HUB",
   "layout.title": "Which layout should open?",
@@ -698,6 +702,10 @@ const tr: Record<MessageKey, string> = {
   "nav.themeLight": "Açık",
   "nav.switchToLight": "Açık temaya geç",
   "nav.switchToDark": "Gece temasına geç",
+  "nav.themeMono": "Monochrome",
+  "nav.switchToMono": "Monochrome cam temaya geç",
+  "nav.themeMonoOn": "Açık",
+  "nav.themeMonoOff": "Kapalı",
 
   "layout.kicker": "MDC HUB",
   "layout.title": "Site hangi düzende açılsın?",

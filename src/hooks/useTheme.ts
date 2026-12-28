@@ -1,20 +1,26 @@
 import { useCallback, useEffect, useState } from "react";
 
-export type Theme = "dark" | "light";
+export type Theme = "dark" | "light" | "mono";
 
 const THEME_KEY = "mdc-hub.theme";
 const THEME_COLORS: Record<Theme, string> = {
   dark: "#0a0a0b",
   light: "#f3f1ec",
+  mono: "#050505",
 };
 
+function parseTheme(value: string | null | undefined): Theme {
+  return value === "light" || value === "mono" ? value : "dark";
+}
+
 function readTheme(): Theme {
-  if (typeof document !== "undefined" && document.documentElement.dataset.theme === "light") {
-    return "light";
+  if (typeof document !== "undefined") {
+    const initial = document.documentElement.dataset.theme;
+    if (initial === "light" || initial === "mono") return initial;
   }
 
   try {
-    return window.localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
+    return parseTheme(window.localStorage.getItem(THEME_KEY));
   } catch {
     return "dark";
   }
@@ -26,7 +32,8 @@ export function useTheme() {
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = theme;
-    root.style.colorScheme = theme;
+    root.style.colorScheme = "dark";
+    if (theme === "light") root.style.colorScheme = "light";
 
     try {
       window.localStorage.setItem(THEME_KEY, theme);
@@ -43,5 +50,10 @@ export function useTheme() {
     setTheme((current) => (current === "dark" ? "light" : "dark"));
   }, []);
 
-  return { theme, toggleTheme };
+  // The monochrome glass theme is a separate switch so dark/light stay unchanged.
+  const toggleMono = useCallback(() => {
+    setTheme((current) => (current === "mono" ? "dark" : "mono"));
+  }, []);
+
+  return { theme, toggleTheme, toggleMono };
 }

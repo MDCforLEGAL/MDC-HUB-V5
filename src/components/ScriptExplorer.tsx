@@ -273,7 +273,7 @@ export function ScriptExplorer({
                   <Layers className="h-3 w-3" />
                   {t("explorer.category")}
                 </span>
-                <div className="filter-chips">
+                <div className="filter-chips" data-sliding-pill>
                   <button
                     type="button"
                     onClick={() => setCategory("all")}
@@ -313,7 +313,7 @@ export function ScriptExplorer({
                   <Sliders className="h-3 w-3" />
                   {t("explorer.status")}
                 </span>
-                <div className="status-tabs">
+                <div className="status-tabs" data-sliding-pill>
                   {statusTabs.map((tab) => {
                     const active = status === tab.id;
                     return (
@@ -345,7 +345,7 @@ export function ScriptExplorer({
                 </div>
               </div>
 
-              <div className="filter-row__group">
+              <div className="filter-row__group" data-sliding-pill>
                 {gameOptions.map((item) => (
                   <button
                     key={item}
