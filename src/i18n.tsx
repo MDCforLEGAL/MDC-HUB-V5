@@ -11,9 +11,9 @@ import {
 export type Locale = "tr" | "en";
 
 const en = {
-  "meta.title": "MDC HUB — Roblox Script Index",
+  "meta.title": "ReuXs HUB — Roblox Script Index",
   "meta.description":
-    "MDC HUB is a live, category-based Roblox script feed powered by the ScriptBlox catalog. Inspect source, status and code, then copy in one click.",
+    "ReuXs HUB is a live, category-based Roblox script feed powered by the ScriptBlox catalog. Inspect source, status and code, then copy in one click.",
 
   "nav.discover": "Discover",
   "nav.code": "Code Preview",
@@ -56,7 +56,7 @@ const en = {
   "nav.themeMonoOn": "On",
   "nav.themeMonoOff": "Off",
 
-  "layout.kicker": "MDC HUB",
+  "layout.kicker": "ReuXs HUB",
   "layout.title": "Which layout should open?",
   "layout.body":
     "Pick how the site should look for this visit. We will ask again the next time you enter.",
@@ -93,7 +93,7 @@ const en = {
   "pages.community.title": "Community ",
   "pages.community.titleHighlight": "uploads",
   "pages.community.description":
-    "Scripts shared by MDC HUB members. Like, comment and follow the blue-check progress of their authors.",
+    "Scripts shared by ReuXs HUB members. Like, comment and follow the blue-check progress of their authors.",
 
   "hero.badgeLive": "Index current",
   "hero.badgeLoading": "Index updating",
@@ -211,7 +211,7 @@ const en = {
     "This script is currently patched. It stopped working after a game update; the developer is working on a fix.",
   "modal.thirdPartyTitle": "Third-party source.",
   "modal.thirdPartyBody":
-    "This code is published on {source}. MDC HUB does not audit, execute, or relicense it. Check the source page for its license and terms.",
+    "This code is published on {source}. ReuXs HUB does not audit, execute, or relicense it. Check the source page for its license and terms.",
   "modal.license": "License",
   "modal.licenseExternal": "Source terms",
   "modal.licenseSite": "MIT (site code)",
@@ -272,7 +272,7 @@ const en = {
   "footer.privacy": "Privacy",
   "footer.terms": "Terms of Use",
   "footer.disclaimer": "Disclaimer",
-  "footer.copyright": "© {year} MDC HUB. Site code under the MIT License.",
+  "footer.copyright": "© {year} ReuXs HUB. Site code under the MIT License.",
   "footer.roblox": "Not affiliated with Roblox Corporation.",
   "footer.license": "MIT License",
   "footer.brandLicense": "Brand License",
@@ -338,8 +338,8 @@ const en = {
   "auth.githubCta": "Continue with GitHub",
   "auth.githubCtaSignup": "Create account with GitHub",
   "auth.or": "or",
-  "auth.discordHint": "No separate password. Your Discord account becomes your MDC HUB account.",
-  "auth.providerHint": "No separate password. Your Discord, Google or GitHub account becomes your MDC HUB account.",
+  "auth.discordHint": "No separate password. Your Discord account becomes your ReuXs HUB account.",
+  "auth.providerHint": "No separate password. Your Discord, Google or GitHub account becomes your ReuXs HUB account.",
   "auth.perkNoEmail": "No separate password to remember",
   "auth.perkInstant": "Account created automatically on first sign-in",
   "auth.perkProfile": "Profile name and avatar stay in sync",
@@ -358,7 +358,7 @@ const en = {
   "auth.offlineBody": "The API did not respond. Check your connection and try again.",
   "auth.retry": "Try again",
   "auth.signedInTitle": "You're signed in",
-  "auth.signedInBody": "Your MDC HUB account is ready on this device.",
+  "auth.signedInBody": "Your ReuXs HUB account is ready on this device.",
   "auth.accountBadge": "Discord account",
   "auth.googleAccount": "Google account",
   "auth.githubAccount": "GitHub account",
@@ -375,7 +375,7 @@ const en = {
   "auth.errorGoogle": "Google sign-in could not be completed. Please try again.",
   "auth.errorDomain": "Google sign-in is not allowed on this domain yet. Add the site to Firebase authorized domains.",
   "auth.terms": "By continuing, you agree to the Terms of Use.",
-  "auth.footer": "MDC HUB · Script Index",
+  "auth.footer": "ReuXs HUB · Script Index",
 
   "secret.open": "Open recovery login",
   "secret.kicker": "Recovery access",
@@ -399,7 +399,7 @@ const en = {
     "Comments, likes, dislikes and uploads all earn XP. Track your level, badges and blue check progress here.",
   "account.signedOutTitle": "Sign in to see your progress",
   "account.signedOutBody":
-    "Your level, achievements and blue check progress are tied to your MDC HUB account.",
+    "Your level, achievements and blue check progress are tied to your ReuXs HUB account.",
   "account.signIn": "Continue with Discord",
   "account.loading": "Loading profile…",
   "account.loadFailed": "Your profile could not be loaded.",
@@ -512,7 +512,7 @@ const en = {
   "profile.invalidLink": "Links must start with http:// or https://.",
   "profile.linkCopied": "Profile link copied",
   "profile.shareFailed": "Could not share the profile link.",
-  "profile.shareText": "Check out {name}'s MDC HUB profile.",
+  "profile.shareText": "Check out {name}'s ReuXs HUB profile.",
   "profile.back": "Back to Discover",
   "profile.notFound": "That profile could not be found.",
   "profile.loading": "Loading profile…",
@@ -739,9 +739,9 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const tr: Record<MessageKey, string> = {
-  "meta.title": "MDC HUB — Roblox Script Arşivi",
+  "meta.title": "ReuXs HUB — Roblox Script Arşivi",
   "meta.description":
-    "MDC HUB, ScriptBlox kataloğundan beslenen kategorilere ayrılmış canlı Roblox script akışı. Kaynağı, durumu ve kodu incele; tek tıkla kopyala.",
+    "ReuXs HUB, ScriptBlox kataloğundan beslenen kategorilere ayrılmış canlı Roblox script akışı. Kaynağı, durumu ve kodu incele; tek tıkla kopyala.",
 
   "nav.discover": "Keşfet",
   "nav.code": "Kod Önizleme",
@@ -784,7 +784,7 @@ const tr: Record<MessageKey, string> = {
   "nav.themeMonoOn": "Açık",
   "nav.themeMonoOff": "Kapalı",
 
-  "layout.kicker": "MDC HUB",
+  "layout.kicker": "ReuXs HUB",
   "layout.title": "Site hangi düzende açılsın?",
   "layout.body":
     "Bu ziyaret için görünümü seç. Bir sonraki girişte tekrar soracağız.",
@@ -821,7 +821,7 @@ const tr: Record<MessageKey, string> = {
   "pages.community.title": "Topluluk ",
   "pages.community.titleHighlight": "paylaşımları",
   "pages.community.description":
-    "MDC HUB üyelerinin paylaştığı scriptler. Beğen, yorum yap ve yazarların mavi tik ilerlemesini takip et.",
+    "ReuXs HUB üyelerinin paylaştığı scriptler. Beğen, yorum yap ve yazarların mavi tik ilerlemesini takip et.",
 
   "hero.badgeLive": "Katalog güncel",
   "hero.badgeLoading": "Katalog güncelleniyor",
@@ -939,7 +939,7 @@ const tr: Record<MessageKey, string> = {
     "Oyun güncellemesi sonrası devre dışı kaldı; geliştirici düzeltme üzerinde çalışıyor.",
   "modal.thirdPartyTitle": "Üçüncü taraf kaynak.",
   "modal.thirdPartyBody":
-    "Bu kod {source} üzerinde yayınlanmıştır. MDC HUB tarafından denetlenmez, çalıştırılmaz veya yeniden lisanslanmaz. Lisans ve kullanım koşulları için kaynak sayfasına bak.",
+    "Bu kod {source} üzerinde yayınlanmıştır. ReuXs HUB tarafından denetlenmez, çalıştırılmaz veya yeniden lisanslanmaz. Lisans ve kullanım koşulları için kaynak sayfasına bak.",
   "modal.license": "Lisans",
   "modal.licenseExternal": "Kaynak koşulları",
   "modal.licenseSite": "MIT (site kodu)",
@@ -1000,7 +1000,7 @@ const tr: Record<MessageKey, string> = {
   "footer.privacy": "Gizlilik",
   "footer.terms": "Kullanım Koşulları",
   "footer.disclaimer": "Sorumluluk Reddi",
-  "footer.copyright": "© {year} MDC HUB. Site kodu MIT lisanslıdır.",
+  "footer.copyright": "© {year} ReuXs HUB. Site kodu MIT lisanslıdır.",
   "footer.roblox": "Roblox Corporation ile bağlantılı değildir.",
   "footer.license": "MIT Lisansı",
   "footer.brandLicense": "Marka Lisansı",
@@ -1067,8 +1067,8 @@ const tr: Record<MessageKey, string> = {
   "auth.githubCta": "GitHub ile devam et",
   "auth.githubCtaSignup": "GitHub ile hesap oluştur",
   "auth.or": "veya",
-  "auth.discordHint": "Ayrı şifre yok. Discord hesabın MDC HUB hesabın olur.",
-  "auth.providerHint": "Ayrı şifre yok. Discord, Google veya GitHub hesabın MDC HUB hesabın olur.",
+  "auth.discordHint": "Ayrı şifre yok. Discord hesabın ReuXs HUB hesabın olur.",
+  "auth.providerHint": "Ayrı şifre yok. Discord, Google veya GitHub hesabın ReuXs HUB hesabın olur.",
   "auth.perkNoEmail": "Hatırlanacak ayrı bir şifre yok",
   "auth.perkInstant": "İlk girişte hesap otomatik oluşturulur",
   "auth.perkProfile": "Profil adı ve avatarı senkron kalır",
@@ -1086,7 +1086,7 @@ const tr: Record<MessageKey, string> = {
   "auth.offlineBody": "API yanıt vermedi. Bağlantını kontrol edip tekrar dene.",
   "auth.retry": "Tekrar dene",
   "auth.signedInTitle": "Giriş yapıldı",
-  "auth.signedInBody": "MDC HUB hesabın bu cihazda hazır.",
+  "auth.signedInBody": "ReuXs HUB hesabın bu cihazda hazır.",
   "auth.accountBadge": "Discord hesabı",
   "auth.googleAccount": "Google hesabı",
   "auth.githubAccount": "GitHub hesabı",
@@ -1103,7 +1103,7 @@ const tr: Record<MessageKey, string> = {
   "auth.errorGoogle": "Google girişi tamamlanamadı. Lütfen tekrar dene.",
   "auth.errorDomain": "Google girişi bu alan adında henüz izinli değil. Siteyi Firebase yetkili alan adlarına ekle.",
   "auth.terms": "Devam ederek Kullanım Koşulları'nı kabul etmiş olursun.",
-  "auth.footer": "MDC HUB · Script Arşivi",
+  "auth.footer": "ReuXs HUB · Script Arşivi",
 
   "secret.open": "Gizli girişi aç",
   "secret.kicker": "Kurtarma erişimi",
@@ -1127,7 +1127,7 @@ const tr: Record<MessageKey, string> = {
     "Yorum, beğeni, beğenmeme ve script paylaşımı XP kazandırır. Seviyeni, rozetlerini ve mavi tik ilerlemeni buradan takip et.",
   "account.signedOutTitle": "İlerlemeni görmek için giriş yap",
   "account.signedOutBody":
-    "Seviyen, başarımların ve mavi tik ilerlemen MDC HUB hesabına bağlıdır.",
+    "Seviyen, başarımların ve mavi tik ilerlemen ReuXs HUB hesabına bağlıdır.",
   "account.signIn": "Discord ile devam et",
   "account.loading": "Profil yükleniyor…",
   "account.loadFailed": "Profil yüklenemedi.",
@@ -1240,7 +1240,7 @@ const tr: Record<MessageKey, string> = {
   "profile.invalidLink": "Linkler http:// veya https:// ile başlamalı.",
   "profile.linkCopied": "Profil linki kopyalandı",
   "profile.shareFailed": "Profil linki paylaşılamadı.",
-  "profile.shareText": "{name} kullanıcısının MDC HUB profiline göz at.",
+  "profile.shareText": "{name} kullanıcısının ReuXs HUB profiline göz at.",
   "profile.back": "Keşfete dön",
   "profile.notFound": "Bu profil bulunamadı.",
   "profile.loading": "Profil yükleniyor…",

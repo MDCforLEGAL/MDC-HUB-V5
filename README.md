@@ -1,6 +1,6 @@
-# MDC HUB V5
+# ReuXs HUB
 
-MDC HUB is a live Roblox script discovery and community publishing site. It
+ReuXs HUB is a live Roblox script discovery and community publishing site. It
 brings a searchable catalog, official MDC releases, member uploads, profiles,
 comments, reactions, achievements, and a blue-check system into one interface.
 
@@ -41,7 +41,7 @@ and every external listing links back to its original source.
 
 ## Privacy
 
-Accounts use Discord OAuth. MDC HUB reads only the Discord profile information
+Accounts use Discord OAuth. ReuXs HUB reads only the Discord profile information
 needed to create and display an account; it does not request email, password,
 friend list, or message access. See [LEGAL.md](LEGAL.md) for the full privacy,
 terms, and disclaimer notes.
@@ -51,10 +51,10 @@ terms, and disclaimer notes.
 The **source code** is available under the [MIT License](LICENSE). You may use,
 modify, and redistribute the code under those terms.
 
-The **MDC HUB name, logo, visual identity, interface design, original artwork,
+The **ReuXs HUB name, logo, visual identity, interface design, original artwork,
 and site copy** are covered separately by the
-[MDC HUB Brand & Content License](LICENSE-BRAND.md). That license does not permit
-publishing a substantially identical copy of the site under the MDC HUB brand.
+[ReuXs HUB Brand & Content License](LICENSE-BRAND.md). That license does not permit
+publishing a substantially identical copy of the site under the ReuXs HUB brand.
 If you reuse the code, replace the branding and make your project clearly
 distinct.
 

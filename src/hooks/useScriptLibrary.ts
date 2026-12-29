@@ -141,7 +141,7 @@ function communityToEntry(script: CommunityScript): ScriptEntry {
   const summary =
     typeof script.description === "string" && script.description.length > 0
       ? script.description
-      : `${script.game} için ${author} tarafından MDC HUB'da paylaşılan script.`;
+      : `${script.game} için ${author} tarafından ReuXs HUB'da paylaşılan script.`;
   const tags = Array.isArray(script.tags) ? script.tags.slice(0, 3) : [];
   const keyless = script.keyless !== false;
 

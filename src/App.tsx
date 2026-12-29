@@ -22,6 +22,7 @@ import { LayoutPrompt } from "./components/LayoutPrompt";
 import { OnboardingTour, TOUR_STORAGE_PREFIX } from "./components/OnboardingTour";
 import { LuaEditorModal } from "./components/LuaEditorModal";
 import { IntroSplash } from "./components/IntroSplash";
+import { RebrandIntro, REBRAND_STORAGE_KEY } from "./components/RebrandIntro";
 import { DiscordFloat } from "./components/DiscordFloat";
 import { PerformanceGuard } from "./components/PerformanceGuard";
 import { RepoImportModal } from "./components/RepoImportModal";
@@ -32,6 +33,15 @@ import { applyLayoutMode, type LayoutMode } from "./lib/layout";
 interface ToastState {
   id: number;
   message: string;
+}
+
+function hasPendingRebrand(): boolean {
+  try {
+    return !window.localStorage.getItem(REBRAND_STORAGE_KEY);
+  } catch {
+    // Private browsing can block storage; still show the announcement once.
+    return true;
+  }
 }
 
 export default function App() {
@@ -51,7 +61,8 @@ export default function App() {
   const [editorOpen, setEditorOpen] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [layoutMode, setLayoutMode] = useState<LayoutMode | null>(null);
-  const [introVisible, setIntroVisible] = useState(true);
+  const [rebrandVisible, setRebrandVisible] = useState(hasPendingRebrand);
+  const [introVisible, setIntroVisible] = useState(() => !hasPendingRebrand());
   const [repoImportOpen, setRepoImportOpen] = useState(false);
   const [repoVersion, setRepoVersion] = useState(0);
   const [tourOpen, setTourOpen] = useState(false);
@@ -86,6 +97,15 @@ export default function App() {
   const closeRepoImport = useCallback(() => setRepoImportOpen(false), []);
   const finishIntro = useCallback(() => setIntroVisible(false), []);
 
+  const finishRebrand = useCallback(() => {
+    try {
+      window.localStorage.setItem(REBRAND_STORAGE_KEY, "1");
+    } catch {
+      // Private browsing can block storage; continue without persistence.
+    }
+    setRebrandVisible(false);
+  }, []);
+
   const seenUser = useRef<{ ready: boolean; id: string | null }>({ ready: false, id: null });
 
   useEffect(() => {
@@ -112,7 +132,7 @@ export default function App() {
   // ask once per browser session instead of nagging on every reload.
   // A newly signed-in member gets a short page tour once per browser.
   useEffect(() => {
-    if (!signedIn || !user || introVisible || layoutMode === null) return;
+    if (!signedIn || !user || introVisible || rebrandVisible || layoutMode === null) return;
     if (tourShown.current === user.id) return;
     tourShown.current = user.id;
 
@@ -125,7 +145,7 @@ export default function App() {
     }
 
     openTour();
-  }, [introVisible, layoutMode, openTour, signedIn, user]);
+  }, [introVisible, layoutMode, openTour, rebrandVisible, signedIn, user]);
 
   useEffect(() => {
     if (status !== "loading" && !signedIn && tourOpen) closeTour();
@@ -372,7 +392,8 @@ export default function App() {
 
       {layoutMode === null && <LayoutPrompt onChoose={chooseLayout} />}
 
-      {introVisible && <IntroSplash onDone={finishIntro} />}
+      {rebrandVisible && <RebrandIntro onDone={finishRebrand} />}
+      {!rebrandVisible && introVisible && <IntroSplash onDone={finishIntro} />}
     </div>
   );
 }

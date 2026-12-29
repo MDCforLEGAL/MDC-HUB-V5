@@ -30,15 +30,15 @@ export function IntroSplash({ onDone }: IntroSplashProps) {
     <div
       role="status"
       aria-live="polite"
-      aria-label="MDC HUB V5"
+      aria-label="ReuXs HUB"
       className={cn("intro-screen", leaving && "is-leaving")}
     >
       <div className="intro-frame">
         <div className="intro-mark" aria-hidden="true">
-          M
+          X
         </div>
         <div className="intro-word">
-          MDC <span>HUB</span>
+          ReuXs <span>HUB</span>
         </div>
         <p className="intro-tagline">{t("intro.tagline")}</p>
         <span aria-hidden="true" className="intro-progress">
