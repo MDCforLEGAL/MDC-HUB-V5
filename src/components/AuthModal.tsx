@@ -246,7 +246,7 @@ export function AuthModal({ mode, onClose }: AuthModalProps) {
                 type="button"
                 onClick={() => signIn("discord")}
                 disabled={busy}
-                className={`btn ${hasGoogle || hasGithub ? "btn-secondary" : "btn-primary"} group mt-5 h-12 w-full disabled:opacity-70`}
+                className={`btn ${hasGoogle || hasGithub ? "btn-secondary" : "btn-primary"} auth-discord-btn group mt-5 h-12 w-full disabled:opacity-70`}
               >
                 {busy ? (
                   <Loader className="h-4 w-4 animate-spin" strokeWidth={2.2} />
@@ -259,6 +259,7 @@ export function AuthModal({ mode, onClose }: AuthModalProps) {
                     ? t("auth.discordCtaSignup")
                     : t("auth.discordCta")}
                 <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+                <span className="auth-recommended">{t("auth.recommended")}</span>
               </button>
             )}
 

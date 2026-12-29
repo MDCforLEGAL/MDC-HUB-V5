@@ -3304,3 +3304,66 @@ html[data-graphics="low"] .profile-panel--animated::before {
     display: none !important;
   }
 }
+
+/* ---------- Discord recommended badge ---------- */
+
+.auth-discord-btn {
+  position: relative;
+  overflow: visible;
+}
+
+.auth-recommended {
+  position: absolute;
+  top: -0.7rem;
+  right: 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.45rem;
+  border: 1px solid #ff3b3b;
+  border-radius: 2px;
+  background: #1a0505;
+  color: #ff7070;
+  font-family: var(--font-mono);
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow:
+    0 0 6px rgba(255, 59, 59, 0.85),
+    0 0 16px rgba(255, 59, 59, 0.5),
+    inset 0 0 6px rgba(255, 59, 59, 0.3);
+  animation: auth-rec-glow 1.6s ease-in-out infinite;
+}
+
+@keyframes auth-rec-glow {
+  0%,
+  100% {
+    border-color: #ff3b3b;
+    color: #ff7070;
+    box-shadow:
+      0 0 6px rgba(255, 59, 59, 0.85),
+      0 0 16px rgba(255, 59, 59, 0.5),
+      inset 0 0 6px rgba(255, 59, 59, 0.3);
+  }
+  50% {
+    border-color: #ff8a8a;
+    color: #ffd6d6;
+    box-shadow:
+      0 0 10px rgba(255, 59, 59, 1),
+      0 0 24px rgba(255, 59, 59, 0.8),
+      inset 0 0 8px rgba(255, 59, 59, 0.5);
+  }
+}
+
+html[data-graphics="low"] .auth-recommended {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-recommended {
+    animation: none !important;
+  }
+}
