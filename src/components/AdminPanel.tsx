@@ -365,6 +365,7 @@ export function AdminPanel({ onAuth, onNotify }: AdminPanelProps) {
                                 : t("admin.role")
                           }
                           className="field h-8 w-auto min-w-[8.5rem] py-1 text-[0.68rem] disabled:opacity-50"
+                          style={{ width: "auto" }}
                         >
                           <option value="member">{t("auth.roleMember")}</option>
                           <option value="moderator">{t("auth.roleModerator")}</option>
@@ -414,6 +415,7 @@ export function AdminPanel({ onAuth, onNotify }: AdminPanelProps) {
                           disabled={rowBusy}
                           aria-label={t("admin.level")}
                           className="field h-8 w-auto min-w-[7.5rem] py-1 text-[0.68rem] disabled:opacity-50"
+                          style={{ width: "auto" }}
                         >
                           <option value="0">{t("admin.levelNatural")}</option>
                           {LEVELS.map((level) => (
