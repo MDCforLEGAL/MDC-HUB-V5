@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useI18n, type MessageKey } from "../i18n";
 import { ArrowRight, X } from "./Icons";
 
@@ -76,8 +76,15 @@ export function OnboardingTour({ open, onClose }: OnboardingTourProps) {
     width: typeof window === "undefined" ? 1024 : window.innerWidth,
     height: typeof window === "undefined" ? 768 : window.innerHeight,
   });
+  const [cardHeight, setCardHeight] = useState(230);
   const cardRef = useRef<HTMLDivElement>(null);
   const total = STEPS.length;
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const height = cardRef.current?.offsetHeight ?? 0;
+    if (height > 0 && Math.abs(height - cardHeight) > 1) setCardHeight(height);
+  });
 
   const close = useCallback(() => {
     onClose();
@@ -223,16 +230,17 @@ export function OnboardingTour({ open, onClose }: OnboardingTourProps) {
   const isLast = index === total - 1;
   const padding = 6;
   const ring = rect
-    ? {
-        left: Math.max(4, rect.left - padding),
-        top: Math.max(4, rect.top - padding),
-        width: Math.min(viewport.width - 8, rect.width + padding * 2),
-        height: Math.min(viewport.height - 8, rect.height + padding * 2),
-      }
+    ? (() => {
+        const height = Math.min(viewport.height - 8, rect.height + padding * 2);
+        const top = Math.max(4, Math.min(viewport.height - 8 - height, rect.top - padding));
+        const width = Math.min(viewport.width - 8, rect.width + padding * 2);
+        const left = Math.max(4, Math.min(viewport.width - 8 - width, rect.left - padding));
+        return { left, top, width, height };
+      })()
     : null;
 
   const cardWidth = Math.min(384, viewport.width - 24);
-  const estimatedHeight = 230;
+  const estimatedHeight = cardHeight;
   let cardLeft = viewport.width / 2 - cardWidth / 2;
   let cardTop = viewport.height / 2 - estimatedHeight / 2;
 
@@ -274,7 +282,13 @@ export function OnboardingTour({ open, onClose }: OnboardingTourProps) {
         aria-describedby="tour-body"
         tabIndex={-1}
         className="modal-in fixed z-[112] border border-[var(--line-strong)] bg-[var(--surface)] p-4 shadow-[var(--shadow)] focus:outline-none sm:p-5"
-        style={{ left: cardLeft, top: cardTop, width: cardWidth }}
+        style={{
+          left: cardLeft,
+          top: cardTop,
+          width: cardWidth,
+          maxHeight: Math.max(160, viewport.height - 24),
+          overflowY: "auto",
+        }}
       >
         <div className="flex items-center justify-between gap-3">
           <span className="section-kicker">{t("tour.kicker")}</span>
