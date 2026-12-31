@@ -25,6 +25,7 @@ type StatusFilter = "all" | "working" | "patched";
 
 interface ScriptExplorerProps {
   page: SourcePageId;
+  paused?: boolean;
   scripts: ScriptEntry[];
   categories: LibraryCategory[];
   sources: LibrarySource[];
@@ -61,6 +62,7 @@ const CATEGORY_IDS = new Set([
 
 export function ScriptExplorer({
   page,
+  paused = false,
   scripts,
   categories,
   sources,
@@ -167,7 +169,7 @@ export function ScriptExplorer({
   }, [category, game, query, scripts.length, status]);
 
   useEffect(() => {
-    if (!autoLoad || !hasMore) return;
+    if (!autoLoad || !hasMore || paused) return;
     const target = loadMoreRef.current;
     if (!target) return;
 
@@ -186,7 +188,7 @@ export function ScriptExplorer({
 
     observer.observe(target);
     return () => observer.disconnect();
-  }, [autoLoad, hasMore, loadMore]);
+  }, [autoLoad, hasMore, loadMore, paused]);
 
   useEffect(() => {
     if (category !== "all" && !categories.some((item) => item.id === category)) {

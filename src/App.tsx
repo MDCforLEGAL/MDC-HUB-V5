@@ -314,6 +314,7 @@ export default function App() {
 
         <ScriptExplorer
           page={sourcePage}
+          paused={tourOpen}
           scripts={pageScripts}
           categories={pageCategories}
           sources={library.sources}

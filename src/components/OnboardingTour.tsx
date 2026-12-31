@@ -139,15 +139,45 @@ export function OnboardingTour({ open, onClose }: OnboardingTourProps) {
       window.setTimeout(sync, 380);
     };
 
+    // Keep the highlighted section in view when the page changes size
+    // (late images, ads) so the tour never highlights an off-screen spot.
+    let lastScroll = 0;
+    let resizeTimer = 0;
+    const keepInView = () => {
+      if (cancelled) return;
+      const element = measureTarget(target.selector);
+      if (!element) return;
+      const box = element.getBoundingClientRect();
+      const visible = box.bottom > 8 && box.top < window.innerHeight - 8;
+      if (visible) {
+        sync();
+        return;
+      }
+      const now = Date.now();
+      if (now - lastScroll < 700) return;
+      lastScroll = now;
+      element.scrollIntoView({ behavior: "smooth", block: "center" });
+      sync();
+    };
+    const onResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(keepInView, 120);
+    };
+
     setRect(null);
     locate();
 
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(onResize) : null;
+    resizeObserver?.observe(document.body);
     window.addEventListener("scroll", sync, true);
     window.addEventListener("resize", sync);
 
     return () => {
       cancelled = true;
       window.clearTimeout(retryTimer);
+      window.clearTimeout(resizeTimer);
+      resizeObserver?.disconnect();
       window.removeEventListener("scroll", sync, true);
       window.removeEventListener("resize", sync);
     };
