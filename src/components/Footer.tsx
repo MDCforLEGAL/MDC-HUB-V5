@@ -1,4 +1,5 @@
 import type { MouseEvent } from "react";
+import { useAuth } from "../auth/AuthProvider";
 import { useI18n, type MessageKey } from "../i18n";
 import {
   DISCORD_INVITE_URL,
@@ -81,6 +82,7 @@ function scrollToSection(section: string): void {
 
 export function Footer({ onOpenAuth, onSecretLogin }: FooterProps) {
   const { t } = useI18n();
+  const { signedIn } = useAuth();
   const year = new Date().getFullYear();
 
   const onAnchorClick = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -101,7 +103,7 @@ export function Footer({ onOpenAuth, onSecretLogin }: FooterProps) {
                 <span className="text-accent">{t("footer.titleHighlight")}</span>
               </h2>
               <p className="mt-3 max-w-lg text-[0.82rem] leading-relaxed text-[var(--muted)] sm:text-[0.9rem]">
-                {t("footer.description")}
+                {signedIn ? t("footer.descriptionSignedIn") : t("footer.description")}
               </p>
               <div className="mt-5 flex items-center gap-3">
                 <div className="flex -space-x-1" aria-hidden="true">
@@ -122,10 +124,17 @@ export function Footer({ onOpenAuth, onSecretLogin }: FooterProps) {
             </div>
 
             <div className="flex flex-col gap-2 sm:flex-row lg:shrink-0">
-              <button type="button" onClick={onOpenAuth} className="btn btn-primary">
-                {t("footer.account")}
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
+              {signedIn ? (
+                <a href="#/account" className="btn btn-primary">
+                  {t("footer.accountSignedIn")}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </a>
+              ) : (
+                <button type="button" onClick={onOpenAuth} className="btn btn-primary">
+                  {t("footer.account")}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              )}
               <a
                 href="#kod"
                 onClick={(event) => onAnchorClick(event, "#kod")}

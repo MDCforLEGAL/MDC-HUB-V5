@@ -252,7 +252,10 @@ const en = {
   "footer.titleHighlight": "script.",
   "footer.description":
     "MDC scripts are published by the admin team. Create a free account to like, comment and collect badges.",
+  "footer.descriptionSignedIn":
+    "MDC scripts are published by the admin team. Manage your profile, likes and badges from your account page.",
   "footer.account": "Create free account",
+  "footer.accountSignedIn": "My account",
   "footer.inspectCode": "Inspect the code",
   "footer.sources": "{sources} sources together",
   "footer.brandDescription":
@@ -981,7 +984,10 @@ const tr: Record<MessageKey, string> = {
   "footer.titleHighlight": "yayınla.",
   "footer.description":
     "MDC scriptleri yönetici ekibi tarafından yayınlanır. Beğenmek, yorum yapmak ve rozet toplamak için ücretsiz hesap oluştur.",
+  "footer.descriptionSignedIn":
+    "MDC scriptleri yönetici ekibi tarafından yayınlanır. Profilini, beğenilerini ve rozetlerini hesabın sayfasından yönet.",
   "footer.account": "Ücretsiz hesap oluştur",
+  "footer.accountSignedIn": "Hesabım",
   "footer.inspectCode": "Kodu incele",
   "footer.sources": "{sources} kaynakları bir arada",
   "footer.brandDescription":
