@@ -281,7 +281,7 @@ export function OnboardingTour({ open, onClose }: OnboardingTourProps) {
         aria-labelledby="tour-title"
         aria-describedby="tour-body"
         tabIndex={-1}
-        className="modal-in fixed z-[112] border border-[var(--line-strong)] bg-[var(--surface)] p-4 shadow-[var(--shadow)] focus:outline-none sm:p-5"
+        className="modal-in tour-card fixed z-[112] border border-[var(--line-strong)] p-4 shadow-[var(--shadow)] focus:outline-none sm:p-5"
         style={{
           left: cardLeft,
           top: cardTop,
