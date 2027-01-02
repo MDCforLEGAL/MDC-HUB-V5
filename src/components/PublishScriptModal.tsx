@@ -8,14 +8,15 @@ import {
   getStoredToken,
   publishCommunityScript,
   updateCommunityScript,
+  type CommunityScript,
   type ScriptSection,
 } from "../lib/api";
 import { cn } from "../lib/cn";
-import { Loader, X } from "./Icons";
+import { Check, Loader, X } from "./Icons";
 
 interface PublishScriptModalProps {
   onClose: () => void;
-  onPublished: () => void;
+  onPublished: (created?: CommunityScript | null, wantAiLink?: boolean) => void;
   onNotify: (message: string) => void;
   /** When set, the modal edits this site-published script instead of creating one. */
   editing?: ScriptEntry | null;
@@ -67,6 +68,7 @@ export function PublishScriptModal({
   const [code, setCode] = useState(editing?.code ?? "");
   const [updateVersion, setUpdateVersion] = useState(() => nextVersion(editing?.updates));
   const [updateNote, setUpdateNote] = useState("");
+  const [wantAiLink, setWantAiLink] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const panelRef = useRef<HTMLFormElement>(null);
@@ -146,7 +148,7 @@ export function PublishScriptModal({
         return;
       }
 
-      await publishCommunityScript(token, {
+      const created = await publishCommunityScript(token, {
         section,
         title: title.trim(),
         game: game.trim(),
@@ -159,7 +161,7 @@ export function PublishScriptModal({
         keyless,
         tags: parsedTags,
       });
-      onPublished();
+      onPublished(created, wantAiLink);
     } catch (caught) {
       const message =
         caught instanceof ApiError && caught.message
@@ -529,6 +531,39 @@ export function PublishScriptModal({
           <p className="mt-1 font-mono text-[0.55rem] uppercase tracking-[0.06em] text-[var(--accent)]">
             {t("publish.verifiedHint", { count: 5 })}
           </p>
+
+          {!isEdit && (
+            <button
+              type="button"
+              onClick={() => setWantAiLink((value) => !value)}
+              aria-pressed={wantAiLink}
+              className={cn(
+                "mt-4 flex w-full items-start gap-2.5 border px-3 py-2.5 text-left transition-colors",
+                wantAiLink
+                  ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+                  : "border-[var(--line)] bg-[var(--surface-2)] hover:border-[var(--line-strong)]",
+              )}
+            >
+              <span
+                className={cn(
+                  "mt-0.5 grid h-3.5 w-3.5 shrink-0 place-items-center border",
+                  wantAiLink
+                    ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                    : "border-[var(--line-strong)]",
+                )}
+              >
+                {wantAiLink && <Check className="h-2.5 w-2.5" />}
+              </span>
+              <span>
+                <span className="block text-[11.5px] font-medium text-[var(--ink-soft)]">
+                  {t("aiLink.afterPublish")}
+                </span>
+                <span className="mt-0.5 block text-[10px] leading-relaxed text-[var(--muted)]">
+                  {t("aiLink.afterPublishHint")}
+                </span>
+              </span>
+            </button>
+          )}
 
           {error && (
             <p className="mt-3 rounded-lg border border-blood/35 bg-blood-deep/30 px-3 py-2 text-[11px] text-[#ffb3b3]">

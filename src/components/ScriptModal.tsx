@@ -6,6 +6,7 @@ import { useI18n } from "../i18n";
 import { cn } from "../lib/cn";
 import { formatCompact, isHttpUrl, timeAgo } from "../lib/format";
 import { CodeBlock } from "./CodeBlock";
+import { AiLinkModal } from "./AiLinkModal";
 import { GameGlyph } from "./GameGlyph";
 import { PublishScriptModal } from "./PublishScriptModal";
 import { StatusBadge } from "./ScriptCard";
@@ -43,7 +44,9 @@ export function ScriptModal({
   const { user } = useAuth();
   const [showUpdates, setShowUpdates] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [aiLinkOpen, setAiLinkOpen] = useState(false);
   const siteScript = script.source === "mdc" || script.source === "community";
+  const isOwner = Boolean(siteScript && script.ownerId && user && user.id === script.ownerId);
   const canEdit = Boolean(
     siteScript &&
       script.ownerId &&
@@ -71,12 +74,12 @@ export function ScriptModal({
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !editOpen) onClose();
+      if (event.key === "Escape" && !editOpen && !aiLinkOpen) onClose();
     };
     window.addEventListener("keydown", onKeyDown);
     panelRef.current?.focus();
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose, editOpen]);
+  }, [onClose, editOpen, aiLinkOpen]);
 
   return (
     <>
@@ -321,6 +324,15 @@ export function ScriptModal({
                     {t("modal.edit")}
                   </button>
                 )}
+                {isOwner && (
+                  <button
+                    type="button"
+                    onClick={() => setAiLinkOpen(true)}
+                    className="inline-flex items-center gap-1.5 border border-[var(--info)] bg-[var(--info-soft)] px-2.5 py-1.5 text-[0.66rem] font-semibold text-[var(--info)] transition-colors hover:bg-[var(--info)] hover:text-white"
+                  >
+                    {t("modal.aiLink")}
+                  </button>
+                )}
               </div>
             )}
 
@@ -462,6 +474,14 @@ export function ScriptModal({
           setEditOpen(false);
           onNotify(t("edit.success"));
         }}
+      />
+    )}
+    {aiLinkOpen && (
+      <AiLinkModal
+        scriptId={script.id}
+        section={script.official ? "mdc" : "community"}
+        onClose={() => setAiLinkOpen(false)}
+        onNotify={onNotify}
       />
     )}
     </>

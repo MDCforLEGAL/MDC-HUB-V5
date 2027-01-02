@@ -9,6 +9,7 @@ import { Hero } from "./components/Hero";
 import { ScriptExplorer } from "./components/ScriptExplorer";
 import { PublishScriptModal } from "./components/PublishScriptModal";
 import { ScriptModal } from "./components/ScriptModal";
+import { AiLinkModal } from "./components/AiLinkModal";
 import { Toast } from "./components/Toast";
 import type { ScriptEntry } from "./data/scripts";
 import { usePresence } from "./hooks/usePresence";
@@ -29,6 +30,7 @@ import { RepoImportModal } from "./components/RepoImportModal";
 import { ReposSection } from "./components/ReposSection";
 import { useI18n } from "./i18n";
 import { applyLayoutMode, type LayoutMode } from "./lib/layout";
+import { createAiEditLink, getStoredToken, type ScriptSection } from "./lib/api";
 
 interface ToastState {
   id: number;
@@ -66,6 +68,11 @@ export default function App() {
   const [repoImportOpen, setRepoImportOpen] = useState(false);
   const [repoVersion, setRepoVersion] = useState(0);
   const [tourOpen, setTourOpen] = useState(false);
+  const [aiLinkModal, setAiLinkModal] = useState<{
+    scriptId: string;
+    section: ScriptSection;
+    initial?: { url: string; expiresAt: string | null };
+  } | null>(null);
   const repoPrompted = useRef(false);
   const tourOpening = useRef(false);
   const tourShown = useRef<string | null>(null);
@@ -239,7 +246,13 @@ export default function App() {
   }, [sourcePage]);
 
   const overlayOpen = Boolean(
-    activeScript || authMode || secretOpen || publishOpen || repoImportOpen || editorOpen,
+    activeScript ||
+      authMode ||
+      secretOpen ||
+      publishOpen ||
+      repoImportOpen ||
+      editorOpen ||
+      aiLinkModal,
   );
 
   useEffect(() => {
@@ -384,11 +397,37 @@ export default function App() {
         <PublishScriptModal
           onClose={closePublish}
           onNotify={notify}
-          onPublished={() => {
+          onPublished={(created, wantAiLink) => {
             setPublishOpen(false);
             library.reload();
             notify(t("publish.success"));
+            if (created && wantAiLink) {
+              void (async () => {
+                const token = await getStoredToken();
+                if (!token) return;
+                try {
+                  const result = await createAiEditLink(token, created.id);
+                  setAiLinkModal({
+                    scriptId: created.id,
+                    section: created.section,
+                    initial: { url: result.url, expiresAt: result.link.expiresAt },
+                  });
+                } catch {
+                  notify(t("aiLink.failed"));
+                }
+              })();
+            }
           }}
+        />
+      )}
+
+      {aiLinkModal && (
+        <AiLinkModal
+          scriptId={aiLinkModal.scriptId}
+          section={aiLinkModal.section}
+          initial={aiLinkModal.initial}
+          onClose={() => setAiLinkModal(null)}
+          onNotify={notify}
         />
       )}
 

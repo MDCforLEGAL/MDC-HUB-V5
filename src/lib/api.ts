@@ -370,6 +370,50 @@ export async function updateCommunityScript(
   return payload.script ?? null;
 }
 
+export interface AiEditLink {
+  id: string;
+  scriptId: string;
+  permanent: boolean;
+  active: boolean;
+  expiresAt: string | null;
+  revokedAt: string | null;
+  createdAt: string;
+  lastUsedAt: string | null;
+}
+
+export async function fetchAiEditLink(
+  token: string,
+  scriptId: string,
+): Promise<AiEditLink | null> {
+  const payload = await request<{ link: AiEditLink | null }>(
+    `/api/ai/links?scriptId=${encodeURIComponent(scriptId)}`,
+    { token },
+  );
+  return payload.link ?? null;
+}
+
+export async function createAiEditLink(
+  token: string,
+  scriptId: string,
+): Promise<{ link: AiEditLink; url: string }> {
+  return request<{ link: AiEditLink; url: string }>("/api/ai/links", {
+    method: "POST",
+    token,
+    body: { scriptId },
+  });
+}
+
+export async function disableAiEditLink(
+  token: string,
+  scriptId: string,
+): Promise<AiEditLink | null> {
+  const payload = await request<{ link: AiEditLink | null }>(
+    `/api/ai/links?scriptId=${encodeURIComponent(scriptId)}`,
+    { method: "DELETE", token },
+  );
+  return payload.link ?? null;
+}
+
 export async function deleteCommunityScript(token: string, id: string): Promise<void> {
   await request<{ ok: boolean }>(`/api/community/${encodeURIComponent(id)}`, {
     method: "DELETE",

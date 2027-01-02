@@ -727,7 +727,7 @@ export interface PublicCommunityScript {
   updates: ScriptUpdate[];
 }
 
-function parseTags(value: string): string[] {
+export function parseTags(value: string): string[] {
   try {
     const parsed: unknown = JSON.parse(value);
     if (!Array.isArray(parsed)) return [];
@@ -904,6 +904,132 @@ export async function findCommunityScript(
   );
 }
 
+export interface AiEditLinkRow {
+  id: string;
+  script_id: string;
+  user_id: string;
+  token_hash: string;
+  section: string;
+  created_at: string;
+  expires_at: string | null;
+  revoked_at: string | null;
+  last_used_at: string | null;
+}
+
+export interface PublicAiEditLink {
+  id: string;
+  scriptId: string;
+  permanent: boolean;
+  active: boolean;
+  expiresAt: string | null;
+  revokedAt: string | null;
+  createdAt: string;
+  lastUsedAt: string | null;
+}
+
+export function toPublicAiEditLink(row: AiEditLinkRow, nowMs: number): PublicAiEditLink {
+  const expired = Boolean(row.expires_at && Date.parse(row.expires_at) <= nowMs);
+  return {
+    id: row.id,
+    scriptId: row.script_id,
+    permanent: !row.expires_at,
+    active: !row.revoked_at && !expired,
+    expiresAt: row.expires_at,
+    revokedAt: row.revoked_at,
+    createdAt: row.created_at,
+    lastUsedAt: row.last_used_at,
+  };
+}
+
+const AI_EDIT_LINK_SELECT = `
+  SELECT id, script_id, user_id, token_hash, section, created_at, expires_at, revoked_at, last_used_at
+    FROM ai_edit_links`;
+
+export async function createAiEditLink(
+  db: D1Database,
+  input: {
+    id: string;
+    scriptId: string;
+    userId: string;
+    tokenHash: string;
+    section: ScriptSection;
+    createdAt: string;
+    expiresAt: string | null;
+  },
+): Promise<AiEditLinkRow> {
+  await db.batch([
+    db
+      .prepare("UPDATE ai_edit_links SET revoked_at = ? WHERE script_id = ? AND revoked_at IS NULL")
+      .bind(input.createdAt, input.scriptId),
+    db
+      .prepare(
+        `INSERT INTO ai_edit_links
+           (id, script_id, user_id, token_hash, section, created_at, expires_at, revoked_at, last_used_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, NULL, NULL)`,
+      )
+      .bind(
+        input.id,
+        input.scriptId,
+        input.userId,
+        input.tokenHash,
+        input.section,
+        input.createdAt,
+        input.expiresAt,
+      ),
+  ]);
+
+  return {
+    id: input.id,
+    script_id: input.scriptId,
+    user_id: input.userId,
+    token_hash: input.tokenHash,
+    section: input.section,
+    created_at: input.createdAt,
+    expires_at: input.expiresAt,
+    revoked_at: null,
+    last_used_at: null,
+  };
+}
+
+export async function getLatestAiEditLink(
+  db: D1Database,
+  scriptId: string,
+): Promise<AiEditLinkRow | null> {
+  return (
+    (await db
+      .prepare(`${AI_EDIT_LINK_SELECT} WHERE script_id = ? ORDER BY created_at DESC LIMIT 1`)
+      .bind(scriptId)
+      .first<AiEditLinkRow>()) ?? null
+  );
+}
+
+export async function findAiEditLinkByTokenHash(
+  db: D1Database,
+  tokenHash: string,
+): Promise<AiEditLinkRow | null> {
+  return (
+    (await db
+      .prepare(`${AI_EDIT_LINK_SELECT} WHERE token_hash = ? LIMIT 1`)
+      .bind(tokenHash)
+      .first<AiEditLinkRow>()) ?? null
+  );
+}
+
+export async function revokeAiEditLinks(
+  db: D1Database,
+  scriptId: string,
+  now: string,
+): Promise<void> {
+  await db
+    .prepare("UPDATE ai_edit_links SET revoked_at = ? WHERE script_id = ? AND revoked_at IS NULL")
+    .bind(now, scriptId)
+    .run();
+}
+
+export async function touchAiEditLink(db: D1Database, id: string, now: string): Promise<void> {
+  await db.prepare("UPDATE ai_edit_links SET last_used_at = ? WHERE id = ?").bind(now, id).run();
+}
+
 export interface CommunityScriptUpdateInput {
   title: string;
   game: string;
@@ -1011,6 +1137,7 @@ export async function deleteCommunityScript(db: D1Database, id: string): Promise
     db.prepare("DELETE FROM script_comments WHERE script_id = ?").bind(id),
     db.prepare("DELETE FROM script_reactions WHERE script_id = ?").bind(id),
     db.prepare("DELETE FROM script_updates WHERE script_id = ?").bind(id),
+    db.prepare("DELETE FROM ai_edit_links WHERE script_id = ?").bind(id),
     db.prepare("DELETE FROM community_scripts WHERE id = ?").bind(id),
   ]);
 }

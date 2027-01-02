@@ -6,6 +6,7 @@ import {
   clearSecretLoginFailures,
   consumeLoginCode,
   consumeOAuthState,
+  createAiEditLink,
   createComment,
   createCommunityScript,
   createLoginCode,
@@ -14,6 +15,7 @@ import {
   deleteComment,
   deleteCommunityScript,
   deleteSession,
+  findAiEditLinkByTokenHash,
   findCommunityScript,
   findPublicProfile,
   findUserById,
@@ -24,25 +26,30 @@ import {
   getAdminUserSummary,
   grantsFromRow,
   listComments,
+  getLatestAiEditLink,
   listCommunityScripts,
   listScriptUpdatesMap,
   listUsersForAdmin,
   myReactions,
   parseProfileLinks,
+  parseTags,
   normalizeRole,
   presenceStats,
   pruneExpired,
   PROTECTED_USER_ID,
   recordSecretLoginFailure,
   renameUser,
+  revokeAiEditLinks,
   secretLoginBlocked,
   setCommentHidden,
   setReaction,
   setUserRole,
   socialCounts,
+  toPublicAiEditLink,
   toPublicAuthor,
   toPublicCommunityScript,
   toPublicUser,
+  touchAiEditLink,
   touchPresence,
   touchSession,
   updateCommunityScript,
@@ -60,6 +67,8 @@ import {
 } from "./db";
 import type {
   AchievementId,
+  AiEditLinkRow,
+  CommunityScriptRow,
   ProfileCustomization,
   ProfileLink,
   ScriptSection,
@@ -468,6 +477,29 @@ async function handleLogout(request: Request, env: Env): Promise<Response> {
 }
 
 const SCRIPT_ID_PATTERN = /^[a-z0-9][a-z0-9_-]{0,79}$/i;
+const AI_LINK_TTL_MS = 12 * 60 * 60 * 1000;
+const AI_TOKEN_PATTERN = /^[a-f0-9]{64}$/i;
+
+const AI_SECURITY_HEADERS: Record<string, string> = {
+  "Access-Control-Allow-Origin": "*",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer",
+  "Cache-Control": "no-store",
+};
+
+function aiJson(data: unknown, status: number): Response {
+  return new Response(JSON.stringify(data, null, 2), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", ...AI_SECURITY_HEADERS },
+  });
+}
+
+function aiText(body: string, status: number, contentType = "text/markdown; charset=utf-8"): Response {
+  return new Response(body, {
+    status,
+    headers: { "Content-Type": contentType, ...AI_SECURITY_HEADERS },
+  });
+}
 const COMMENT_MAX_LENGTH = 600;
 const PROFILE_BIO_MAX = 180;
 const PROFILE_LINKS_MAX = 3;
@@ -877,6 +909,337 @@ async function handleCommunityDelete(
 
   await deleteCommunityScript(env.DB, rawId);
   return json({ ok: true }, 200, request, env);
+}
+
+async function handleAiLinkManage(request: Request, env: Env, url: URL): Promise<Response> {
+  const user = await sessionUser(request, env);
+  if (!user) {
+    return apiError("unauthorized", 401, request, env, "Sign in to manage AI edit links.");
+  }
+
+  let scriptId = "";
+  if (request.method === "GET" || request.method === "DELETE") {
+    scriptId = (url.searchParams.get("scriptId") ?? "").trim();
+  } else if (request.method === "POST") {
+    const payload = await readJsonBody(request);
+    if (!payload || typeof payload !== "object") {
+      return apiError("invalid_body", 400, request, env);
+    }
+    scriptId = field(payload, "scriptId", 80);
+  } else {
+    return apiError("method_not_allowed", 405, request, env);
+  }
+
+  if (!isScriptId(scriptId)) {
+    return apiError("not_found", 404, request, env);
+  }
+
+  const row = await findCommunityScript(env.DB, scriptId);
+  if (!row) {
+    return apiError("not_found", 404, request, env);
+  }
+  if (row.user_id !== user.id) {
+    return apiError(
+      "forbidden",
+      403,
+      request,
+      env,
+      "Only the script owner can manage AI edit links.",
+    );
+  }
+
+  const nowMs = Date.now();
+  const now = iso(nowMs);
+
+  if (request.method === "GET") {
+    const latest = await getLatestAiEditLink(env.DB, scriptId);
+    return json({ link: latest ? toPublicAiEditLink(latest, nowMs) : null }, 200, request, env);
+  }
+
+  if (request.method === "DELETE") {
+    await revokeAiEditLinks(env.DB, scriptId, now);
+    const latest = await getLatestAiEditLink(env.DB, scriptId);
+    return json({ link: latest ? toPublicAiEditLink(latest, nowMs) : null }, 200, request, env);
+  }
+
+  // POST: create a fresh link; older links for the same script stop working.
+  const section: ScriptSection = row.section === "mdc" ? "mdc" : "community";
+  const token = randomToken(32);
+  const tokenHash = await sha256Hex(token);
+  const expiresAt = section === "mdc" ? null : iso(nowMs + AI_LINK_TTL_MS);
+  const created = await createAiEditLink(env.DB, {
+    id: `ailink-${randomToken(8)}`,
+    scriptId,
+    userId: user.id,
+    tokenHash,
+    section,
+    createdAt: now,
+    expiresAt,
+  });
+
+  const origin = new URL(request.url).origin;
+  return json(
+    {
+      link: toPublicAiEditLink(created, nowMs),
+      url: `${origin}/ai/edit/${token}`,
+    },
+    201,
+    request,
+    env,
+  );
+}
+
+type AiLinkResolution =
+  | { ok: true; link: AiEditLinkRow; script: CommunityScriptRow; section: ScriptSection }
+  | { ok: false; status: number; code: string; message: string };
+
+async function resolveAiEditLink(env: Env, rawToken: string): Promise<AiLinkResolution> {
+  const token = rawToken.trim();
+  if (!AI_TOKEN_PATTERN.test(token)) {
+    return { ok: false, status: 404, code: "not_found", message: "This AI edit link is not valid." };
+  }
+
+  const tokenHash = await sha256Hex(token);
+  const link = await findAiEditLinkByTokenHash(env.DB, tokenHash);
+  if (!link) {
+    return { ok: false, status: 404, code: "not_found", message: "This AI edit link is not valid." };
+  }
+  if (link.revoked_at) {
+    return {
+      ok: false,
+      status: 410,
+      code: "link_disabled",
+      message: "The script owner disabled this AI edit link.",
+    };
+  }
+  if (link.expires_at && Date.parse(link.expires_at) <= Date.now()) {
+    return {
+      ok: false,
+      status: 410,
+      code: "link_expired",
+      message: "This AI edit link expired. Ask the script owner for a new link.",
+    };
+  }
+
+  const script = await findCommunityScript(env.DB, link.script_id);
+  if (!script) {
+    return {
+      ok: false,
+      status: 404,
+      code: "not_found",
+      message: "The script for this AI edit link no longer exists.",
+    };
+  }
+
+  const section: ScriptSection = script.section === "mdc" ? "mdc" : "community";
+  return { ok: true, link, script, section };
+}
+
+async function handleAiLinkApi(request: Request, env: Env, rawToken: string): Promise<Response> {
+  if (request.method !== "GET" && request.method !== "PATCH") {
+    return aiJson({ error: "method_not_allowed", message: "Use GET or PATCH." }, 405);
+  }
+
+  const resolved = await resolveAiEditLink(env, rawToken);
+  if (!resolved.ok) {
+    return aiJson({ error: resolved.code, message: resolved.message }, resolved.status);
+  }
+
+  if (request.method === "GET") {
+    const updates = (await listScriptUpdatesMap(env.DB, [resolved.script.id])).get(resolved.script.id) ?? [];
+    return aiJson(
+      {
+        script: toPublicCommunityScript(resolved.script, updates),
+        link: toPublicAiEditLink(resolved.link, Date.now()),
+        instructions: {
+          edit: "PATCH this same URL with a JSON body. Send only the fields you change.",
+          fields: [
+            "title",
+            "game",
+            "description",
+            "code",
+            "tags",
+            "link",
+            "bannerUrl",
+            "thumbnailUrl",
+            "premium",
+            "keyless",
+          ],
+          update: {
+            version: "Version label for the change, for example 1.1",
+            note: "Short note: what changed",
+          },
+          limits: {
+            title: 140,
+            game: 80,
+            description: 600,
+            code: 80000,
+            tags: 5,
+            link: 400,
+            bannerUrl: 400,
+            thumbnailUrl: 400,
+            updateVersion: 20,
+            updateNote: 600,
+          },
+          note: "This link can only edit this script. It cannot delete the script or change its owner or section.",
+        },
+      },
+      200,
+    );
+  }
+
+  const payload = await readJsonBody(request);
+  if (!payload || typeof payload !== "object") {
+    return aiJson({ error: "invalid_body", message: "Send a JSON object with the fields to change." }, 400);
+  }
+
+  const row = resolved.script;
+  const p = payload as Record<string, unknown>;
+  const textField = (key: string, fallback: string, max: number) =>
+    key in p ? field(payload, key, max) : fallback;
+
+  const title = textField("title", row.title, 140);
+  const game = textField("game", row.game, 80);
+  const description = textField("description", row.description, 600);
+  const code = textField("code", row.code, 80_000);
+  const link = textField("link", typeof row.link === "string" ? row.link : "", 400);
+  const bannerUrl = textField("bannerUrl", row.banner_url ?? "", 400);
+  const thumbnailUrl = textField("thumbnailUrl", row.thumbnail_url ?? "", 400);
+  const premium = "premium" in p ? p.premium === true : Boolean(row.premium);
+  const keyless =
+    "keyless" in p
+      ? p.keyless !== false
+      : row.keyless === undefined || row.keyless === null
+        ? true
+        : Boolean(row.keyless);
+  const tags = "tags" in p ? scriptTags(payload) : parseTags(row.tags);
+
+  if (title.length < 3 || game.length < 2 || code.length < 10) {
+    return aiJson(
+      { error: "invalid_fields", message: "Game, script name and script code are required." },
+      400,
+    );
+  }
+  if (link && !isHttpUrl(link)) {
+    return aiJson({ error: "invalid_link", message: "Script link must start with http:// or https://." }, 400);
+  }
+  if ((bannerUrl && !isHttpUrl(bannerUrl)) || (thumbnailUrl && !isHttpUrl(thumbnailUrl))) {
+    return aiJson(
+      {
+        error: "invalid_media",
+        message: "Banner and small image links must start with http:// or https://.",
+      },
+      400,
+    );
+  }
+
+  const rawUpdate = p.update;
+  let update: { id: string; version: string; note: string } | undefined;
+  if (rawUpdate && typeof rawUpdate === "object") {
+    const note = field(rawUpdate, "note", 600);
+    if (note) {
+      let version = field(rawUpdate, "version", 20);
+      if (!version) {
+        const existing = (await listScriptUpdatesMap(env.DB, [row.id])).get(row.id) ?? [];
+        const latest = existing[0]?.version?.trim();
+        const match = latest?.match(/^(\d+)(?:\.(\d+))?/);
+        version = match ? `${Number(match[1])}.${Number(match[2] ?? "0") + 1}` : "1.0";
+      }
+      update = { id: `update-${randomToken(8)}`, version, note };
+    }
+  }
+
+  const nowMs = Date.now();
+  const now = iso(nowMs);
+  await updateCommunityScript(env.DB, row.id, {
+    title,
+    game,
+    description,
+    code,
+    tags,
+    link,
+    bannerUrl,
+    thumbnailUrl,
+    premium,
+    keyless,
+    update,
+    now,
+  });
+  await touchAiEditLink(env.DB, resolved.link.id, now);
+
+  const updated = await findCommunityScript(env.DB, row.id);
+  const updates = (await listScriptUpdatesMap(env.DB, [row.id])).get(row.id) ?? [];
+  return aiJson(
+    {
+      ok: true,
+      script: updated ? toPublicCommunityScript(updated, updates) : null,
+      link: toPublicAiEditLink({ ...resolved.link, last_used_at: now }, Date.now()),
+    },
+    200,
+  );
+}
+
+async function handleAiEditPage(request: Request, env: Env, rawToken: string): Promise<Response> {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return aiText("Method not allowed. Use GET.\n", 405, "text/plain; charset=utf-8");
+  }
+
+  const resolved = await resolveAiEditLink(env, rawToken);
+  if (!resolved.ok) {
+    return aiText(`# ReuXs HUB AI edit link\n\n${resolved.message}\n`, resolved.status);
+  }
+
+  const updates = (await listScriptUpdatesMap(env.DB, [resolved.script.id])).get(resolved.script.id) ?? [];
+  const script = toPublicCommunityScript(resolved.script, updates);
+  const origin = new URL(request.url).origin;
+  const endpoint = `${origin}/api/ai/link/${rawToken.trim()}`;
+  const expires = resolved.link.expires_at
+    ? `Expires at ${resolved.link.expires_at} (UTC).`
+    : "Never expires. The owner can disable it at any time.";
+  const sectionLabel = resolved.section === "mdc" ? "MDC Scripts" : "Community";
+
+  const body = `# ReuXs HUB — AI script edit link
+
+You are an AI assistant. This link lets you read and update ONE script on ReuXs HUB
+for the script owner. You cannot delete the script, change its owner or move it to
+another section. Do not share this link.
+
+- Script: ${script.title} (${script.id})
+- Section: ${sectionLabel}
+- Author: @${script.author.username}
+- Link status: ${expires}
+- Read endpoint (JSON): GET ${endpoint}
+- Edit endpoint: PATCH ${endpoint}
+
+## How to edit
+
+1. Read the current script JSON: GET ${endpoint}
+2. Send changes with PATCH ${endpoint} and header Content-Type: application/json.
+   Send only the fields you change. Unknown fields are ignored.
+3. Put the full new Lua code in "code". Keep the existing code that should stay.
+4. Add an "update" object so the owner sees what changed:
+   {"update": {"version": "next version like 1.1", "note": "short note: what changed"}}
+
+Example:
+
+    PATCH ${endpoint}
+    Content-Type: application/json
+
+    {"code": "-- new full code", "update": {"version": "1.1", "note": "Fixed the auto farm loop"}}
+
+Editable fields: title, game, description, code, tags, link, bannerUrl,
+thumbnailUrl, premium, keyless.
+
+If the owner disables the link or it expires, both endpoints answer 410.
+
+## Current script JSON
+
+\`\`\`json
+${JSON.stringify(script, null, 2)}
+\`\`\`
+`;
+
+  return aiText(body, 200);
 }
 
 async function handleSocialGet(
@@ -1729,6 +2092,21 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
+    if (
+      request.method === "OPTIONS" &&
+      (url.pathname.startsWith("/api/ai/") || url.pathname.startsWith("/ai/edit/"))
+    ) {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Methods": "GET, PATCH, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type, Accept",
+          "Access-Control-Max-Age": "86400",
+        },
+      });
+    }
+
     if (request.method === "OPTIONS") {
       return preflight(request, env);
     }
@@ -1773,6 +2151,20 @@ export default {
           request,
           env,
           decodeURIComponent(url.pathname.slice("/api/repos/".length)),
+        );
+      } else if (url.pathname === "/api/ai/links") {
+        response = await handleAiLinkManage(request, env, url);
+      } else if (url.pathname.startsWith("/api/ai/link/")) {
+        response = await handleAiLinkApi(
+          request,
+          env,
+          url.pathname.slice("/api/ai/link/".length),
+        );
+      } else if (url.pathname.startsWith("/ai/edit/")) {
+        response = await handleAiEditPage(
+          request,
+          env,
+          url.pathname.slice("/ai/edit/".length),
         );
       } else if (url.pathname === "/api/community") {
         response =
