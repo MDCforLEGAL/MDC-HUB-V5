@@ -134,7 +134,7 @@ function toEntry(live: LiveScript): ScriptEntry {
 }
 
 /** Scripts published from the site get their own category. */
-function communityToEntry(script: CommunityScript): ScriptEntry {
+export function communityToEntry(script: CommunityScript): ScriptEntry {
   const official = script.section === "mdc";
   const author =
     script.author?.displayName || script.author?.username || (official ? "MDC" : "Community");
@@ -153,14 +153,23 @@ function communityToEntry(script: CommunityScript): ScriptEntry {
     author,
     authorUsername: script.author?.username,
     authorRole: script.author?.role,
+    ownerId: script.author?.id,
+    updates: Array.isArray(script.updates)
+      ? script.updates.map((update) => ({
+          id: update.id,
+          version: update.version,
+          note: update.note,
+          createdAt: update.createdAt,
+        }))
+      : [],
     verified: Boolean(script.author?.verified),
     status: "working",
     premium: Boolean(script.premium),
     tags,
     rating: 0,
     downloads: formatCompact(0, "en"),
-    updated: timeAgo(script.createdAt, "en"),
-    updatedAt: script.createdAt,
+    updated: timeAgo(script.updatedAt || script.createdAt, "en"),
+    updatedAt: script.updatedAt || script.createdAt,
     glyph: "dice",
     colors: ["#00F0FF", "#0066FF"],
     summary,

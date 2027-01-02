@@ -698,6 +698,13 @@ export interface CommunityScriptRow {
 
 export type ScriptSection = "mdc" | "community";
 
+export interface ScriptUpdate {
+  id: string;
+  version: string;
+  note: string;
+  createdAt: string;
+}
+
 export interface PublicCommunityScript {
   id: string;
   section: ScriptSection;
@@ -717,6 +724,7 @@ export interface PublicCommunityScript {
   likes: number;
   dislikes: number;
   comments: number;
+  updates: ScriptUpdate[];
 }
 
 function parseTags(value: string): string[] {
@@ -764,7 +772,10 @@ function parseSection(value: string): ScriptSection {
   return value === "mdc" ? "mdc" : "community";
 }
 
-export function toPublicCommunityScript(row: CommunityScriptRow): PublicCommunityScript {
+export function toPublicCommunityScript(
+  row: CommunityScriptRow,
+  updates: ScriptUpdate[] = [],
+): PublicCommunityScript {
   return {
     id: row.id,
     section: parseSection(row.section),
@@ -800,6 +811,7 @@ export function toPublicCommunityScript(row: CommunityScriptRow): PublicCommunit
     likes: Number(row.likes ?? 0),
     dislikes: Number(row.dislikes ?? 0),
     comments: Number(row.comments ?? 0),
+    updates,
   };
 }
 
@@ -892,10 +904,113 @@ export async function findCommunityScript(
   );
 }
 
+export interface CommunityScriptUpdateInput {
+  title: string;
+  game: string;
+  description: string;
+  code: string;
+  tags: string[];
+  link: string;
+  bannerUrl: string;
+  thumbnailUrl: string;
+  premium: boolean;
+  keyless: boolean;
+  update?: { id: string; version: string; note: string };
+  now: string;
+}
+
+export async function updateCommunityScript(
+  db: D1Database,
+  id: string,
+  script: CommunityScriptUpdateInput,
+): Promise<void> {
+  const statements = [
+    db
+      .prepare(
+        `UPDATE community_scripts
+            SET title = ?, game = ?, description = ?, code = ?, tags = ?, link = ?,
+                banner_url = ?, thumbnail_url = ?, premium = ?, keyless = ?, updated_at = ?
+          WHERE id = ?`,
+      )
+      .bind(
+        script.title,
+        script.game,
+        script.description,
+        script.code,
+        JSON.stringify(script.tags),
+        script.link,
+        script.bannerUrl,
+        script.thumbnailUrl,
+        script.premium ? 1 : 0,
+        script.keyless ? 1 : 0,
+        script.now,
+        id,
+      ),
+  ];
+
+  if (script.update && script.update.note) {
+    statements.push(
+      db
+        .prepare(
+          `INSERT INTO script_updates (id, script_id, version, note, created_at)
+           VALUES (?, ?, ?, ?, ?)`,
+        )
+        .bind(
+          script.update.id,
+          id,
+          script.update.version,
+          script.update.note,
+          script.now,
+        ),
+    );
+  }
+
+  await db.batch(statements);
+}
+
+export async function listScriptUpdatesMap(
+  db: D1Database,
+  scriptIds: string[],
+): Promise<Map<string, ScriptUpdate[]>> {
+  const map = new Map<string, ScriptUpdate[]>();
+  if (scriptIds.length === 0) return map;
+
+  const placeholders = scriptIds.map(() => "?").join(", ");
+  const result = await db
+    .prepare(
+      `SELECT id, script_id, version, note, created_at
+         FROM script_updates
+        WHERE script_id IN (${placeholders})
+        ORDER BY created_at DESC`,
+    )
+    .bind(...scriptIds)
+    .all<{
+      id: string;
+      script_id: string;
+      version: string;
+      note: string;
+      created_at: string;
+    }>();
+
+  for (const row of result.results ?? []) {
+    const list = map.get(row.script_id) ?? [];
+    list.push({
+      id: row.id,
+      version: row.version,
+      note: row.note,
+      createdAt: row.created_at,
+    });
+    map.set(row.script_id, list);
+  }
+
+  return map;
+}
+
 export async function deleteCommunityScript(db: D1Database, id: string): Promise<void> {
   await db.batch([
     db.prepare("DELETE FROM script_comments WHERE script_id = ?").bind(id),
     db.prepare("DELETE FROM script_reactions WHERE script_id = ?").bind(id),
+    db.prepare("DELETE FROM script_updates WHERE script_id = ?").bind(id),
     db.prepare("DELETE FROM community_scripts WHERE id = ?").bind(id),
   ]);
 }

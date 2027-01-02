@@ -25,6 +25,7 @@ import {
   grantsFromRow,
   listComments,
   listCommunityScripts,
+  listScriptUpdatesMap,
   listUsersForAdmin,
   myReactions,
   parseProfileLinks,
@@ -44,6 +45,7 @@ import {
   toPublicUser,
   touchPresence,
   touchSession,
+  updateCommunityScript,
   updateUserGrants,
   updateUserProfile,
   upsertDiscordUser,
@@ -627,7 +629,20 @@ async function handleCommunityList(request: Request, env: Env): Promise<Response
   }
 
   const rows = await listCommunityScripts(env.DB);
-  return json({ scripts: rows.map(toPublicCommunityScript) }, 200, request, env);
+  const updates = await listScriptUpdatesMap(
+    env.DB,
+    rows.map((row) => row.id),
+  );
+  return json(
+    {
+      scripts: rows.map((row) =>
+        toPublicCommunityScript(row, updates.get(row.id) ?? []),
+      ),
+    },
+    200,
+    request,
+    env,
+  );
 }
 
 async function handleCommunityCreate(request: Request, env: Env): Promise<Response> {
@@ -725,6 +740,114 @@ async function handleCommunityCreate(request: Request, env: Env): Promise<Respon
 
   const row = await findCommunityScript(env.DB, id);
   return json({ script: row ? toPublicCommunityScript(row) : null }, 201, request, env);
+}
+
+async function handleCommunityUpdate(
+  request: Request,
+  env: Env,
+  rawId: string,
+): Promise<Response> {
+  if (request.method !== "PATCH") {
+    return apiError("method_not_allowed", 405, request, env);
+  }
+
+  const user = await sessionUser(request, env);
+  if (!user) {
+    return apiError("unauthorized", 401, request, env, "Sign in to edit a script.");
+  }
+  if (!isScriptId(rawId)) {
+    return apiError("not_found", 404, request, env);
+  }
+
+  const row = await findCommunityScript(env.DB, rawId);
+  if (!row) {
+    return apiError("not_found", 404, request, env);
+  }
+  if (row.user_id !== user.id && user.role !== "admin") {
+    return apiError("forbidden", 403, request, env, "Only the uploader can edit this script.");
+  }
+
+  const payload = await readJsonBody(request);
+  if (!payload || typeof payload !== "object") {
+    return apiError("invalid_body", 400, request, env);
+  }
+
+  const title = field(payload, "title", 140);
+  const game = field(payload, "game", 80);
+  const description = field(payload, "description", 600);
+  const code = field(payload, "code", 80_000);
+  const link = field(payload, "link", 400);
+  const bannerUrl = field(payload, "bannerUrl", 400);
+  const thumbnailUrl = field(payload, "thumbnailUrl", 400);
+  const premium = (payload as { premium?: unknown }).premium === true;
+  const keyless = (payload as { keyless?: unknown }).keyless !== false;
+
+  if (title.length < 3 || game.length < 2 || code.length < 10) {
+    return apiError(
+      "invalid_fields",
+      400,
+      request,
+      env,
+      "Game, script name and script code are required.",
+    );
+  }
+  if (link && !isHttpUrl(link)) {
+    return apiError(
+      "invalid_link",
+      400,
+      request,
+      env,
+      "Script link must start with http:// or https://.",
+    );
+  }
+  if ((bannerUrl && !isHttpUrl(bannerUrl)) || (thumbnailUrl && !isHttpUrl(thumbnailUrl))) {
+    return apiError(
+      "invalid_media",
+      400,
+      request,
+      env,
+      "Banner and small image links must start with http:// or https://.",
+    );
+  }
+
+  const rawUpdate = (payload as { update?: unknown }).update;
+  let update: { id: string; version: string; note: string } | undefined;
+  if (rawUpdate && typeof rawUpdate === "object") {
+    const version = field(rawUpdate, "version", 20) || "1.0";
+    const note = field(rawUpdate, "note", 600);
+    if (note) {
+      update = { id: `update-${randomToken(8)}`, version, note };
+    }
+  }
+
+  const now = iso(Date.now());
+  await updateCommunityScript(env.DB, rawId, {
+    title,
+    game,
+    description,
+    code,
+    tags: scriptTags(payload),
+    link,
+    bannerUrl,
+    thumbnailUrl,
+    premium,
+    keyless,
+    update,
+    now,
+  });
+
+  const updated = await findCommunityScript(env.DB, rawId);
+  const updates = await listScriptUpdatesMap(env.DB, [rawId]);
+  return json(
+    {
+      script: updated
+        ? toPublicCommunityScript(updated, updates.get(rawId) ?? [])
+        : null,
+    },
+    200,
+    request,
+    env,
+  );
 }
 
 async function handleCommunityDelete(
@@ -1657,11 +1780,11 @@ export default {
             ? await handleCommunityList(request, env)
             : await handleCommunityCreate(request, env);
       } else if (url.pathname.startsWith("/api/community/")) {
-        response = await handleCommunityDelete(
-          request,
-          env,
-          url.pathname.slice("/api/community/".length),
-        );
+        const communityId = url.pathname.slice("/api/community/".length);
+        response =
+          request.method === "PATCH"
+            ? await handleCommunityUpdate(request, env, communityId)
+            : await handleCommunityDelete(request, env, communityId);
       } else if (url.pathname === "/api/social") {
         response = await handleSocialGet(request, env, url);
       } else if (url.pathname === "/api/social/react") {

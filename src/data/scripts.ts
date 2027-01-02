@@ -3,6 +3,13 @@ import type { GameGlyphName } from "../components/GameGlyph";
 export type ScriptStatus = "working" | "patched";
 export type ScriptSource = "mdc" | "scriptblox" | "rscripts" | "community";
 
+export interface ScriptUpdateEntry {
+  id: string;
+  version: string;
+  note: string;
+  createdAt: string;
+}
+
 export interface ScriptEntry {
   id: string;
   game: string;
@@ -11,6 +18,10 @@ export interface ScriptEntry {
   author: string;
   authorUsername?: string;
   authorRole?: "admin" | "moderator" | "member";
+  /** Account id of the uploader; only this account can edit the script. */
+  ownerId?: string;
+  /** Versioned update notes for site-published scripts. */
+  updates?: ScriptUpdateEntry[];
   verified: boolean;
   status: ScriptStatus;
   premium?: boolean;

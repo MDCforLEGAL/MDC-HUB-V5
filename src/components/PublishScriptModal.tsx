@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useAuth } from "../auth/AuthProvider";
+import type { ScriptEntry, ScriptUpdateEntry } from "../data/scripts";
+import { communityToEntry } from "../hooks/useScriptLibrary";
 import { useI18n } from "../i18n";
 import {
   ApiError,
   getStoredToken,
   publishCommunityScript,
+  updateCommunityScript,
   type ScriptSection,
 } from "../lib/api";
 import { cn } from "../lib/cn";
@@ -14,6 +17,17 @@ interface PublishScriptModalProps {
   onClose: () => void;
   onPublished: () => void;
   onNotify: (message: string) => void;
+  /** When set, the modal edits this site-published script instead of creating one. */
+  editing?: ScriptEntry | null;
+  onUpdated?: (script: ScriptEntry) => void;
+}
+
+function nextVersion(updates?: ScriptUpdateEntry[]): string {
+  const latest = updates?.[0]?.version?.trim();
+  if (!latest) return "1.0";
+  const match = latest.match(/^(\d+)(?:\.(\d+))?/);
+  if (!match) return latest;
+  return `${Number(match[1])}.${Number(match[2] ?? "0") + 1}`;
 }
 
 const inputClass = "field";
@@ -27,21 +41,32 @@ function isHttpUrl(value: string): boolean {
   }
 }
 
-export function PublishScriptModal({ onClose, onPublished, onNotify }: PublishScriptModalProps) {
+export function PublishScriptModal({
+  onClose,
+  onPublished,
+  onNotify,
+  editing = null,
+  onUpdated,
+}: PublishScriptModalProps) {
   const { t } = useI18n();
   const { signedIn, signIn, user } = useAuth();
   const isAdmin = user?.role === "admin";
-  const [section, setSection] = useState<ScriptSection>(isAdmin ? "mdc" : "community");
-  const [title, setTitle] = useState("");
-  const [game, setGame] = useState("");
-  const [description, setDescription] = useState("");
-  const [link, setLink] = useState("");
-  const [bannerUrl, setBannerUrl] = useState("");
-  const [thumbnailUrl, setThumbnailUrl] = useState("");
-  const [premium, setPremium] = useState(false);
-  const [keyless, setKeyless] = useState(true);
-  const [tags, setTags] = useState("");
-  const [code, setCode] = useState("");
+  const isEdit = Boolean(editing);
+  const [section, setSection] = useState<ScriptSection>(
+    editing ? (editing.official ? "mdc" : "community") : isAdmin ? "mdc" : "community",
+  );
+  const [title, setTitle] = useState(editing?.title ?? "");
+  const [game, setGame] = useState(editing?.game ?? "");
+  const [description, setDescription] = useState(editing?.summary ?? "");
+  const [link, setLink] = useState(editing?.link ?? "");
+  const [bannerUrl, setBannerUrl] = useState(editing?.bannerUrl ?? "");
+  const [thumbnailUrl, setThumbnailUrl] = useState(editing?.thumbnailUrl ?? "");
+  const [premium, setPremium] = useState(Boolean(editing?.premium));
+  const [keyless, setKeyless] = useState(editing ? editing.keyless !== false : true);
+  const [tags, setTags] = useState(editing?.tags.join(", ") ?? "");
+  const [code, setCode] = useState(editing?.code ?? "");
+  const [updateVersion, setUpdateVersion] = useState(() => nextVersion(editing?.updates));
+  const [updateNote, setUpdateNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const panelRef = useRef<HTMLFormElement>(null);
@@ -90,10 +115,37 @@ export function PublishScriptModal({ onClose, onPublished, onNotify }: PublishSc
       return;
     }
 
+    const parsedTags = tags
+      .split(",")
+      .map((tag) => tag.trim())
+      .filter(Boolean)
+      .slice(0, 5);
+
     setBusy(true);
     setError(null);
 
     try {
+      if (editing) {
+        const updated = await updateCommunityScript(token, editing.id, {
+          title: title.trim(),
+          game: game.trim(),
+          description: description.trim(),
+          code,
+          link: trimmedLink,
+          bannerUrl: trimmedBanner,
+          thumbnailUrl: trimmedThumbnail,
+          premium,
+          keyless,
+          tags: parsedTags,
+          update: updateNote.trim()
+            ? { version: updateVersion.trim() || "1.0", note: updateNote.trim() }
+            : undefined,
+        });
+        if (updated) onUpdated?.(communityToEntry(updated));
+        onPublished();
+        return;
+      }
+
       await publishCommunityScript(token, {
         section,
         title: title.trim(),
@@ -105,16 +157,14 @@ export function PublishScriptModal({ onClose, onPublished, onNotify }: PublishSc
         thumbnailUrl: trimmedThumbnail,
         premium,
         keyless,
-        tags: tags
-          .split(",")
-          .map((tag) => tag.trim())
-          .filter(Boolean)
-          .slice(0, 5),
+        tags: parsedTags,
       });
       onPublished();
     } catch (caught) {
       const message =
-        caught instanceof ApiError && caught.message ? caught.message : t("publish.failed");
+        caught instanceof ApiError && caught.message
+          ? caught.message
+          : t(isEdit ? "edit.failed" : "publish.failed");
       setError(message);
       onNotify(message);
     } finally {
@@ -154,17 +204,61 @@ export function PublishScriptModal({ onClose, onPublished, onNotify }: PublishSc
 
         <div className="code-scroll flex-1 overflow-y-auto p-5 pr-14 sm:p-7 sm:pr-16">
           <p className="section-kicker">
-            {t("publish.kicker")}
+            {t(isEdit ? "edit.kicker" : "publish.kicker")}
           </p>
           <h2
             id="publish-title"
             className="mt-2 font-display text-[1.45rem] font-bold tracking-[-0.04em] text-[var(--ink)] sm:text-[1.7rem]"
           >
-            {t("publish.title")}
+            {t(isEdit ? "edit.title" : "publish.title")}
           </h2>
-          <p className="mt-2 text-[0.74rem] leading-relaxed text-[var(--muted)]">{t("publish.subtitle")}</p>
+          <p className="mt-2 text-[0.74rem] leading-relaxed text-[var(--muted)]">
+            {t(isEdit ? "edit.subtitle" : "publish.subtitle")}
+          </p>
 
-          {isAdmin ? (
+          {isEdit && (
+            <div className="mt-4 border border-[var(--accent)] bg-[var(--accent-soft)] px-3 py-2.5">
+              <p className="text-[0.74rem] font-semibold text-[var(--accent)]">
+                {section === "mdc" ? t("publish.sectionMdc") : t("publish.sectionCommunity")}
+              </p>
+              <p className="mt-0.5 text-[0.66rem] leading-relaxed text-[var(--muted)]">
+                {t("edit.sectionNote")}
+              </p>
+            </div>
+          )}
+
+          {isEdit && (
+            <div className="mt-4 border border-[var(--line)] bg-[var(--surface-2)] p-3">
+              <p className="field-label mb-1.5">{t("edit.sectionLabel")}</p>
+              <div className="grid gap-3 sm:grid-cols-[150px_1fr]">
+                <label className="block">
+                  <span className="field-label mb-1.5">{t("edit.versionLabel")}</span>
+                  <input
+                    value={updateVersion}
+                    onChange={(event) => setUpdateVersion(event.target.value)}
+                    placeholder="1.0"
+                    maxLength={20}
+                    className={inputClass}
+                  />
+                </label>
+                <label className="block">
+                  <span className="field-label mb-1.5">{t("edit.noteLabel")}</span>
+                  <input
+                    value={updateNote}
+                    onChange={(event) => setUpdateNote(event.target.value)}
+                    placeholder={t("edit.notePlaceholder")}
+                    maxLength={600}
+                    className={inputClass}
+                  />
+                </label>
+              </div>
+              <p className="mt-1.5 font-mono text-[0.55rem] uppercase tracking-[0.06em] text-[var(--faint)]">
+                {t("edit.noteHint")}
+              </p>
+            </div>
+          )}
+
+          {!isEdit && (isAdmin ? (
             <div className="mt-4">
               <span className="field-label mb-1.5">
                 {t("publish.sectionLabel")}
@@ -230,7 +324,7 @@ export function PublishScriptModal({ onClose, onPublished, onNotify }: PublishSc
                 {t("publish.memberNote")}
               </p>
             </div>
-          )}
+          ))}
 
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <label className="block">
@@ -450,7 +544,9 @@ export function PublishScriptModal({ onClose, onPublished, onNotify }: PublishSc
             className="btn btn-primary flex-1 disabled:opacity-50 sm:flex-none"
           >
             {busy && <Loader className="h-4 w-4 animate-spin" />}
-            {busy ? t("publish.submitting") : t("publish.submit")}
+            {busy
+              ? t(isEdit ? "edit.submitting" : "publish.submitting")
+              : t(isEdit ? "edit.submit" : "publish.submit")}
           </button>
           <button
             type="button"

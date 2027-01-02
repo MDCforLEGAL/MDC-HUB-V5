@@ -292,6 +292,13 @@ export interface PublicAuthor {
   likesGiven?: number;
 }
 
+export interface ScriptUpdate {
+  id: string;
+  version: string;
+  note: string;
+  createdAt: string;
+}
+
 export interface CommunityScript {
   id: string;
   section: ScriptSection;
@@ -311,6 +318,7 @@ export interface CommunityScript {
   likes: number;
   dislikes: number;
   comments: number;
+  updates?: ScriptUpdate[];
 }
 
 export async function fetchCommunityScripts(
@@ -343,6 +351,22 @@ export async function publishCommunityScript(
     token,
     body: input,
   });
+  return payload.script ?? null;
+}
+
+export type UpdateScriptInput = Omit<PublishScriptInput, "section"> & {
+  update?: { version: string; note: string };
+};
+
+export async function updateCommunityScript(
+  token: string,
+  id: string,
+  input: UpdateScriptInput,
+): Promise<CommunityScript | null> {
+  const payload = await request<{ script: CommunityScript | null }>(
+    `/api/community/${encodeURIComponent(id)}`,
+    { method: "PATCH", token, body: input },
+  );
   return payload.script ?? null;
 }
 

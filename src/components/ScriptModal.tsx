@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useAuth } from "../auth/AuthProvider";
 import type { ScriptEntry } from "../data/scripts";
 import { useCopy } from "../hooks/useCopy";
 import { useI18n } from "../i18n";
@@ -6,6 +7,7 @@ import { cn } from "../lib/cn";
 import { formatCompact, isHttpUrl, timeAgo } from "../lib/format";
 import { CodeBlock } from "./CodeBlock";
 import { GameGlyph } from "./GameGlyph";
+import { PublishScriptModal } from "./PublishScriptModal";
 import { StatusBadge } from "./ScriptCard";
 import { ScriptSocial } from "./ScriptSocial";
 import { VerifiedMark } from "./VerifiedMark";
@@ -26,12 +28,29 @@ interface ScriptModalProps {
   script: ScriptEntry;
   onClose: () => void;
   onNotify: (message: string) => void;
+  onScriptUpdated: (script: ScriptEntry) => void;
 }
 
-export function ScriptModal({ script, onClose, onNotify }: ScriptModalProps) {
+export function ScriptModal({
+  script,
+  onClose,
+  onNotify,
+  onScriptUpdated,
+}: ScriptModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const { copied, copy } = useCopy(onNotify);
   const { t, locale } = useI18n();
+  const { user } = useAuth();
+  const [showUpdates, setShowUpdates] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const siteScript = script.source === "mdc" || script.source === "community";
+  const canEdit = Boolean(
+    siteScript &&
+      script.ownerId &&
+      user &&
+      (user.id === script.ownerId || user.role === "admin"),
+  );
+  const updates = script.updates ?? [];
   const codeName = `${(script.slug ?? script.id).replace(/[^a-z0-9-_]/gi, "-")}.lua`;
   const authorLabel = script.authorUsername || script.author;
   const externalSource = script.source === "scriptblox" || script.source === "rscripts";
@@ -52,14 +71,15 @@ export function ScriptModal({ script, onClose, onNotify }: ScriptModalProps) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape" && !editOpen) onClose();
     };
     window.addEventListener("keydown", onKeyDown);
     panelRef.current?.focus();
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
+  }, [onClose, editOpen]);
 
   return (
+    <>
     <div
       className="modal-overlay fade-in fixed inset-0 z-[70] flex items-end justify-center p-0 sm:items-center sm:p-6"
       onMouseDown={(event) => {
@@ -280,6 +300,75 @@ export function ScriptModal({ script, onClose, onNotify }: ScriptModalProps) {
               )}
             </div>
 
+            {siteScript && (
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowUpdates((value) => !value)}
+                  aria-expanded={showUpdates}
+                  className="inline-flex items-center gap-1.5 border border-[var(--line)] bg-[var(--surface-2)] px-2.5 py-1.5 text-[0.66rem] font-semibold text-[var(--ink-soft)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
+                >
+                  <Clock className="h-3.5 w-3.5" />
+                  {t("modal.updates")}
+                  <span className="font-mono text-[9px] opacity-70">{updates.length}</span>
+                </button>
+                {canEdit && (
+                  <button
+                    type="button"
+                    onClick={() => setEditOpen(true)}
+                    className="inline-flex items-center gap-1.5 border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-1.5 text-[0.66rem] font-semibold text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-white"
+                  >
+                    {t("modal.edit")}
+                  </button>
+                )}
+              </div>
+            )}
+
+            {siteScript && showUpdates && (
+              <div className="mt-3 border border-[var(--line)] bg-[var(--surface-2)]">
+                <div className="flex items-center justify-between border-b border-[var(--line)] px-3.5 py-2">
+                  <span className="font-mono text-[8px] uppercase tracking-[0.16em] text-[var(--faint)]">
+                    {t("modal.updates")}
+                  </span>
+                  {canEdit && (
+                    <button
+                      type="button"
+                      onClick={() => setEditOpen(true)}
+                      className="text-[0.62rem] font-medium text-[var(--accent)] hover:underline"
+                    >
+                      + {t("modal.addUpdate")}
+                    </button>
+                  )}
+                </div>
+                {updates.length > 0 ? (
+                  <ul className="divide-y divide-[var(--line)]">
+                    {updates.map((update) => (
+                      <li key={update.id} className="flex items-start gap-3 px-3.5 py-2.5">
+                        <span
+                          translate="no"
+                          className="shrink-0 border border-[var(--info)] bg-[var(--info-soft)] px-2 py-0.5 font-mono text-[0.58rem] font-semibold text-[var(--info)]"
+                        >
+                          {t("modal.updateVersion", { version: update.version })}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="whitespace-pre-wrap break-words text-[0.72rem] leading-relaxed text-[var(--ink-soft)]">
+                            {update.note}
+                          </p>
+                          <p className="mt-1 font-mono text-[0.52rem] uppercase tracking-[0.05em] text-[var(--faint)]">
+                            {timeAgo(update.createdAt, locale)}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="px-3.5 py-3 text-[0.7rem] text-[var(--muted)]">
+                    {t("modal.noUpdates")}
+                  </p>
+                )}
+              </div>
+            )}
+
             <div className="mt-3 flex flex-wrap items-center gap-2 font-mono text-[8px] uppercase tracking-[0.14em] text-white/25">
               <span>{t("modal.license")}</span>
               <span className="rounded-md border border-white/[0.07] bg-white/[0.03] px-1.5 py-0.5 normal-case tracking-normal text-white/45">
@@ -362,5 +451,19 @@ export function ScriptModal({ script, onClose, onNotify }: ScriptModalProps) {
         </div>
       </div>
     </div>
+    {editOpen && (
+      <PublishScriptModal
+        editing={script}
+        onClose={() => setEditOpen(false)}
+        onNotify={onNotify}
+        onPublished={() => setEditOpen(false)}
+        onUpdated={(updated) => {
+          onScriptUpdated(updated);
+          setEditOpen(false);
+          onNotify(t("edit.success"));
+        }}
+      />
+    )}
+    </>
   );
 }

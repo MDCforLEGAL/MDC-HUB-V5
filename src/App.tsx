@@ -351,7 +351,15 @@ export default function App() {
       </main>
 
       {activeScript && (
-        <ScriptModal script={activeScript} onClose={closeScript} onNotify={notify} />
+        <ScriptModal
+          script={activeScript}
+          onClose={closeScript}
+          onNotify={notify}
+          onScriptUpdated={(updated) => {
+            setActiveScript(updated);
+            library.reload();
+          }}
+        />
       )}
 
       {authMode && (
