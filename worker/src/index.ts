@@ -2100,8 +2100,8 @@ export default {
         status: 204,
         headers: {
           "Access-Control-Allow-Origin": "*",
-          "Access-Control-Allow-Methods": "GET, PATCH, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type, Accept",
+          "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
+          "Access-Control-Allow-Headers": "Authorization, Content-Type, Accept",
           "Access-Control-Max-Age": "86400",
         },
       });
