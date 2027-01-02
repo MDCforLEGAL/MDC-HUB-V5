@@ -21,6 +21,10 @@ interface PublishScriptModalProps {
   /** When set, the modal edits this site-published script instead of creating one. */
   editing?: ScriptEntry | null;
   onUpdated?: (script: ScriptEntry) => void;
+  /** Seed values when the publish window opens from the Luau editor. */
+  initialCode?: string;
+  initialTitle?: string;
+  startWithAiLink?: boolean;
 }
 
 function nextVersion(updates?: ScriptUpdateEntry[]): string {
@@ -48,6 +52,9 @@ export function PublishScriptModal({
   onNotify,
   editing = null,
   onUpdated,
+  initialCode,
+  initialTitle,
+  startWithAiLink = false,
 }: PublishScriptModalProps) {
   const { t } = useI18n();
   const { signedIn, signIn, user } = useAuth();
@@ -56,7 +63,7 @@ export function PublishScriptModal({
   const [section, setSection] = useState<ScriptSection>(
     editing ? (editing.official ? "mdc" : "community") : isAdmin ? "mdc" : "community",
   );
-  const [title, setTitle] = useState(editing?.title ?? "");
+  const [title, setTitle] = useState(editing?.title ?? initialTitle ?? "");
   const [game, setGame] = useState(editing?.game ?? "");
   const [description, setDescription] = useState(editing?.summary ?? "");
   const [link, setLink] = useState(editing?.link ?? "");
@@ -65,10 +72,10 @@ export function PublishScriptModal({
   const [premium, setPremium] = useState(Boolean(editing?.premium));
   const [keyless, setKeyless] = useState(editing ? editing.keyless !== false : true);
   const [tags, setTags] = useState(editing?.tags.join(", ") ?? "");
-  const [code, setCode] = useState(editing?.code ?? "");
+  const [code, setCode] = useState(editing?.code ?? initialCode ?? "");
   const [updateVersion, setUpdateVersion] = useState(() => nextVersion(editing?.updates));
   const [updateNote, setUpdateNote] = useState("");
-  const [wantAiLink, setWantAiLink] = useState(false);
+  const [wantAiLink, setWantAiLink] = useState(startWithAiLink);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const panelRef = useRef<HTMLFormElement>(null);

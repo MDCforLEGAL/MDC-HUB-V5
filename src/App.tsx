@@ -60,6 +60,11 @@ export default function App() {
   const [authMode, setAuthMode] = useState<AuthMode | null>(null);
   const [secretOpen, setSecretOpen] = useState(false);
   const [publishOpen, setPublishOpen] = useState(false);
+  const [publishSeed, setPublishSeed] = useState<{
+    code: string;
+    title: string;
+    wantAiLink: boolean;
+  } | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [layoutMode, setLayoutMode] = useState<LayoutMode | null>(null);
@@ -99,7 +104,10 @@ export default function App() {
   const closeScript = useCallback(() => setActiveScript(null), []);
   const closeAuth = useCallback(() => setAuthMode(null), []);
   const closeSecret = useCallback(() => setSecretOpen(false), []);
-  const closePublish = useCallback(() => setPublishOpen(false), []);
+  const closePublish = useCallback(() => {
+    setPublishOpen(false);
+    setPublishSeed(null);
+  }, []);
   const closeEditor = useCallback(() => setEditorOpen(false), []);
   const closeRepoImport = useCallback(() => setRepoImportOpen(false), []);
   const finishIntro = useCallback(() => setIntroVisible(false), []);
@@ -290,7 +298,10 @@ export default function App() {
       <div className="ambient-glow" aria-hidden="true" />
       <Header
         onAuth={setAuthMode}
-        onPublish={() => setPublishOpen(true)}
+        onPublish={() => {
+          setPublishSeed(null);
+          setPublishOpen(true);
+        }}
         onEditor={() => setEditorOpen(true)}
       />
 
@@ -337,11 +348,22 @@ export default function App() {
           onQueryChange={setQuery}
           onOpenScript={setActiveScript}
           onNotify={notify}
-          onPublish={() => setPublishOpen(true)}
+          onPublish={() => {
+            setPublishSeed(null);
+            setPublishOpen(true);
+          }}
           onEditor={() => setEditorOpen(true)}
         />
 
-        {sourcePage === "all" && <CodeShowcase onNotify={notify} />}
+        {sourcePage === "all" && (
+          <CodeShowcase
+            onNotify={notify}
+            onShare={(payload) => {
+              setPublishSeed(payload);
+              setPublishOpen(true);
+            }}
+          />
+        )}
 
         {sourcePage === "all" && (
           <ReposSection
@@ -397,8 +419,12 @@ export default function App() {
         <PublishScriptModal
           onClose={closePublish}
           onNotify={notify}
+          initialCode={publishSeed?.code}
+          initialTitle={publishSeed?.title}
+          startWithAiLink={publishSeed?.wantAiLink}
           onPublished={(created, wantAiLink) => {
             setPublishOpen(false);
+            setPublishSeed(null);
             library.reload();
             notify(t("publish.success"));
             if (created && wantAiLink) {

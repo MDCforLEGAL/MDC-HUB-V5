@@ -3,10 +3,12 @@ import type { ReactNode } from "react";
 const KEYWORDS = new Set([
   "and",
   "break",
+  "continue",
   "do",
   "else",
   "elseif",
   "end",
+  "export",
   "false",
   "for",
   "function",
@@ -20,6 +22,7 @@ const KEYWORDS = new Set([
   "return",
   "then",
   "true",
+  "type",
   "until",
   "while",
 ]);
@@ -27,8 +30,10 @@ const KEYWORDS = new Set([
 const BUILTINS = new Set([
   "game",
   "workspace",
+  "Workspace",
   "script",
   "shared",
+  "self",
   "task",
   "print",
   "warn",
@@ -39,24 +44,75 @@ const BUILTINS = new Set([
   "typeof",
   "loadstring",
   "getgenv",
+  "getrenv",
+  "getrawmetatable",
+  "setclipboard",
+  "writefile",
+  "readfile",
+  "isfile",
+  "isfolder",
+  "makefolder",
+  "identifyexecutor",
+  "request",
   "Players",
-  "ReplicatedStorage",
   "RunService",
-  "Workspace",
+  "TweenService",
+  "ReplicatedStorage",
+  "ReplicatedFirst",
+  "ServerStorage",
+  "ServerScriptService",
+  "StarterGui",
+  "StarterPlayer",
+  "UserInputService",
+  "Lighting",
+  "HttpService",
+  "SoundService",
+  "TextService",
+  "CollectionService",
+  "Debris",
+  "MarketplaceService",
+  "TeleportService",
+  "VirtualUser",
   "Camera",
   "CFrame",
   "Vector2",
   "Vector3",
   "Color3",
+  "UDim",
+  "UDim2",
+  "TweenInfo",
+  "Region3",
+  "Ray",
+  "Rect",
+  "NumberRange",
+  "BrickColor",
   "Enum",
+  "Instance",
   "math",
   "table",
   "string",
   "os",
+  "coroutine",
+  "utf8",
+  "bit32",
+  "buffer",
+  "debug",
   "tick",
+  "time",
+  "elapsedTime",
   "wait",
   "spawn",
-  "Instance",
+  "delay",
+  "select",
+  "tonumber",
+  "tostring",
+  "assert",
+  "rawget",
+  "rawset",
+  "setmetatable",
+  "getmetatable",
+  "next",
+  "unpack",
   "ipairs",
   "pairs",
 ]);
@@ -90,7 +146,7 @@ export function highlightLua(line: string): ReactNode[] {
           {comment}
         </span>,
       );
-      continue;
+      break;
     }
 
     if (str) {
@@ -112,6 +168,19 @@ export function highlightLua(line: string): ReactNode[] {
     }
 
     if (ident) {
+      const before = line.slice(0, match.index);
+      const prevChar = before.trimEnd().slice(-1);
+      const isMember = prevChar === "." || prevChar === ":";
+
+      if (isMember) {
+        nodes.push(
+          <span key={key} className={STYLES.fn}>
+            {ident}
+          </span>,
+        );
+        continue;
+      }
+
       if (KEYWORDS.has(ident)) {
         nodes.push(
           <span key={key} className={STYLES.keyword}>
@@ -130,11 +199,9 @@ export function highlightLua(line: string): ReactNode[] {
         continue;
       }
 
-      const before = line.slice(0, match.index).trimEnd();
       const after = line.slice(pattern.lastIndex).trimStart();
-      const isCall = before.endsWith(":") || after.startsWith("(");
 
-      if (isCall) {
+      if (after.startsWith("(")) {
         nodes.push(
           <span key={key} className={STYLES.fn}>
             {ident}
